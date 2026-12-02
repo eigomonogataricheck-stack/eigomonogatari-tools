@@ -172,10 +172,14 @@ function setHpBar(el, hp, mx, anim = true) {
   return up;
 }
 function tileHTML(cid, attrs, extra = "", cls = "", tag = "div", attrs2 = "") {
-  const f = frameOf(attrs);
-  return `<${tag} class="tile f-${f} ${cls}" ${attrs2}><img src="${esc(imgSrc(cid))}" alt="" loading="lazy" decoding="async" draggable="false"><span class="fb">#${cid}</span>${extra}</${tag}>`;
+  const f = frameOf(attrs), c = BYID.get(cid);
+  const inner = typeof charIconInnerHTML === "function"
+    ? charIconInnerHTML(c, { src: imgSrc(cid), attr: attrs || c?.attrs, rare: c?.r, lazy: true, decorative: true })
+    : `<img class="ci-img" src="${esc(imgSrc(cid))}" alt="" loading="lazy" decoding="async" draggable="false">`;
+  const hasFrame = typeof charAttrIndex === "function" && charAttrIndex(attrs || c?.attrs) > 0;
+  return `<${tag} class="tile char-icon-frame${hasFrame ? " has-frame" : ""} f-${f} ${cls}" ${attrs2}>${inner}<span class="fb">#${cid}</span>${extra}</${tag}>`;
 }
-document.addEventListener("error", (e) => { const t = e.target; if (t.tagName === "IMG" && !t.classList.contains("waku")) t.closest(".tile")?.classList.add("noimg"); }, true);
+document.addEventListener("error", (e) => { const t = e.target; if (t.tagName === "IMG" && t.classList.contains("ci-img")) t.closest(".tile")?.classList.add("noimg"); }, true);
 
 /* ---------- 編成データ ---------- */
 function specOf(id) {

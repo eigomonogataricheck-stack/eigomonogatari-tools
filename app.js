@@ -45,7 +45,7 @@ function closeMoreSheet(){let s=$('moreSheet');if(!s)return;s.hidden=true;$('mor
 function setSidebarOpen(open){$('sidebar').classList.toggle('open',open);syncMenuToggle()}
 function toggleMenu(){if(!PC_MENU.matches){setSidebarOpen(!$('sidebar').classList.contains('open'));return}let collapsed=document.documentElement.classList.toggle('sidebar-collapsed');try{localStorage.setItem('eigoSidebarCollapsed',collapsed?'1':'0')}catch{}syncMenuToggle()}
 function syncMenuToggle(){let collapsed=document.documentElement.classList.contains('sidebar-collapsed'),open=PC_MENU.matches?!collapsed:$('sidebar').classList.contains('open');$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');document.querySelectorAll('#sidebar [data-page]').forEach(b=>{if(PC_MENU.matches&&collapsed)b.title=b.textContent.trim();else b.removeAttribute('title')})}
-const SITE_TITLE='英語物語 非公式ツール';
+const SITE_TITLE='英語物語ツール(非公式)';
 const PAGE_TITLES={calculator:'ダメージ計算機',zukan:'キャラ図鑑',battle:'仮想対戦',guide:'対戦の遊び方',coop:'協力ダメージ計算','coop-report':'協力報告書作成',help:'使い方',migration:'データ移行'};
 function resolvePageFromUrl(){const q=new URLSearchParams(location.search).get('page');if(q&&PAGE_TITLES[q])return{page:q,anchor:''};const h=location.hash.replace(/^#/,'');if(PAGE_TITLES[h])return{page:h,anchor:''};if(h.startsWith('guide-'))return{page:'guide',anchor:h};return{page:'calculator',anchor:''}}
 function syncPageFromUrl(){const{page,anchor}=resolvePageFromUrl();showPage(page,{skipUrl:true});if(anchor)requestAnimationFrame(()=>{const el=document.getElementById(anchor);if(el){el.closest('details')?.setAttribute('open','');el.scrollIntoView()}})}
@@ -107,7 +107,7 @@ function openBattle(){
   if(!await loadCompatWasm('20261127-wasm2'))await loadScriptOnce('battle-compat.js?v=20261121-ai8');
   await loadScriptOnce('battle-fxdata.js?v=20261121-ai8');
    await loadScriptOnce('battle-fx.js?v=20261128-tg6');// 対戦の遊び方と同じ版にする(2回読み込まないため)
-  await loadScriptOnce('battle-ui.js?v=20261125-ai9');
+  await loadScriptOnce('battle-ui.js?v=20261202-icon1');
   window.initBattle();
  })().catch(e=>{console.error(e);battleLoading=null;app.textContent=phase==='wasm'?'仮想対戦の WebAssembly エンジンを読み込めませんでした（'+(e&&e.message?e.message:String(e))+'）。通信環境や対応ブラウザを確認し、ページを再読み込みしてください。':'仮想対戦を読み込めませんでした。ページを再読み込みしてください'});
 }
@@ -160,6 +160,62 @@ function openPageHelp(page){const d=PAGE_HELP[page];if(!d)return;$('pageHelpTitl
 function closePageHelp(){$('pageHelp').hidden=true}
 function bindPageHelp(){document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(go){showPage(go.dataset.go);scrollTo(0,0);return}const open=e.target.closest('[data-help]');if(open){openPageHelp(open.dataset.help);return}if(e.target.closest('[data-help-close]'))closePageHelp();const sheetClose=e.target.closest('.cat-sheet-close');if(sheetClose)sheetClose.closest('.picker-category-sheet').hidden=true});document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pageHelp').hidden){closePageHelp();return}const sheet=[...document.querySelectorAll('.picker-category-sheet')].find(x=>!x.hidden);if(sheet)sheet.hidden=true});$('pageHelpMore').onclick=()=>{closePageHelp();showPage('help');scrollTo(0,0)}}
 
+/* キャラアイコンの4層重ね(背景 + キャラ画像 + 属性縁 + レアバッジ) */
+const CHAR_ICON_BADGE={N:'normal',R:'rare',CR:'cho_rare',ZR:'chozetsu_rare',伝:'densetsu',MZR:'monzetsu_rare'};
+function charAttrIndex(attr){
+  if(!attr)return 0;
+  let s=Array.isArray(attr)?attr.join(''):String(attr);
+  if(s.includes('全'))return 7;
+  let f=s.includes('火'),w=s.includes('水'),d=s.includes('風'),n=(f?1:0)+(w?1:0)+(d?1:0);
+  if(n>=3)return 7;
+  if(n===2)return f&&w?4:w&&d?5:6;
+  return f?1:w?2:d?3:0;
+}
+function charIconInfo(c,opts={}){
+  let d=c?.details||{},src=opts.src??c?.imageUrl??(c?.id!=null?`https://englishstoryserver.com/Icon/Icon/Icon${c.id}.png`:'');
+  let attr=opts.attr??d.attribute??c?.attrs??c?.attribute;
+  let rare=opts.rare??d.rare??c?.rare??c?.r;
+  let ix=charAttrIndex(attr),badge=CHAR_ICON_BADGE[String(rare??'').trim()]||'';
+  let name=opts.alt??c?.name??c?.n??'';
+  return {src:String(src||''),ix,badge,name:String(name||'')};
+}
+function charIconInnerHTML(c,opts={}){
+  if(!c&&!opts.src)return '';
+  const {src,ix,badge,name}=charIconInfo(c,opts);
+  const escA=s=>String(s??'').replace(/[&"<>]/g,m=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[m]));
+  const load=opts.lazy?' loading="lazy" decoding="async"':' decoding="async"';
+  const ref=opts.noReferrer?' referrerpolicy="no-referrer"':'';
+  const alt=opts.decorative?'':escA(name);
+  let html='';
+  if(ix)html+=`<img class="ci-bg" src="tg/miniback${ix}.webp" alt=""${load} draggable="false">`;
+  if(src)html+=`<img class="ci-img" src="${escA(src)}" alt="${alt}"${load}${ref} draggable="false">`;
+  if(ix)html+=`<img class="ci-waku" src="tg/miniwaku${ix}.webp" alt=""${load} draggable="false">`;
+  if(badge)html+=`<img class="ci-badge" src="tg/badge_${badge}_small.webp" alt=""${load} draggable="false">`;
+  return html;
+}
+function charIconHTML(c,opts={}){
+  const {ix}=charIconInfo(c,opts);
+  const cls=['char-icon-frame',ix?'has-frame':'',opts.className||''].filter(Boolean).join(' ');
+  const title=opts.title?` title="${String(opts.title).replace(/[&"<>]/g,m=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[m]))}"`:'';
+  return `<span class="${cls}"${title}>${charIconInnerHTML(c,opts)}</span>`;
+}
+function createCharIcon(c,opts={}){
+  const el=document.createElement(opts.tag||'span');
+  applyCharIcon(el,c,opts);
+  if(opts.className)opts.className.split(/\s+/).filter(Boolean).forEach(k=>el.classList.add(k));
+  if(opts.title)el.title=opts.title;
+  return el;
+}
+function applyCharIcon(el,c,opts={}){
+  if(!el)return;
+  el.classList.add('char-icon-frame');
+  el.style.backgroundImage='';
+  if(!c&&!opts.src){el.classList.remove('has-frame');el.innerHTML='';return}
+  const {ix}=charIconInfo(c,opts);
+  el.classList.toggle('has-frame',!!ix);
+  el.innerHTML=charIconInnerHTML(c,opts);
+}
+
 // キャラ画像のドラッグ&ドロップ(計算機・協力ダメージ計算・協力報告書・お気に入りで共通の部品)
 // 掴める/落とせる要素に data-char-drag="種類:番号" を付け、種類ごとの動きを registerCharDrag で登録する。
 //   get(id): その枠のキャラ(空なら null) / accepts(id,c,相手の枠): 置けるか / swap(fromId,toId): 同じ種類どうしの入れ替え / place(id,c): 別の種類から置く
@@ -175,7 +231,7 @@ function registerCharDrag(kind,handler){charDragKinds[kind]=handler}
   function begin(p){
     const h=charDragKinds[p.src.kind],c=h?.get(p.src.id);if(!c)return pending=null;
     p.src.c=c;p.src.h=h;drag={src:p.src,target:null,x:p.x,y:p.y,ghost:document.createElement('div')};pending=null;
-    drag.ghost.className='char-drag-ghost';if(c.imageUrl)drag.ghost.style.backgroundImage=`url("${String(c.imageUrl).replace(/"/g,'')}")`;
+    drag.ghost.className='char-drag-ghost';applyCharIcon(drag.ghost,c,{decorative:true});
     document.body.append(drag.ghost);document.body.classList.add('char-dragging');p.src.el.classList.add('char-drag-source');
     if(p.src.kind==='temp'&&innerWidth<=800)$('tempDrawer')?.classList.remove('open');
     navigator.vibrate?.(15);moveTo(p.x,p.y);autoScroll();
