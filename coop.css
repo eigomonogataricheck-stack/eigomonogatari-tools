@@ -3,7 +3,7 @@
    色・角丸・影は base.css の :root にある --ui-* 変数を使う。開閉は JS が付ける .closed / .mobile-closed で切り替える。 */
 
 /* ===== 共通部品 ===== */
-.coop-portrait{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#efeeee center/cover no-repeat}
+.coop-portrait{display:block;width:100%;aspect-ratio:1;border-radius:0;background:#efeeee center/cover no-repeat}
 .coop-fold-card,.coop-enemies,.coop-decks,.coop-manual-judge{min-width:0;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:#fff;box-shadow:var(--ui-shadow-card)}
 .coop-fold-card{margin-top:14px;overflow:hidden}
 /* 開閉できるカードの見出し */
@@ -48,7 +48,7 @@
 .coop-layer-title{margin:0;color:var(--ui-muted);font-size:.78rem;font-weight:500}
 .coop-layer-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;min-width:0}
 .coop-enemy-card{display:grid;justify-items:center;gap:4px;min-width:0}
-.coop-enemy-card>.coop-character{width:100%;max-width:84px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;cursor:pointer}
+.coop-enemy-card>.coop-character{width:100%;max-width:84px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer}
 .coop-enemy-card>.coop-character:hover .coop-portrait{box-shadow:0 0 0 2px var(--ui-accent)}
 .coop-enemy-manual{display:grid;gap:4px;width:100%;min-width:0}
 .coop-enemy-manual label{position:relative;min-width:0}
@@ -89,13 +89,13 @@
 .coop-deck-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .coop-deck-slot{position:relative;min-width:0;padding:4px;border:1px solid var(--ui-line);border-radius:10px;background:#fff}
 .coop-slot-main{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.coop-character-image-only{display:block;width:100%;max-width:72px;margin:0 auto;padding:0;border:1px dashed var(--ui-border);border-radius:9px;background:var(--ui-soft);box-shadow:none;cursor:pointer}
-.coop-character-image-only .coop-portrait{border-radius:8px;background-color:transparent}
+.coop-character-image-only{display:block;width:100%;max-width:72px;margin:0 auto;padding:0;border:1px dashed var(--ui-border);border-radius:0;background:var(--ui-soft);box-shadow:none;cursor:pointer}
+.coop-character-image-only .coop-portrait{border-radius:0;background-color:transparent}
 .coop-character-image-only:hover{border-color:var(--ui-accent)}
 .coop-ally-power{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px;min-width:0;margin:0;color:var(--ui-muted);font-size:.6rem;font-weight:500}
 /* 狭い数字欄は増減ボタン(▲▼)の幅を取らず、5桁でも数字が欠けないようにする */
-.coop-ally-power input,.coop-enemy-manual input{appearance:textfield}
-.coop-ally-power input::-webkit-inner-spin-button,.coop-enemy-manual input::-webkit-inner-spin-button{appearance:none;margin:0}
+.coop-ally-power input,.coop-enemy-manual input,.coop-report-random-cell>input{appearance:textfield;-moz-appearance:textfield}
+.coop-ally-power input::-webkit-inner-spin-button,.coop-ally-power input::-webkit-outer-spin-button,.coop-enemy-manual input::-webkit-inner-spin-button,.coop-enemy-manual input::-webkit-outer-spin-button,.coop-report-random-cell>input::-webkit-inner-spin-button,.coop-report-random-cell>input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 /* 枠が狭いとき(デッキ欄の幅で判定)は「Power」を入力欄の上に置き、数字が欠けないようにする */
 @container (max-width:560px){.coop-ally-power{grid-template-columns:minmax(0,1fr)}}
 .coop-ally-power input{width:100%;min-width:0;height:26px;padding:1px 2px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
@@ -165,23 +165,23 @@
 .coop-step-control output{display:grid;place-items:center;width:48px;height:36px;border:solid var(--ui-border);border-width:1px 0;background:#fff;color:var(--ui-text);font-size:18px;font-weight:700;line-height:1}
 #coopRandomLayoutToggle,#coopRandomDeleteAll{min-height:36px;padding:6px 14px;font-size:.9rem;font-weight:700}
 .coop-random-grid{display:grid;grid-template-columns:repeat(var(--coop-random-columns,3),112px);gap:8px;width:fit-content;max-width:100%;overflow-x:auto;padding-bottom:4px}
-.coop-random-grid[data-layout="right"]{grid-template-columns:repeat(var(--coop-random-columns,3),186px)}
+.coop-random-grid[data-layout="right"]{grid-template-columns:repeat(var(--coop-random-columns,3),204px)}
 .coop-report-random-cell{display:grid;justify-items:center;gap:6px;width:112px;padding:6px;border:1px solid var(--ui-line);border-radius:12px;background:#fff;box-shadow:var(--ui-shadow-card)}
-.coop-random-grid[data-layout="right"] .coop-report-random-cell{grid-template-columns:98px 70px;align-items:center;width:186px}
-.coop-report-pick{display:grid;place-items:center;width:98px;height:98px;margin:0;padding:0;border:1px dashed var(--ui-border);border-radius:10px;background:var(--ui-soft);box-shadow:none;cursor:pointer}
+.coop-random-grid[data-layout="right"] .coop-report-random-cell{grid-template-columns:98px 88px;align-items:center;width:204px}
+.coop-report-pick{display:grid;place-items:center;width:98px;height:98px;margin:0;padding:0;border:1px dashed var(--ui-border);border-radius:0;background:var(--ui-soft);box-shadow:none;cursor:pointer}
 .coop-report-pick .coop-portrait{width:100%;height:100%;background-color:transparent}
 .coop-report-pick:hover{border-color:var(--ui-accent)}
-.coop-report-random-cell>input{width:100%;min-width:0;height:40px;padding:2px 4px;border:1px solid var(--ui-border);border-radius:10px;background:#fff;color:var(--ui-heading);font-size:22px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.coop-report-random-cell>input{width:100%;min-width:0;height:40px;padding:2px 4px;border:1px solid var(--ui-border);border-radius:10px;background:#fff;color:var(--ui-heading);font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 .coop-random-grid[data-layout="right"] .coop-report-random-cell>input,.coop-random-grid[data-layout="right"] .coop-random-cell-delete{height:46px;min-height:46px}
 .coop-random-cell-delete{width:100%;min-height:40px;margin:0;padding:4px;border:1px solid var(--ui-danger-border);border-radius:10px;background:#fff;color:var(--ui-danger);font-size:.92rem;font-weight:700;box-shadow:none;cursor:pointer}
 .coop-random-cell-delete:hover{background:var(--ui-danger-soft)}
 @media(max-width:600px){
  .coop-random-grid{grid-template-columns:repeat(var(--coop-random-columns,3),96px);gap:6px}
- .coop-random-grid[data-layout="right"]{grid-template-columns:repeat(var(--coop-random-columns,3),156px)}
+ .coop-random-grid[data-layout="right"]{grid-template-columns:repeat(var(--coop-random-columns,3),175px)}
  .coop-report-random-cell{width:96px;padding:5px;gap:5px}
- .coop-random-grid[data-layout="right"] .coop-report-random-cell{grid-template-columns:84px 58px;width:156px}
+ .coop-random-grid[data-layout="right"] .coop-report-random-cell{grid-template-columns:84px 76px;width:175px}
  .coop-report-pick{width:84px;height:84px}
- .coop-report-random-cell>input,.coop-random-cell-delete{height:36px;min-height:36px;font-size:19px}
+ .coop-report-random-cell>input,.coop-random-cell-delete{height:36px;min-height:36px;font-size:18px}
  .coop-random-grid[data-layout="right"] .coop-report-random-cell>input,.coop-random-grid[data-layout="right"] .coop-random-cell-delete{height:42px;min-height:42px}
  .coop-random-cell-delete{font-size:.86rem}
 }
@@ -202,7 +202,7 @@
 .coop-proposal-copy{grid-column:1/-1;justify-self:end;order:3;min-height:28px;padding:3px 10px;font-size:.72rem;white-space:nowrap}
 .coop-proposal-images{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-width:0}
 .coop-proposal-image-cell{position:relative;min-width:0}
-.coop-proposal-image-cell>.char-icon-frame,.coop-proposal-image-cell>span{display:block;width:100%;aspect-ratio:1;border-radius:9px;background:#f6f6f7;cursor:pointer}
+.coop-proposal-image-cell>.char-icon-frame,.coop-proposal-image-cell>span{display:block;width:100%;aspect-ratio:1;border-radius:0;background:#f6f6f7;cursor:pointer}
 .coop-proposal-image-cell>.char-icon-frame.has-frame{background:transparent}
 .coop-proposal-image-cell.is-provisional>.char-icon-frame,.coop-proposal-image-cell.is-provisional>span{outline:3px dashed #e18a00;outline-offset:-3px}
 .coop-proposal-image-cell small{position:absolute;right:4px;bottom:4px;padding:1px 6px;border-radius:99px;background:#fff4d6;color:#975a00;font-size:.62rem;font-weight:500}
@@ -247,7 +247,7 @@
 .coop-stage-dialog-panel button:hover{background:var(--ui-accent-hover)}
 .coop-stage-dialog-characters{display:grid;grid-template-columns:repeat(5,minmax(90px,1fr));gap:12px;margin:0 0 18px}
 .coop-stage-dialog-character{min-width:0}
-.coop-stage-dialog-character img,.coop-stage-dialog-character span{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:#f6f6f7;object-fit:cover}
+.coop-stage-dialog-character img,.coop-stage-dialog-character span{display:block;width:100%;aspect-ratio:1;border-radius:0;background:#f6f6f7;object-fit:cover}
 .coop-stage-dialog-character b{display:block;margin-top:5px;font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
 .coop-proposal-intro-panel{max-width:560px}
 .coop-proposal-intro-panel p{font-size:.92rem;line-height:1.75;text-align:left}

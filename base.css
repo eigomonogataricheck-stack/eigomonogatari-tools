@@ -141,7 +141,7 @@ input[type=number]:focus-visible,input[type=search]:focus-visible,input[type=tex
 .coop-styled-select-button::after{content:"";justify-self:end;width:7px;height:7px;margin-top:-4px;border:solid #666b73;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .coop-styled-select-button[aria-expanded="true"]{border-color:var(--ui-accent);box-shadow:0 0 0 3px var(--ui-accent-ring)}
 .coop-styled-select-button:focus-visible{border-color:var(--ui-accent);outline:3px solid var(--ui-accent-ring);outline-offset:0}
-.coop-styled-select-menu{position:fixed;z-index:1000;max-height:min(320px,60vh);min-width:min(180px,calc(100vw - 16px));max-width:calc(100vw - 16px);padding:5px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border:1px solid #dcdcdf;border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(16,24,40,.18)}
+.coop-styled-select-menu{position:fixed;z-index:1200;max-height:min(320px,60vh);min-width:min(180px,calc(100vw - 16px));max-width:calc(100vw - 16px);padding:5px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border:1px solid #dcdcdf;border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(16,24,40,.18)}
 .coop-styled-select-option{display:block;width:100%;margin:0;padding:9px 12px;border:0;border-radius:9px;background:#fff;color:var(--ui-text);font-size:.82rem;font-weight:500;line-height:1.25;text-align:left;white-space:nowrap}
 .coop-styled-select-option:hover{background:var(--ui-hover)}
 .coop-styled-select-option[aria-selected="true"]{background:var(--ui-accent-soft);color:var(--ui-accent);font-weight:500}
@@ -192,7 +192,7 @@ input[type=number]:focus-visible,input[type=search]:focus-visible,input[type=tex
 .temp-actions button:hover{background:var(--ui-hover)}
 
 /* ===== キャラアイコン共通枠(背景 + キャラ画像 + 属性縁 + レアバッジ) ===== */
-.char-icon-frame{position:relative;display:block;overflow:hidden;border-radius:10%;background:#efeee9;aspect-ratio:1}
+.char-icon-frame{position:relative;display:block;overflow:hidden;border-radius:0;background:#efeee9;aspect-ratio:1}
 .char-icon-frame.has-frame{background:transparent}
 .char-icon-frame>.ci-bg,.char-icon-frame>.ci-img,.char-icon-frame>.ci-waku{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .char-icon-frame>.ci-bg,.char-icon-frame>.ci-waku{object-fit:fill}
@@ -203,7 +203,7 @@ input[type=number]:focus-visible,input[type=search]:focus-visible,input[type=tex
    長押しで文字選択や画像メニューが出ないようにする。掴んだ画像は指の少し上に出し、置ける枠は青、置けない枠は赤の点線で示す */
 button[data-char-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .char-dragging,.char-dragging *{cursor:grabbing}
-.char-drag-ghost{position:fixed;z-index:1000;width:60px;height:60px;overflow:hidden;border:2px solid #fff;border-radius:10px;background:var(--ui-soft) center/cover no-repeat;box-shadow:0 10px 24px rgba(16,24,40,.32);pointer-events:none;transform:translate(-50%,-75%)}
+.char-drag-ghost{position:fixed;z-index:1000;width:60px;height:60px;overflow:hidden;border:2px solid #fff;border-radius:0;background:var(--ui-soft) center/cover no-repeat;box-shadow:0 10px 24px rgba(16,24,40,.32);pointer-events:none;transform:translate(-50%,-75%)}
 .char-drag-ghost.has-frame{border:0;background:transparent}
 .char-drag-source{opacity:.4}
 .char-drop-target{outline:3px solid var(--ui-accent);outline-offset:-3px}
