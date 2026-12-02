@@ -290,8 +290,8 @@ registerCharDrag('calc-borrow',{get:()=>null,accepts:(r,c)=>pickerSkillAllowed(c
 registerCharDrag('temp',{get:key=>chars.find(c=>characterKey(c)===key)||null});
 /* 対戦AIのしくみ: 目次から開く・すべて開く/閉じる */
 document.addEventListener('click',e=>{let l=e.target.closest('[data-ai-open]');if(l){e.preventDefault();let d=document.getElementById(l.dataset.aiOpen);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}return}let b=e.target.closest('[data-ai-all]');if(b)document.querySelectorAll('#page-ai .ai-sec').forEach(d=>d.open=b.dataset.aiAll==='open')});
-/* 意見箱: 送信先を設定するとフォームから直接送信できる(Googleフォーム裏送信 / Formspree等のPOST両対応) */
-const FEEDBACK_CONFIG={type:'google-form',actionUrl:'',nameEntry:'',bodyEntry:''};
+/* 意見箱: FormSubmit の AJAX 送信で管理人メールへ届ける(初回のみ本番サイトからテスト送信して確認メールで有効化) */
+const FEEDBACK_CONFIG={type:'formsubmit',actionUrl:'https://formsubmit.co/ajax/eigomonogatari.check@gmail.com',subject:'【英語物語ツール】ご意見・ご要望'};
 (()=>{
   function initFeedback(){
     const form=$('feedbackForm'),nameEl=$('feedbackName'),bodyEl=$('feedbackBody'),statusEl=$('feedbackStatus'),submitBtn=$('feedbackSubmit');
@@ -302,7 +302,7 @@ const FEEDBACK_CONFIG={type:'google-form',actionUrl:'',nameEntry:'',bodyEntry:''
       e.preventDefault();
       const name=(nameEl?.value||'').trim(),body=bodyEl.value.trim();
       if(!body){setStatus('内容を入力してください。','error');bodyEl.focus();return}
-      if(!FEEDBACK_CONFIG.actionUrl){setStatus('現在、意見箱の送信先が未設定です。管理人の設定後に送信できるようになります。','error');return}
+      if(!FEEDBACK_CONFIG.actionUrl){setStatus('現在、意見箱の送信先が未設定です。','error');return}
       submitBtn.disabled=true;submitBtn.textContent='送信中...';setStatus('');
       try{
         if(FEEDBACK_CONFIG.type==='google-form'){
@@ -311,8 +311,12 @@ const FEEDBACK_CONFIG={type:'google-form',actionUrl:'',nameEntry:'',bodyEntry:''
           if(FEEDBACK_CONFIG.bodyEntry)data.append(FEEDBACK_CONFIG.bodyEntry,body);
           await fetch(FEEDBACK_CONFIG.actionUrl,{method:'POST',mode:'no-cors',body:data});
         }else{
-          const res=await fetch(FEEDBACK_CONFIG.actionUrl,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name,body})});
-          if(!res.ok)throw new Error('HTTP '+res.status);
+          const payload=FEEDBACK_CONFIG.type==='formsubmit'
+            ?{'名前':name||'（未入力）','内容':body,_subject:FEEDBACK_CONFIG.subject,_template:'table'}
+            :{name,body};
+          const res=await fetch(FEEDBACK_CONFIG.actionUrl,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
+          const json=await res.json().catch(()=>null);
+          if(!res.ok||(json&&json.success===false))throw new Error(json?.message||'HTTP '+res.status);
         }
         form.reset();
         setStatus('送信しました。ご意見ありがとうございます。','ok');
