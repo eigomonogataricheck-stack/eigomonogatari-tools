@@ -154,7 +154,6 @@
 .coop-scale-history-list{color:var(--ui-text-sub);font-size:.8rem}
 
 /* ===== 協力報告書作成 ===== */
-#page-coop-report>.panel{width:fit-content;min-width:min(100%,380px);max-width:100%}
 .coop-random-toolbar-final{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
 .coop-step-control{display:grid;grid-template-columns:auto 36px 48px 36px;align-items:center;color:var(--ui-heading);font-size:.95rem;font-weight:700}
 .coop-step-control>span{margin-right:6px}
