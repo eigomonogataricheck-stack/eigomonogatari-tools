@@ -290,8 +290,8 @@ registerCharDrag('calc-borrow',{get:()=>null,accepts:(r,c)=>pickerSkillAllowed(c
 registerCharDrag('temp',{get:key=>chars.find(c=>characterKey(c)===key)||null});
 /* 対戦AIのしくみ: 目次から開く・すべて開く/閉じる */
 document.addEventListener('click',e=>{let l=e.target.closest('[data-ai-open]');if(l){e.preventDefault();let d=document.getElementById(l.dataset.aiOpen);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}return}let b=e.target.closest('[data-ai-all]');if(b)document.querySelectorAll('#page-ai .ai-sec').forEach(d=>d.open=b.dataset.aiAll==='open')});
-/* 意見箱: FormSubmit の AJAX 送信で管理人メールへ届ける(初回のみ本番サイトからテスト送信して確認メールで有効化) */
-const FEEDBACK_CONFIG={type:'formsubmit',actionUrl:'https://formsubmit.co/ajax/eigomonogatari.check@gmail.com',subject:'【英語物語ツール】ご意見・ご要望'};
+/* 意見箱: FormSubmit の AJAX 送信で管理人メールへ届ける(トークン指定でメールアドレス非公開) */
+const FEEDBACK_CONFIG={type:'formsubmit',actionUrl:'https://formsubmit.co/ajax/0d92f29a9fa6a0e38cfbc5141aed3213',subject:'【英語物語ツール】ご意見・ご要望'};
 (()=>{
   function initFeedback(){
     const form=$('feedbackForm'),nameEl=$('feedbackName'),bodyEl=$('feedbackBody'),statusEl=$('feedbackStatus'),submitBtn=$('feedbackSubmit');
@@ -312,11 +312,11 @@ const FEEDBACK_CONFIG={type:'formsubmit',actionUrl:'https://formsubmit.co/ajax/e
           await fetch(FEEDBACK_CONFIG.actionUrl,{method:'POST',mode:'no-cors',body:data});
         }else{
           const payload=FEEDBACK_CONFIG.type==='formsubmit'
-            ?{'名前':name||'（未入力）','内容':body,_subject:FEEDBACK_CONFIG.subject,_template:'table'}
+            ?{name:name||'（未入力）',message:body,_subject:FEEDBACK_CONFIG.subject,_template:'table'}
             :{name,body};
           const res=await fetch(FEEDBACK_CONFIG.actionUrl,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
           const json=await res.json().catch(()=>null);
-          if(!res.ok||(json&&json.success===false))throw new Error(json?.message||'HTTP '+res.status);
+          if(!res.ok||(json&&(json.success===false||json.success==='false')))throw new Error(json?.message||'HTTP '+res.status);
         }
         form.reset();
         setStatus('送信しました。ご意見ありがとうございます。','ok');
