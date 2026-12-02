@@ -159,6 +159,7 @@
 .result-shot-verdict{margin-top:7px;padding:7px;border:1px solid #e8e8ea;border-radius:9px;text-align:center}
 .result-shot-verdict strong{color:var(--ui-attack);font-size:18px}
 .result-shot-verdict p{margin:2px 0}
+.result-shot-credit{margin-top:6px;padding-top:5px;border-top:1px solid var(--ui-line);color:var(--ui-muted);font-size:10px;text-align:right;letter-spacing:.02em}
 @media(max-width:700px){.result-shot-panel{width:360px}.result-shot-sides{grid-template-columns:minmax(0,1fr);gap:6px}}
 @media print{
  body:has(#resultScreenshot:not([hidden]))>:not(#resultScreenshot){display:none}
