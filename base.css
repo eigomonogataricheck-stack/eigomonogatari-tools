@@ -46,7 +46,7 @@ h3{margin:0 0 8px;font-size:.95rem}
 .hamburger{display:grid;place-content:center;gap:4px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent}
 .hamburger i{display:block;width:18px;height:1.5px;background:var(--ui-heading)}
 .brand{display:flex;align-items:center;gap:9px;color:var(--ui-heading);font-weight:500;white-space:nowrap}
-.brand-mark{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:7px;background:var(--ui-band);color:#fff;font-size:.8rem;font-weight:500}
+.brand-mark{display:block;width:24px;height:24px;flex:none;border-radius:7px;object-fit:cover;background:var(--ui-soft)}
 .brand-sub{color:var(--ui-muted);font-weight:400}
 .sidebar{position:fixed;top:var(--topbar-h);bottom:0;left:0;z-index:35;display:none;width:var(--sidebar-w);padding:8px;overflow-y:auto;border-right:1px solid var(--ui-line);background:#fff;box-shadow:6px 0 18px rgba(36,38,43,.1)}
 .sidebar.open{display:block}
@@ -231,4 +231,6 @@ button[data-char-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-
 @media(prefers-reduced-motion:no-preference) and (max-width:999px){.sidebar.open{animation:ui-slide-in .2s ease-out}}
 @media(prefers-reduced-motion:no-preference) and (min-width:1000px){.sidebar{transition:width .2s ease}main{transition:padding-left .2s ease}}
 @media(prefers-reduced-motion:no-preference) and (max-width:800px){.picker-category-sheet:not([hidden]) .picker-sheet-panel{animation:ui-sheet-up .28s cubic-bezier(.2,.8,.2,1)}}
-@media print{.topbar,.sidebar,.temp-drawer{display:none}main{padding:0}}
+.site-toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h,0px) + env(safe-area-inset-bottom,0px) + 16px);z-index:80;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 18px;border-radius:10px;background:var(--ui-band);color:#fff;font-size:.88rem;font-weight:500;line-height:1.4;box-shadow:0 8px 24px rgba(16,24,40,.28);pointer-events:none;white-space:nowrap}
+@media(min-width:641px){.site-toast{bottom:24px}}
+@media print{.topbar,.sidebar,.temp-drawer,.site-toast{display:none}main{padding:0}}

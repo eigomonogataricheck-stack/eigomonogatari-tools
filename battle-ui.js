@@ -549,7 +549,7 @@ function renderSelect() {
   const au = S.auto;
   const bandCap = (BANDS.find((x) => x[0] === au.band) || BANDS[2])[1];
   const envOn = GEN.usesEnv(Math.max(0, SHIBARI.findIndex((x) => x[0] === au.shibari)), Math.max(0, BANDS.findIndex((x) => x[0] === au.band)));
-  const autoPanel = `<section class="bt-card"><div class="row"><h2>キャラ生成</h2><span class="muted">強いデッキの環境(相性AIで、2連敗したらデッキを変える対戦を使用率が落ち着くまで繰り返したもの)の、その縛り・縛りコストでのデッキの使用率どおりに、全員のデッキを選びます。縛りと縛りコストを選んで「キャラ生成」を押してください。<br>環境に出ているデッキを、5体そのまま丸ごと使います(キャラごとには選びません)。以前は1人ずつ無作為に選んでいたため人気デッキが重なる偏りがありましたが、今は使用率の割合どおりに、全員分をまとめて均等に割り振ります(使用率10%なら10人中およそ1人)。</span></div>
+  const autoPanel = `<section class="bt-card"><div class="row"><h2>キャラ生成</h2></div>
     <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛り</span><div class="chips lg">${chips(SHIBARI.map((x) => x[0]), au.shibari, "shibari")}</div></div>
     <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛りコスト</span><div class="chips lg">${BANDS.map(([n, , r]) => `<button class="chip ${n === au.band ? "on" : ""}" data-act="band" data-v="${n}">${n}<span style="font-weight:400">(${r})</span></button>`).join("")}</div></div>
     <div class="row" style="margin-top:8px"><button class="primary" data-act="autoall">キャラ生成</button>
