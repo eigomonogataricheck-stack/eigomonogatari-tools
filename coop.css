@@ -20,15 +20,7 @@
 #page-coop>.panel{max-width:none;padding:14px 16px}
 #page-coop .page-head{margin-bottom:10px}
 .coop-tabs{position:sticky;top:var(--sticky-top);z-index:6;width:min(100%,560px);margin:0 0 12px;box-shadow:0 0 0 6px #fff}
-.coop-tabs button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:42px;line-height:1.25}
-.coop-tab-label{display:inline-flex;align-items:center;gap:5px;max-width:100%}
-.coop-tab-num{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:#fff;color:var(--ui-muted);font-size:.66rem;font-weight:500;font-variant-numeric:tabular-nums}
-.coop-tabs button.active .coop-tab-num{background:var(--ui-accent);color:#fff}
-.coop-tabs small{max-width:100%;overflow:hidden;color:var(--ui-muted);font-size:.66rem;font-weight:400;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-/* ③結果のタブには判定を点の色でも出す(文字は灰色のまま) */
-.coop-tabs :is([data-status="certain"],[data-status="random"],[data-status="failed"]) small::before{content:"";display:inline-block;width:6px;height:6px;margin:0 4px 1px 0;border-radius:50%;background:var(--ui-success);vertical-align:middle}
-.coop-tabs [data-status="random"] small::before{background:var(--ui-warn)}
-.coop-tabs [data-status="failed"] small::before{background:var(--ui-attack)}
+.coop-tabs button{display:grid;place-items:center;min-height:38px;padding:6px 8px;line-height:1.25}
 .coop-step-hint{margin:0 0 10px;color:var(--ui-muted);font-size:.8rem;line-height:1.5}
 .coop-step-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;margin-top:12px}
 .coop-step-foot-note{margin-right:auto;color:var(--ui-muted);font-size:.8rem;font-variant-numeric:tabular-nums}
@@ -124,20 +116,12 @@
 .coop-row-result:empty{display:none}
 .coop-row-result{margin-top:6px;color:var(--ui-text-sub);font-size:.76rem}
 
-/* 手動デッキ判定: デッキ欄の下端に小さく固定し、どこまでスクロールしても見える */
-.coop-manual-judge{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;margin:0;padding:12px 16px;text-align:left}
-.coop-manual-judge-title{display:grid;gap:0;margin:0}
-.coop-manual-judge>:not(.coop-manual-judge-title):not(#coopClearResult){grid-column:1/-1}
-.coop-manual-judge-title h2{margin:0;color:var(--ui-heading);font-size:.92rem;font-weight:500}
-.coop-manual-judge-title small{color:var(--ui-muted);font-size:.68rem}
-#coopClearResult{display:block;padding:6px 10px;border-radius:10px;background:#f6f6f7;color:var(--ui-muted);font-size:.84rem;font-weight:500;text-align:center}
-.coop-manual-judge[data-status="certain"] #coopClearResult{background:var(--ui-success-soft);color:var(--ui-success);font-size:1.05rem;font-weight:500}
-.coop-manual-judge[data-status="random"] #coopClearResult{background:var(--ui-warn-soft);color:var(--ui-warn-text);font-size:1.05rem;font-weight:500}
-.coop-manual-judge[data-status="failed"] #coopClearResult{background:var(--ui-danger-soft);color:var(--ui-danger);font-size:1.05rem;font-weight:500}
-#coopDamageResult:not(:empty){margin-top:4px;color:var(--ui-text);font-size:.76rem}
-#coopResultDetails{margin-top:6px;color:var(--ui-text-sub);font-size:.72rem;line-height:1.5}
-.coop-random-reason{margin-top:4px;padding:6px 8px;border-radius:8px;background:var(--ui-soft)}
-.coop-random-reason summary{color:var(--ui-accent);font-weight:500;cursor:pointer}
+/* 予想結果表示 */
+.coop-manual-judge{display:block;margin:0;padding:14px 16px;text-align:center}
+#coopClearResult{display:block;padding:12px 16px;border-radius:10px;background:var(--ui-soft);color:var(--ui-muted);font-size:1rem;font-weight:500;text-align:center}
+.coop-manual-judge[data-status="certain"] #coopClearResult{background:var(--ui-success-soft);color:var(--ui-success);font-size:1.15rem;font-weight:500}
+.coop-manual-judge[data-status="random"] #coopClearResult{background:var(--ui-warn-soft);color:var(--ui-warn-text);font-size:1.15rem;font-weight:500}
+.coop-manual-judge[data-status="failed"] #coopClearResult{background:var(--ui-danger-soft);color:var(--ui-danger);font-size:1.15rem;font-weight:500}
 @media(max-width:600px){
  .coop-enemies-body{padding:8px}
  #coopDecksBody{padding:8px}
@@ -170,27 +154,30 @@
 .coop-scale-history-list{color:var(--ui-text-sub);font-size:.8rem}
 
 /* ===== 協力報告書作成 ===== */
+#page-coop-report>.panel{width:fit-content;min-width:min(100%,380px);max-width:100%}
 .coop-random-toolbar-final{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
-.coop-step-control{display:grid;grid-template-columns:auto 34px 44px 34px;align-items:center;color:var(--ui-text-sub);font-size:.8rem;font-weight:500}
+.coop-step-control{display:grid;grid-template-columns:auto 36px 48px 36px;align-items:center;color:var(--ui-heading);font-size:.95rem;font-weight:700}
 .coop-step-control>span{margin-right:6px}
-.coop-step-control button{display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border:1px solid var(--ui-border);background:#f6f6f7;color:var(--ui-text);font-size:1.05rem;font-weight:500;line-height:1;box-shadow:none;cursor:pointer}
+.coop-step-control button{display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border:1px solid var(--ui-border);background:var(--ui-soft);color:var(--ui-text);font-size:1.2rem;font-weight:700;line-height:1;box-shadow:none;cursor:pointer}
 .coop-step-control button:first-of-type{border-radius:10px 0 0 10px}
 .coop-step-control button:last-of-type{border-radius:0 10px 10px 0}
-.coop-step-control button:hover{background:#e8e8ea}
-.coop-step-control output{display:grid;place-items:center;width:44px;height:34px;border:solid var(--ui-border);border-width:1px 0;background:#fff;color:var(--ui-text);font-size:16px;line-height:1}
-#coopRandomDeleteAll{min-height:34px;padding:6px 14px;font-size:.8rem}
-.coop-random-grid{display:grid;grid-template-columns:repeat(var(--coop-random-columns,3),minmax(0,1fr));gap:8px}
-.coop-report-random-cell{display:grid;gap:6px;min-width:0;padding:6px;border:1px solid var(--ui-line);border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.04)}
-.coop-report-pick{display:grid;place-items:center;width:100%;margin:0;padding:0;border:1px dashed var(--ui-border);border-radius:10px;background:var(--ui-soft);box-shadow:none;cursor:pointer}
-.coop-report-pick .coop-portrait{width:min(100%,96px);background-color:transparent}
+.coop-step-control button:hover{background:var(--ui-hover)}
+.coop-step-control output{display:grid;place-items:center;width:48px;height:36px;border:solid var(--ui-border);border-width:1px 0;background:#fff;color:var(--ui-text);font-size:18px;font-weight:700;line-height:1}
+#coopRandomDeleteAll{min-height:36px;padding:6px 16px;font-size:.92rem;font-weight:700}
+.coop-random-grid{display:grid;grid-template-columns:repeat(var(--coop-random-columns,3),112px);gap:8px;width:fit-content;max-width:100%;overflow-x:auto;padding-bottom:4px}
+.coop-report-random-cell{display:grid;justify-items:center;gap:6px;width:112px;padding:6px;border:1px solid var(--ui-line);border-radius:12px;background:#fff;box-shadow:var(--ui-shadow-card)}
+.coop-report-pick{display:grid;place-items:center;width:98px;height:98px;margin:0;padding:0;border:1px dashed var(--ui-border);border-radius:10px;background:var(--ui-soft);box-shadow:none;cursor:pointer}
+.coop-report-pick .coop-portrait{width:100%;height:100%;background-color:transparent}
 .coop-report-pick:hover{border-color:var(--ui-accent)}
-.coop-report-random-cell>input{width:100%;min-width:0;height:36px;padding:2px 4px;border:1px solid var(--ui-border);border-radius:10px;background:#fff;color:var(--ui-text);font-size:16px;text-align:center;font-variant-numeric:tabular-nums}
-.coop-random-cell-delete{width:100%;min-height:36px;margin:0;padding:4px;border:1px solid var(--ui-danger-border);border-radius:10px;background:#fff;color:var(--ui-danger);font-size:.78rem;font-weight:500;box-shadow:none;cursor:pointer}
+.coop-report-random-cell>input{width:100%;min-width:0;height:40px;padding:2px 4px;border:1px solid var(--ui-border);border-radius:10px;background:#fff;color:var(--ui-heading);font-size:22px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.coop-random-cell-delete{width:100%;min-height:40px;margin:0;padding:4px;border:1px solid var(--ui-danger-border);border-radius:10px;background:#fff;color:var(--ui-danger);font-size:.92rem;font-weight:700;box-shadow:none;cursor:pointer}
 .coop-random-cell-delete:hover{background:var(--ui-danger-soft)}
 @media(max-width:600px){
- .coop-random-grid{gap:5px}
- .coop-report-random-cell{padding:4px;gap:4px}
- .coop-report-random-cell>input,.coop-random-cell-delete{height:32px;min-height:32px;font-size:14px}
+ .coop-random-grid{grid-template-columns:repeat(var(--coop-random-columns,3),96px);gap:6px}
+ .coop-report-random-cell{width:96px;padding:5px;gap:5px}
+ .coop-report-pick{width:84px;height:84px}
+ .coop-report-random-cell>input,.coop-random-cell-delete{height:36px;min-height:36px;font-size:19px}
+ .coop-random-cell-delete{font-size:.86rem}
 }
 
 /* ===== デッキ提案の結果(提案デッキ・枠別キャラ使用数・計算処理履歴) ===== */
