@@ -51,17 +51,17 @@
 .zk-card small{display:-webkit-box;height:36px;margin-top:4px;overflow:hidden;color:var(--ui-text);font-size:.62rem;line-height:1.15;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 /* キャラ画像の右上のハート(お気に入りの登録/解除)。カード本体とは別のボタンなので、カードと並べて .zk-card-wrap で包む */
 .zk-card-wrap{position:relative;min-width:0}
-.zk-fav{position:absolute;top:1px;right:1px;z-index:3;display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0;padding:0;border:1px solid var(--ui-line);border-radius:50%;background:rgba(255,255,255,.94);color:var(--ui-muted);font-size:15px;line-height:1;box-shadow:0 1px 3px rgba(16,24,40,.18);cursor:pointer}
+.zk-fav{position:absolute;top:2px;right:calc(50% - 34px);z-index:3;display:grid;place-items:center;width:24px;height:24px;min-height:0;margin:0;padding:0;border:1px solid var(--ui-line);border-radius:50%;background:rgba(255,255,255,.94);color:var(--ui-muted);font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(16,24,40,.18);cursor:pointer}
 .zk-fav:hover{color:var(--ui-vermilion-mark)}
 .zk-fav.active{border-color:var(--ui-vermilion-mark);color:var(--ui-vermilion-mark)}
 .picker-empty{margin:8px 0;color:var(--ui-muted);font-size:.86rem}
 @media(max-width:800px){
- .zk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}
- .zk-card{width:100%;height:94px;padding:2px;grid-template-rows:56px 32px}
- .zk-card .char-icon-frame{width:56px;height:56px}
- .zk-card small{height:32px;margin-top:3px;font-size:.58rem;line-height:1.12;-webkit-line-clamp:2}
+ .zk-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 3px}
+ .zk-card{width:100%;height:auto;padding:2px;grid-template-rows:auto 30px}
+ .zk-card .char-icon-frame{width:min(56px,100%);height:auto;aspect-ratio:1}
+ .zk-card small{height:30px;margin-top:3px;font-size:.56rem;line-height:1.12;-webkit-line-clamp:2}
+ .zk-fav{top:0;right:max(0px,calc(50% - 29px));width:22px;height:22px;font-size:13px}
 }
-@media(max-width:360px){.zk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){
  .zk-card .char-icon-frame{transition:transform .16s ease,box-shadow .16s ease}
  .zk-card:hover .char-icon-frame{transform:translateY(-2px);box-shadow:0 6px 14px rgba(16,24,40,.14)}

@@ -163,20 +163,26 @@
 .coop-step-control button:last-of-type{border-radius:0 10px 10px 0}
 .coop-step-control button:hover{background:var(--ui-hover)}
 .coop-step-control output{display:grid;place-items:center;width:48px;height:36px;border:solid var(--ui-border);border-width:1px 0;background:#fff;color:var(--ui-text);font-size:18px;font-weight:700;line-height:1}
-#coopRandomDeleteAll{min-height:36px;padding:6px 16px;font-size:.92rem;font-weight:700}
+#coopRandomLayoutToggle,#coopRandomDeleteAll{min-height:36px;padding:6px 14px;font-size:.9rem;font-weight:700}
 .coop-random-grid{display:grid;grid-template-columns:repeat(var(--coop-random-columns,3),112px);gap:8px;width:fit-content;max-width:100%;overflow-x:auto;padding-bottom:4px}
+.coop-random-grid[data-layout="right"]{grid-template-columns:repeat(var(--coop-random-columns,3),186px)}
 .coop-report-random-cell{display:grid;justify-items:center;gap:6px;width:112px;padding:6px;border:1px solid var(--ui-line);border-radius:12px;background:#fff;box-shadow:var(--ui-shadow-card)}
+.coop-random-grid[data-layout="right"] .coop-report-random-cell{grid-template-columns:98px 70px;align-items:center;width:186px}
 .coop-report-pick{display:grid;place-items:center;width:98px;height:98px;margin:0;padding:0;border:1px dashed var(--ui-border);border-radius:10px;background:var(--ui-soft);box-shadow:none;cursor:pointer}
 .coop-report-pick .coop-portrait{width:100%;height:100%;background-color:transparent}
 .coop-report-pick:hover{border-color:var(--ui-accent)}
 .coop-report-random-cell>input{width:100%;min-width:0;height:40px;padding:2px 4px;border:1px solid var(--ui-border);border-radius:10px;background:#fff;color:var(--ui-heading);font-size:22px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.coop-random-grid[data-layout="right"] .coop-report-random-cell>input,.coop-random-grid[data-layout="right"] .coop-random-cell-delete{height:46px;min-height:46px}
 .coop-random-cell-delete{width:100%;min-height:40px;margin:0;padding:4px;border:1px solid var(--ui-danger-border);border-radius:10px;background:#fff;color:var(--ui-danger);font-size:.92rem;font-weight:700;box-shadow:none;cursor:pointer}
 .coop-random-cell-delete:hover{background:var(--ui-danger-soft)}
 @media(max-width:600px){
  .coop-random-grid{grid-template-columns:repeat(var(--coop-random-columns,3),96px);gap:6px}
+ .coop-random-grid[data-layout="right"]{grid-template-columns:repeat(var(--coop-random-columns,3),156px)}
  .coop-report-random-cell{width:96px;padding:5px;gap:5px}
+ .coop-random-grid[data-layout="right"] .coop-report-random-cell{grid-template-columns:84px 58px;width:156px}
  .coop-report-pick{width:84px;height:84px}
  .coop-report-random-cell>input,.coop-random-cell-delete{height:36px;min-height:36px;font-size:19px}
+ .coop-random-grid[data-layout="right"] .coop-report-random-cell>input,.coop-random-grid[data-layout="right"] .coop-random-cell-delete{height:42px;min-height:42px}
  .coop-random-cell-delete{font-size:.86rem}
 }
 
