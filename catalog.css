@@ -47,7 +47,7 @@
 .zk-grid{display:grid;grid-template-columns:repeat(auto-fill,78px);align-items:start;gap:10px}
 .zk-card{display:grid;grid-template-rows:64px 36px;width:78px;height:112px;margin:0;padding:4px;overflow:hidden;border:0;background:transparent;text-align:center;cursor:pointer}
 .zk-card .char-icon-frame{width:64px;height:64px;margin:auto}
-.zk-card .char-icon-frame:not(.has-frame){border:2px solid #ddd;border-radius:9px;background:#f6f6f7}
+.zk-card .char-icon-frame:not(.has-frame){border:2px solid #ddd;border-radius:0;background:#f6f6f7}
 .zk-card small{display:-webkit-box;height:36px;margin-top:4px;overflow:hidden;color:var(--ui-text);font-size:.62rem;line-height:1.15;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 /* キャラ画像の右上のハート(お気に入りの登録/解除)。カード本体とは別のボタンなので、カードと並べて .zk-card-wrap で包む */
 .zk-card-wrap{position:relative;min-width:0}
@@ -143,8 +143,8 @@
 .zk-custom-select-arrow::after{right:0;transform:rotate(-45deg)}
 .zk-custom-select.open .zk-custom-select-arrow::before{transform:rotate(-45deg)}
 .zk-custom-select.open .zk-custom-select-arrow::after{transform:rotate(45deg)}
-.zk-custom-select-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:1000;display:none;width:100%;max-height:280px;padding:5px;overflow:auto;border:1px solid #dcdcdf;border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(16,24,40,.18)}
-.zk-custom-select.open .zk-custom-select-menu{display:block}
+.zk-custom-select-menu{position:fixed;z-index:1200;display:none;min-width:min(180px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:min(320px,60vh);padding:5px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border:1px solid #dcdcdf;border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(16,24,40,.18)}
+.zk-custom-select.open .zk-custom-select-menu,.zk-custom-select-menu.open{display:block}
 .zk-custom-select-option{display:block;width:100%;min-height:38px;margin:0;padding:9px 12px;border:0;border-radius:9px;background:#fff;color:var(--ui-text);font-size:.82rem;font-weight:500;line-height:1.25;text-align:left;box-shadow:none}
 .zk-custom-select-option:hover{background:var(--ui-hover)}
 .zk-custom-select-option[aria-selected="true"]{background:var(--ui-accent-soft);color:var(--ui-accent);font-weight:500}
@@ -265,7 +265,7 @@
 .detail-head{display:flex;align-items:center;gap:22px}
 .detail-head>div{min-width:0}
 .detail-head .detail-portrait{width:140px;height:140px;flex:none}
-.detail-head .detail-portrait:not(.has-frame){padding:4px;border-radius:18px;background:var(--bar)}
+.detail-head .detail-portrait:not(.has-frame){padding:4px;border-radius:0;background:var(--bar)}
 #detailName{margin:0 0 6px;color:var(--ui-heading);font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
 .detail-head p{margin:0;color:var(--accent);font-weight:500}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
