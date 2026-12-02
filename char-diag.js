@@ -694,7 +694,8 @@
     const rosEntry = rosterMap ? rosterMap.get(id) : null;
 
     const p = $("diagPicker");
-    p.querySelector(".portrait").style.backgroundImage = c.imageUrl ? `url("${String(c.imageUrl).replace(/"/g, "")}")` : "";
+    if (typeof applyCharIcon === "function") applyCharIcon(p.querySelector(".portrait"), c, { decorative: true });
+    else p.querySelector(".portrait").style.backgroundImage = c.imageUrl ? `url("${String(c.imageUrl).replace(/"/g, "")}")` : "";
     p.querySelector("strong").textContent = c.name || d.name || "";
     p.querySelector("small").textContent = [d.rare, canon(d.attribute), d.cost != null ? "Cost " + d.cost : null].filter(Boolean).join(" / ");
 
@@ -776,7 +777,8 @@
   function resetToUnimplemented() {
     selectedChar = null;
     const p = $("diagPicker");
-    p.querySelector(".portrait").style.backgroundImage = "";
+    if (typeof applyCharIcon === "function") applyCharIcon(p.querySelector(".portrait"), null);
+    else p.querySelector(".portrait").style.backgroundImage = "";
     p.querySelector("strong").textContent = "未選択（未実装・自由入力モード）";
     p.querySelector("small").textContent = "タップして既存キャラを図鑑から読み込むこともできます";
     $("diagResetToOrig").hidden = true;
