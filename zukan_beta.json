@@ -1,6 +1,6 @@
 {
   "schemaVersion": 5,
-  "generatedAt": "2026-11-26T08:42:47.882Z",
+  "generatedAt": "2026-12-06T05:17:56.799Z",
   "categoryOrder": [
     [
       "特殊ゆる",
@@ -37452,7 +37452,7 @@
         "hp": 2800,
         "power": 1820,
         "limitBreak": 7,
-        "limitHp": 3771,
+        "limitHp": 4771,
         "limitPower": 3101,
         "skillTurn": 3,
         "skill": "2ターンの間、水属性の味方全員の攻撃が2回連続攻撃になる。",
@@ -44078,7 +44078,7 @@
         "hp": 2800,
         "power": 1820,
         "limitBreak": 7,
-        "limitHp": 3771,
+        "limitHp": 4771,
         "limitPower": 3101,
         "skillTurn": 3,
         "skill": "2ターンの間、水属性の味方全員の攻撃が2回連続攻撃になる。",
