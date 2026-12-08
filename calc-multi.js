@@ -20,6 +20,7 @@ const stat = (c, key, lb) => {
   const d = c.details || {}, top = key === 'hp' ? d.limitHp ?? d.hp : d.limitPower ?? d.power;
   return limitBreakMax(c) && lb != null ? limitBreakValue(c, key, lb) : Number(top ?? 0);
 };
+const zeroTurn = c => hasSkill(c) && String(c.details.skillTurn ?? '') !== '' && Number(c.details.skillTurn) === 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 
 /* skillState は計算機の選択状態を読むので、組の状態に一時的に差し替えて呼ぶ */
@@ -47,12 +48,20 @@ function judgeColumn(def) {
     const attackerBase = Math.max(0, stat(c, 'power', row.lb)) * (+st.answer || 1) * (st.self ? 1.2 : 1) * (row.event ? 1.5 : 1) * (+st.level || 1)
       * nums(st.buff).reduce((m, v) => m * (1 + v / 100), 1) * s.atk * .75;
     const b = attackerBase * cmul(nums(st.cut).concat(s.cuts)) * (s.all === true ? 5 : 1) * (MATCH[s.a]?.[s.d] ?? 1) * s.hits;
-    return !total ? null : Math.floor(b * .9) >= total ? 'kill' : Math.floor(b * 1.1) >= total ? 'chance' : 'safe';
+    if (!total) return null;
+    const mn = Math.floor(b * .9), mx = Math.floor(b * 1.1);
+    return { k: mn >= total ? 'kill' : mx >= total ? 'chance' : 'safe', mn, mx, total };
   });
 }
 
 const opts = (list, value) => list.map(([v, t]) => `<option value="${v}"${v === value ? ' selected' : ''}>${t}</option>`).join('');
 const icon = (side, i) => `<span class="cm-icon" data-icon="${side}:${i}"></span>`;
+
+/* 必要ターン0のスキルを持つキャラを、まとめて発動/解除する */
+function zeroButton(side) {
+  const rows = st[SIDES[side].list].filter(r => zeroTurn(charOf(r.key))), on = rows.length > 0 && rows.every(r => r.skill);
+  return `<button type="button" class="mini-reset cm-zero${on ? ' active' : ''}" data-side="${side}" data-act="zero" aria-pressed="${on}"${rows.length ? '' : ' disabled'}>ターン0スキル${on ? '解除' : '発動'}</button>`;
+}
 
 function listSide(side) {
   const m = SIDES[side], list = st[m.list], closed = st.closed[side];
@@ -74,26 +83,26 @@ function listSide(side) {
   }).join('');
   return `<article class="fighter ${side === 'a' ? 'attacker' : 'defender'}"><div class="fighter-title"><h2><span class="role-badge" aria-hidden="true">${m.badge}</span><span class="fighter-name">${m.title} ${list.length}体</span></h2>
     <div class="fighter-actions"><button type="button" class="mini-reset" data-side="${side}" data-act="fold" aria-expanded="${!closed}">${closed ? '開く' : '閉じる'}</button><button type="button" class="mini-reset danger" data-side="${side}" data-act="clear"${list.length ? '' : ' disabled'}>全削除</button></div></div>
-    <button type="button" class="primary cm-add" data-side="${side}" data-act="add">キャラをまとめて選ぶ</button>
+    <div class="cm-addrow"><button type="button" class="primary cm-add" data-side="${side}" data-act="add">キャラをまとめて選ぶ</button>${zeroButton(side)}</div>
     <ul class="cm-list"${closed ? ' hidden' : ''}>${items}</ul></article>`;
 }
 
 /* 表は画像の大きさを固定し、横幅に入らないときだけ分ける */
 function resultCard() {
   if (!st.rows.length || !st.defs.length) return '<div class="cm-card" id="cmResult"><h2>結果</h2><p class="cm-empty">攻撃キャラと攻撃対象を選ぶと、ここに ○△× の表が出ます。</p></div>';
-  const cols = st.defs.map(judgeColumn);
+  const cols = st.defs.map((def, d) => ({ d, cells: judgeColumn(def) }));
   const per = Math.max(1, Math.floor((root.clientWidth - 32) / CELL) - 1);
   const tables = [];
   for (let from = 0; from < st.defs.length; from += per) {
     const part = cols.slice(from, from + per);
     const head = part.map((_, j) => `<th scope="col">${icon('d', from + j)}</th>`).join('');
     const body = st.rows.map((r, i) => `<tr><th scope="row">${icon('a', i)}</th>${part.map(col => {
-      const k = col[i], mk = MARK[k];
-      return mk ? `<td class="cm-mark" data-state="${k}" title="${mk[1]}" aria-label="${mk[1]}">${mk[0]}</td>` : '<td>―</td>';
+      const k = col.cells[i]?.k, mk = MARK[k];
+      return mk ? `<td class="cm-mark" data-state="${k}"><button type="button" data-act="damage" data-a="${i}" data-d="${col.d}" aria-label="${mk[1]}(押すと予想ダメージ)">${mk[0]}</button></td>` : '<td>―</td>';
     }).join('')}</tr>`).join('');
     tables.push(`<table class="cm-table" style="width:${(part.length + 1) * CELL}px"><thead><tr><th>攻＼守</th>${head}</tr></thead><tbody>${body}</tbody></table>`);
   }
-  return `<div class="cm-card" id="cmResult"><h2>結果</h2><p class="cm-empty">攻撃キャラ1体の1回の攻撃で倒せるかを表示します。○ 確定撃破 / △ 乱数撃破 / × 撃破不可</p>
+  return `<div class="cm-card" id="cmResult"><h2>結果</h2><p class="cm-empty">攻撃キャラ1体の1回の攻撃で倒せるかを表示します。○ 確定撃破 / △ 乱数撃破 / × 撃破不可。マークを押すと予想ダメージを表示します。</p>
     <div class="cm-tables">${tables.join('')}</div><button type="button" class="primary cm-save" data-act="save">この結果を保存</button></div>`;
 }
 
@@ -134,12 +143,37 @@ function historyAction(act, id) {
     $('cmResult').scrollIntoView({ block: 'start' });
   }
 }
+/* ○△× を押すと、その組の予想ダメージだけを小窓で出す(表示の形は計算機と同じ) */
+const pop = document.createElement('div');
+pop.className = 'overlay cm-pop';
+pop.hidden = true;
+document.body.append(pop);
+const closePop = () => { pop.hidden = true; };
+pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('[data-pop-close]')) closePop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
+function showDamage(a, d) {
+  const r = judgeColumn(st.defs[d])[a];
+  if (!r) return;
+  const { k, mn, mx, total } = r, rate = v => Math.min(100, Math.max(0, v / total * 100));
+  const mp = Math.floor(mn / total * 100), xp = Math.floor(mx / total * 100), left = rate(total - mx);
+  const rest = k === 'chance' ? `残りHP 0～${Math.max(0, Math.floor(total - mn)).toLocaleString()}`
+    : k === 'safe' ? `残りHP ${Math.max(0, Math.ceil(total - mx)).toLocaleString()}～${Math.max(0, Math.ceil(total - mn)).toLocaleString()}` : '';
+  pop.innerHTML = `<div class="cm-pop-box" role="dialog" aria-modal="true" aria-label="予想ダメージ">
+    <button type="button" class="close close-button" data-pop-close aria-label="閉じる">×</button>
+    <div class="cm-pop-pair">${icon('a', a)}<span aria-hidden="true">→</span>${icon('d', d)}</div>
+    <small>予想ダメージ</small><b class="cm-pop-state" data-state="${k}">${MARK[k][1]}</b>
+    <strong>${mn.toLocaleString()}～${mx.toLocaleString()}（${mp}%～${xp}%）</strong>
+    <div class="hp-bar" role="img" aria-label="相手のHPに対するダメージ ${mp}%～${xp}%" style="--left:${left}%;--range:${rate(total - mn) - left}%"><i class="hp-left"></i><i class="hp-range"></i></div>
+    <span class="cm-pop-rest">${rest}</span></div>`;
+  fillIcons(pop);
+  pop.hidden = false;
+}
 let width = 0;
 function render() {
   width = root.clientWidth;
   root.innerHTML = `
     <div class="calculator-title page-head"><div class="page-head-text"><h1>ダメージ計算機</h1></div><div class="calculator-actions"><button class="help-btn" type="button" data-help="calculator" aria-label="計算機の使い方"><span class="help-btn-mark" aria-hidden="true">?</span>使い方</button><button class="primary" type="button" data-act="result">結果を表示</button><button class="swap" type="button" data-act="swap">⇄ 攻守を入れ替え</button><button class="reset-btn" type="button" data-act="reset">全リセット</button></div></div>
-    <div class="cm-card"><h2>一括設定</h2><div class="cm-bulk">
+    <div class="cm-card cm-bulkcard"><h2>一括設定<button type="button" class="mini-reset" data-act="foldbulk" aria-expanded="${!st.closed.bulk}">${st.closed.bulk ? '開く' : '閉じる'}</button></h2><div class="cm-bulk"${st.closed.bulk ? ' hidden' : ''}>
       <label class="cm-wide">自力モード<select data-set="self" data-switch>${opts([['1', '自力（×1.2）'], ['0', '他力（×1.0）']], st.self ? '1' : '0')}</select></label>
       <label>解答結果<select data-set="answer">${opts([['1.2', 'Excellent（×1.2）'], ['1', 'Correct（×1.0）'], ['0.5', '2回目で正解（×0.5）']], st.answer)}</select></label>
       <label>問題レベル<select data-set="level">${opts([['1.45', '小学生'], ['1.5', '中1'], ['1.55', '中2'], ['1.6', '中3'], ['1.65', '高1'], ['1.7', '高2'], ['1.75', '高3'], ['1.8', '難関']].map(([v, t]) => [v, `${t}（×${v}）`]), st.level)}</select></label>
@@ -283,6 +317,8 @@ root.addEventListener('click', e => {
   const { side, act } = b.dataset, i = +b.dataset.i;
   if (act === 'result') return $('cmResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (['save', 'load', 'drop'].includes(act)) return historyAction(act, b.dataset.id);
+  if (act === 'foldbulk') { st.closed.bulk = !st.closed.bulk; return update(); }
+  if (act === 'damage') return showDamage(+b.dataset.a, +b.dataset.d);
   if (act === 'swap') { [st.rows, st.defs] = [st.defs, st.rows]; return update(); }
   if (act === 'reset') { Object.assign(st, fresh()); return update(); }
   const m = SIDES[side], list = st[m.list];
@@ -290,6 +326,7 @@ root.addEventListener('click', e => {
   if (act === 'change') return change(side, i);
   if (act === 'fold') st.closed[side] = !st.closed[side];
   else if (act === 'clear') st[m.list] = [];
+  else if (act === 'zero') { const rows = list.filter(r => zeroTurn(charOf(r.key))), on = !rows.every(r => r.skill); rows.forEach(r => r.skill = on); }
   else if (act === 'event' || act === 'skill') list[i][act] = !list[i][act];
   else if (act === 'remove') list.splice(i, 1);
   else if (act === 'up' || act === 'down') { const j = act === 'up' ? i - 1 : i + 1; [list[i], list[j]] = [list[j], list[i]]; }

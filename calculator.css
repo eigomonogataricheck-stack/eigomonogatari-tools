@@ -171,3 +171,13 @@
  .result-shot-sheet{box-shadow:none}
  .result-shot-panel{width:100%}
 }
+
+/* 表示モードの切替と簡易モード(キャラ画像2つと予想ダメージだけ) */
+.calc-level{margin:0}
+.calc-level button{min-width:52px}
+#page-calculator.simple-on :is(.fighter-title,.fields,.progressive-fields,.skill,.borrowed-skills,.durability,.ghost,.calculator-history,.calculator-result-actions,#multiHitResult,#allAttackWarning,.calculator-actions>:not(.calc-level)){display:none}
+#page-calculator.simple-on .battle{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#page-calculator.simple-on .battle>.fighter{margin:0;padding:0;border:0}
+#page-calculator.simple-on .pick{justify-content:center;height:auto;margin:0}
+#page-calculator.simple-on .pick>span:last-child,#page-calculator.simple-on .pick::after{display:none}
+#page-calculator.simple-on .pick .portrait{width:min(150px,100%);height:auto;aspect-ratio:1/1}
