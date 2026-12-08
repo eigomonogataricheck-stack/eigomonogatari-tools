@@ -147,7 +147,7 @@ const S = {
 };
 
 /* ---------- 画像 ---------- */
-function imgSrc(id) { return S.imgs.get(id) || `https://englishstoryserver.com/Icon/Icon/Icon${id}.png`; }
+function imgSrc(id) { return S.imgs.get(id) || `chara/icon/${id}.webp`; }
 /* キャラ画像は正方形のアイコン。属性は枠の色(複数属性は点)で示す */
 function frameOf(attrs) {   // 枠の色の種類(2色は 右上=先の属性・左下=後の属性)
   const set = new Set(attrs || []), has = (x) => set.has(x);

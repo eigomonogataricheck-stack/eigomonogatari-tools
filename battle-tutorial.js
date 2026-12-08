@@ -9,8 +9,8 @@
 'use strict';
 const V='20261128-tg17';
 const IMG=n=>`tg/${n}.webp?v=${V}`;
-const ICON=id=>`https://englishstoryserver.com/Icon/Icon/Icon${id}.png`;
-const CARD=id=>`https://englishstoryserver.com/Card/Card${id}.png`;
+const ICON=id=>`chara/icon/${id}.webp`;
+const CARD=id=>`chara/card/${id}.webp`;
 const GRAD_MAP={purple:'Gradients512_5',green:'Gradients512_2',gold:'Gradients512_0',blue:'Gradients512_4',red:'Gradients512_7'};
 const timers=new Set();
 const after=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);return t};
