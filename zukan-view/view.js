@@ -5,7 +5,7 @@ const ASSETS={"back": "assets/a00.png", "ball1": "assets/a01.png", "ball2": "ass
 const load=(src,cors)=>new Promise((ok,ng)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ng;i.src=src});
 const script=src=>new Promise((ok,ng)=>{const s=document.createElement('script');s.charset='utf-8';s.src=src;s.onload=ok;s.onerror=ng;document.head.append(s)});
 let ready=null,dataReady=null;
-const loadData=()=>dataReady||(dataReady=script(ZukanView.base+'data.js?v=rev1209').catch(e=>{dataReady=null;throw e}));
+const loadData=()=>dataReady||(dataReady=script(ZukanView.base+'data.js?v=wiki1209').catch(e=>{dataReady=null;throw e}));
 const pending={};
 const asset=k=>pending[k]||(pending[k]=load(ZukanView.base+ASSETS[k]+'?v=a37ae19d').then(i=>im[k]=i).catch(e=>{delete pending[k];throw e}));
 const prepare=()=>ready||(ready=(async()=>{
