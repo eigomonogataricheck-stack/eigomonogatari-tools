@@ -4310,10 +4310,10 @@
         "attribute": "火",
         "cost": 50,
         "hp": 3329,
-        "power": 1000,
+        "power": 1250,
         "limitBreak": 7,
         "limitHp": 5673,
-        "limitPower": 1704,
+        "limitPower": 2130,
         "skillTurn": 1,
         "skill": "1ターンの間、自身の攻撃が全体攻撃になる。",
         "rare": "MZR",
@@ -5784,7 +5784,7 @@
         "limitHp": 9466,
         "limitPower": 3352,
         "skillTurn": 2,
-        "skill": "2ターンの間、味方全員の属性を全属性に変更する。",
+        "skill": "2ターンの間、味方全員の属性を全属性(3色混合)に変更する。",
         "rare": "伝",
         "skillEffects": [
           {
@@ -5794,7 +5794,7 @@
             "applier": "全員",
             "applierAttribute": "全",
             "sourceText": "2ターンの間、味方全員の属性を全属性に変更する。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -8087,7 +8087,7 @@
         "limitHp": 2114,
         "limitPower": 2718,
         "skillTurn": 2,
-        "skill": "1ターンの間、水属性の味方全員に風属性の敵からのダメージを80%軽減するシールドを与える。",
+        "skill": "1ターンの間、水属性の味方全員に風属性の敵からのダメージを85%軽減するシールドを与える。",
         "rare": "R",
         "skillEffects": [
           {
@@ -8099,7 +8099,7 @@
             "applierAttribute": "水",
             "targetAttribute": "風",
             "sourceText": "1ターンの間、水属性の味方全員に風属性の敵からのダメージを80%軽減するシールドを与える。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -8116,7 +8116,7 @@
         "id": 1745,
         "name": "森豊",
         "attribute": "風",
-        "cost": 30,
+        "cost": 27,
         "hp": 1300,
         "power": 1500,
         "limitBreak": 6,
@@ -9075,7 +9075,7 @@
         "limitHp": 1057,
         "limitPower": 1692,
         "skillTurn": 5,
-        "skill": "3ターンの間、水属性の敵に対する自身の攻撃力を100%増加させる。",
+        "skill": "3ターンの間、水属性の敵に対する自身の攻撃力を1000%増加させる。",
         "rare": "N",
         "skillEffects": [
           {
@@ -9086,7 +9086,7 @@
             "target": "水",
             "targetAttribute": "水",
             "sourceText": "3ターンの間、水属性の敵に対する自身の攻撃力を100%増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -10123,7 +10123,7 @@
         "limitHp": 1480,
         "limitPower": 1321,
         "skillTurn": 5,
-        "skill": "1ターンの間、攻撃を自身に集中させる(99%カット)。",
+        "skill": "1ターンの間、自身にダメージを99%軽減するシールドを与える。",
         "rare": "R",
         "skillEffects": [
           {
@@ -10134,7 +10134,7 @@
             "target": "敵全員",
             "targetAttribute": "全",
             "sourceText": "1ターンの間、攻撃を自身に集中させる(99%カット)。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -11542,14 +11542,14 @@
         "limitHp": 3864,
         "limitPower": 3233,
         "skillTurn": 4,
-        "skill": "敵属性の攻撃カウントを1増加させる。",
+        "skill": "敵全員の攻撃カウントを1増加させる。",
         "rare": "CR",
         "skillEffects": [
           {
             "effect": "遅延",
             "value": 1,
             "sourceText": "敵属性の攻撃カウントを1増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -12508,7 +12508,7 @@
         "limitBreak": 7,
         "limitHp": 4175,
         "limitPower": 4771,
-        "skillTurn": 2,
+        "skillTurn": 4,
         "skill": "4ターンの間、味方全員の属性を水属性に変更する。",
         "rare": "ZR",
         "skillEffects": [
@@ -13829,7 +13829,7 @@
         "limitHp": 9466,
         "limitPower": 3352,
         "skillTurn": 2,
-        "skill": "2ターンの間、味方全員の属性を全属性に変更する。",
+        "skill": "2ターンの間、味方全員の属性を全属性(3色混合)に変更する。",
         "rare": "伝",
         "skillEffects": [
           {
@@ -13839,7 +13839,7 @@
             "applier": "全員",
             "applierAttribute": "全",
             "sourceText": "2ターンの間、味方全員の属性を全属性に変更する。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -15715,7 +15715,7 @@
         "limitHp": 5112,
         "limitPower": 6816,
         "skillTurn": 2,
-        "skill": "1ターンの間、味方全員の属性を全属性に変更する。",
+        "skill": "1ターンの間、味方全員の属性を全属性(3色混合)に変更する。",
         "rare": "MZR",
         "skillEffects": [
           {
@@ -15725,7 +15725,7 @@
             "applier": "全員",
             "applierAttribute": "全",
             "sourceText": "1ターンの間、味方全員の属性を全属性に変更する。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -17226,7 +17226,7 @@
         "limitHp": 4260,
         "limitPower": 4260,
         "skillTurn": 2,
-        "skill": "1ターンの間、敵に対する水属性の味方全員の攻撃力を100%増加させる。",
+        "skill": "1ターンの間、水属性の味方全員の攻撃力を100%増加させる。",
         "rare": "ZR",
         "skillEffects": [
           {
@@ -17236,7 +17236,7 @@
             "applier": "水",
             "applierAttribute": "水",
             "sourceText": "1ターンの間、敵に対する水属性の味方全員の攻撃力を100%増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -17896,7 +17896,7 @@
         "limitBreak": 7,
         "limitHp": 2982,
         "limitPower": 5964,
-        "skillTurn": 1,
+        "skillTurn": 0,
         "skill": "1ターンの間、自身の属性を水属性に変更する。",
         "rare": "MZR",
         "skillEffects": [
@@ -20797,7 +20797,7 @@
         "limitHp": 4260,
         "limitPower": 5623,
         "skillTurn": 2,
-        "skill": "2ターンの間、水属性の味方全員の攻撃力を100%増加させる。",
+        "skill": "2ターンの間、水属性の敵に対する味方全員の攻撃力を100%増加させる。",
         "rare": "MZR",
         "skillEffects": [
           {
@@ -20807,7 +20807,7 @@
             "applier": "水",
             "applierAttribute": "水",
             "sourceText": "2ターンの間、水属性の味方全員の攻撃力を100%増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -21565,7 +21565,7 @@
         "name": "金魚姫の蘭子さん",
         "attribute": "風",
         "cost": 60,
-        "hp": 2000,
+        "hp": 2250,
         "power": 3500,
         "limitBreak": 7,
         "limitHp": 3834,
@@ -24521,8 +24521,8 @@
         "name": "幽霊烏賊図",
         "attribute": "水",
         "cost": 60,
-        "hp": 1000,
-        "power": 1200,
+        "hp": 2000,
+        "power": 2500,
         "limitBreak": 7,
         "limitHp": 3408,
         "limitPower": 4260,
@@ -25840,7 +25840,7 @@
         "name": "姫騎士なコンクさん",
         "attribute": "全",
         "cost": 60,
-        "hp": 2800,
+        "hp": 2850,
         "power": 1900,
         "limitBreak": 7,
         "limitHp": 4856,
@@ -26717,7 +26717,7 @@
         "limitHp": 5453,
         "limitPower": 2556,
         "skillTurn": 0,
-        "skill": "2ターンの間、自身に風属性の敵からのダメージを25%軽減するシールドを与える。",
+        "skill": "3ターンの間、自身に風属性の敵からのダメージを25%軽減するシールドを与える。",
         "rare": "MZR",
         "skillEffects": [
           {
@@ -26728,7 +26728,7 @@
             "target": "風",
             "targetAttribute": "風",
             "sourceText": "2ターンの間、自身に風属性の敵からのダメージを25%軽減するシールドを与える。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -26819,7 +26819,7 @@
         "limitHp": 2556,
         "limitPower": 5453,
         "skillTurn": 0,
-        "skill": "4ターンの間、自身に火属性の敵からのダメージを10%軽減するシールドを与える。",
+        "skill": "6ターンの間、自身に火属性の敵からのダメージを15%軽減するシールドを与える。",
         "rare": "MZR",
         "skillEffects": [
           {
@@ -26830,7 +26830,7 @@
             "target": "火",
             "targetAttribute": "火",
             "sourceText": "4ターンの間、自身に火属性の敵からのダメージを10%軽減するシールドを与える。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -26888,7 +26888,7 @@
         "limitHp": 3408,
         "limitPower": 3919,
         "skillTurn": 3,
-        "skill": "1ターンの間、風属性の味方全員に火属性の敵からのダメージを85%軽減するシールドを与える。",
+        "skill": "1ターンの間、風属性の味方全員に火属性の敵からのダメージを88%軽減するシールドを与える。",
         "rare": "ZR",
         "skillEffects": [
           {
@@ -26900,7 +26900,7 @@
             "applierAttribute": "風",
             "targetAttribute": "火",
             "sourceText": "1ターンの間、風属性の味方全員に火属性の敵からのダメージを85%軽減するシールドを与える。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -26989,7 +26989,7 @@
         "hp": 1515,
         "power": 1911,
         "limitBreak": 7,
-        "limitHp": 2572,
+        "limitHp": 2582,
         "limitPower": 3257,
         "skillTurn": 3,
         "skill": "3ターンの間、水属性の攻撃を自身に集中させる(75％カット)。",
@@ -27216,7 +27216,7 @@
         "attribute": "水",
         "cost": 55,
         "hp": 2750,
-        "power": 1936,
+        "power": 2350,
         "limitBreak": 7,
         "limitHp": 4686,
         "limitPower": 4004,
@@ -29033,7 +29033,7 @@
         "id": 1898,
         "name": "稼働！K-MEN",
         "attribute": "風火",
-        "cost": 57,
+        "cost": 50,
         "hp": 3800,
         "power": 1800,
         "limitBreak": 7,
@@ -30496,7 +30496,7 @@
         "attribute": "火",
         "cost": 35,
         "hp": 2525,
-        "power": 2525,
+        "power": 2025,
         "limitBreak": 7,
         "limitHp": 4303,
         "limitPower": 3451,
@@ -30627,7 +30627,7 @@
         "attribute": "火水",
         "cost": 50,
         "hp": 2290,
-        "power": 4099,
+        "power": 3150,
         "limitBreak": 7,
         "limitHp": 4099,
         "limitPower": 5367,
@@ -31514,7 +31514,7 @@
         "limitBreak": 7,
         "limitHp": 2044,
         "limitPower": 5964,
-        "skillTurn": 5,
+        "skillTurn": 4,
         "skill": "死亡している風属性の味方全員を20%のHPで蘇らせる。",
         "rare": "MZR",
         "skillEffects": [
@@ -33034,12 +33034,12 @@
         "attribute": "火水",
         "cost": 34,
         "hp": 1250,
-        "power": 2500,
+        "power": 2501,
         "limitBreak": 7,
         "limitHp": 2130,
-        "limitPower": 4260,
+        "limitPower": 4262,
         "skillTurn": 3,
-        "skill": "3ターンの間、敵に対する自身の攻撃力を280%増加させる。",
+        "skill": "3ターンの間、自身の攻撃力を280%増加させる。",
         "rare": "ZR",
         "skillEffects": [
           {
@@ -33048,7 +33048,7 @@
             "duration": 3,
             "applier": "自身",
             "sourceText": "3ターンの間、敵に対する自身の攻撃力を280%増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -33088,21 +33088,21 @@
     },
     {
       "id": 2318,
-      "name": "羊っぽ~い",
+      "name": "羊っぽ〜い",
       "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2318.png",
       "largeCategory": "特殊ゆる",
       "middleCategory": "協力",
       "smallCategory": "その他",
       "details": {
         "id": 2318,
-        "name": "羊っぽ~い",
+        "name": "羊っぽ〜い",
         "attribute": "風",
         "cost": 15,
         "hp": 1700,
         "power": 1300,
         "limitBreak": 7,
-        "limitHp": 3178,
-        "limitPower": 2356,
+        "limitHp": 2896,
+        "limitPower": 2215,
         "skillTurn": 2,
         "skill": "2ターンの間、風属性の味方全員のHPを35％回復する。",
         "rare": "CR",
@@ -33204,7 +33204,7 @@
         "limitHp": 2130,
         "limitPower": 2982,
         "skillTurn": 4,
-        "skill": "4ターンの間、敵に対する風属性の味方全員の攻撃力を100％増加させる。",
+        "skill": "4ターンの間、風属性の味方全員の攻撃力を100%増加させる。",
         "rare": "CR",
         "skillEffects": [
           {
@@ -33214,7 +33214,7 @@
             "applier": "風",
             "applierAttribute": "風",
             "sourceText": "4ターンの間、敵に対する風属性の味方全員の攻撃力を100％増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -33237,7 +33237,7 @@
         "limitHp": 3408,
         "limitPower": 4771,
         "skillTurn": 4,
-        "skill": "4ターンの間、敵に対する風属性の味方全員の攻撃力を120％増加させる。",
+        "skill": "4ターンの間、風属性の味方全員の攻撃力を120%増加させる。",
         "rare": "ZR",
         "skillEffects": [
           {
@@ -33247,7 +33247,7 @@
             "applier": "風",
             "applierAttribute": "風",
             "sourceText": "4ターンの間、敵に対する風属性の味方全員の攻撃力を120％増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -34410,7 +34410,7 @@
         "limitHp": 755,
         "limitPower": 1812,
         "skillTurn": 2,
-        "skill": "2ターンの間、攻撃を自身に集中させる(30%カット。",
+        "skill": "2ターンの間、攻撃を自身に集中させる。(30%カット)",
         "rare": "R",
         "skillEffects": [
           {
@@ -34421,7 +34421,7 @@
             "target": "敵全員",
             "targetAttribute": "全",
             "sourceText": "2ターンの間、攻撃を自身に集中させる(30%カット。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -34868,7 +34868,7 @@
         "limitHp": 706,
         "limitPower": 2403,
         "skillTurn": 4,
-        "skill": "2ターンの間、風属性の敵に対する自信の攻撃力を400%増加させる。",
+        "skill": "2ターンの間、風属性の敵に対する自身の攻撃力を400%増加させる。",
         "rare": "N",
         "skillEffects": [
           {
@@ -34879,7 +34879,7 @@
             "target": "風",
             "targetAttribute": "風",
             "sourceText": "2ターンの間、風属性の敵に対する自信の攻撃力を400%増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -36774,7 +36774,7 @@
         "hp": 346,
         "power": 297,
         "skillTurn": 2,
-        "skill": "1ターンの間、水属性の味方全員の攻撃が2回連続攻撃になる。",
+        "skill": "1ターンの間、風属性の味方全員の攻撃が2回連続攻撃になる。",
         "rare": "N",
         "skillEffects": [
           {
@@ -36784,7 +36784,7 @@
             "applier": "水",
             "applierAttribute": "水",
             "sourceText": "1ターンの間、水属性の味方全員の攻撃が2回連続攻撃になる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -36804,7 +36804,7 @@
         "hp": 354,
         "power": 296,
         "skillTurn": 2,
-        "skill": "1ターンの間、風属性の味方全員の攻撃が2回連続攻撃になる。",
+        "skill": "1ターンの間、水属性の味方全員の攻撃が2回連続攻撃になる。",
         "rare": "N",
         "skillEffects": [
           {
@@ -36814,7 +36814,7 @@
             "applier": "風",
             "applierAttribute": "風",
             "sourceText": "1ターンの間、風属性の味方全員の攻撃が2回連続攻撃になる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -37798,7 +37798,7 @@
         "limitHp": 755,
         "limitPower": 1812,
         "skillTurn": 2,
-        "skill": "2ターンの間、攻撃を自身に集中させる(30%カット。",
+        "skill": "2ターンの間、攻撃を自身に集中させる。(30%カット)",
         "rare": "R",
         "skillEffects": [
           {
@@ -37809,7 +37809,7 @@
             "target": "敵全員",
             "targetAttribute": "全",
             "sourceText": "2ターンの間、攻撃を自身に集中させる(30%カット。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -39202,7 +39202,7 @@
         "attribute": "火水",
         "cost": 50,
         "hp": 2290,
-        "power": 4099,
+        "power": 3150,
         "limitBreak": 7,
         "limitHp": 4099,
         "limitPower": 5367,
@@ -39471,7 +39471,7 @@
         "limitBreak": 7,
         "limitHp": 2044,
         "limitPower": 5964,
-        "skillTurn": 5,
+        "skillTurn": 4,
         "skill": "死亡している風属性の味方全員を20%のHPで蘇らせる。",
         "rare": "MZR",
         "skillEffects": [
@@ -39943,7 +39943,7 @@
         "limitHp": 3578,
         "limitPower": 3152,
         "skillTurn": 2,
-        "skill": "味方全員のHPを25%回復する。",
+        "skill": "3ターンの間、味方全員のHPを25%回復する。",
         "rare": "ZR",
         "skillEffects": [
           {
@@ -39952,7 +39952,7 @@
             "applier": "全員",
             "applierAttribute": "全",
             "sourceText": "味方全員のHPを25%回復する。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -41769,7 +41769,7 @@
         "limitHp": 1704,
         "limitPower": 6816,
         "skillTurn": 3,
-        "skill": "2ターンの間、火属性の敵に対する自信の攻撃力を300%増加させる。",
+        "skill": "2ターンの間、火属性の敵に対する自身の攻撃力を300%増加させる。",
         "rare": "ZR",
         "skillEffects": [
           {
@@ -41780,7 +41780,7 @@
             "target": "火",
             "targetAttribute": "火",
             "sourceText": "2ターンの間、火属性の敵に対する自信の攻撃力を300%増加させる。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -45558,7 +45558,7 @@
         "hp": 1652,
         "power": 1058,
         "limitBreak": 5,
-        "limitHp": 2194,
+        "limitHp": 2494,
         "limitPower": 1597,
         "skillTurn": 5,
         "skill": "3ターンの間、風属性の味方全員の攻撃が全体攻撃になる。",
@@ -47308,7 +47308,7 @@
         "limitHp": 1286,
         "limitPower": 1116,
         "skillTurn": 1,
-        "skill": "水属性の味方全員のHPを15%回復する。",
+        "skill": "5ターンの間、水属性の味方全員のHPを15%回復する。",
         "rare": "N",
         "skillEffects": [
           {
@@ -47317,7 +47317,7 @@
             "applier": "水",
             "applierAttribute": "水",
             "sourceText": "水属性の味方全員のHPを15%回復する。",
-            "needsReview": false
+            "needsReview": true
           }
         ]
       }
@@ -50623,7 +50623,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "大阪"
+      "heading": "大阪",
+      "details": {
+        "id": 177,
+        "name": "世界師匠",
+        "attribute": "風",
+        "cost": 8,
+        "hp": 620,
+        "power": 600,
+        "skillTurn": 4,
+        "skill": "1ターンの間、火属性の敵に対する味方全員の攻撃力を100%増加させる。",
+        "rare": "CR"
+      }
     },
     {
       "id": 178,
@@ -50632,7 +50643,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "大阪"
+      "heading": "大阪",
+      "details": {
+        "id": 178,
+        "name": "あかんで世界師匠",
+        "attribute": "風",
+        "cost": 12,
+        "hp": 810,
+        "power": 795,
+        "skillTurn": 4,
+        "skill": "1ターンの間、火属性の敵に対する味方全員の攻撃力を150%増加させる。",
+        "rare": "CR"
+      }
     },
     {
       "id": 179,
@@ -50704,7 +50726,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 183,
+        "name": "吉野スライミング",
+        "attribute": "水",
+        "cost": 8,
+        "hp": 690,
+        "power": 390,
+        "skillTurn": 5,
+        "skill": "2ターンの間、攻撃を自身に集中させる。(70%カット)",
+        "rare": "N"
+      }
     },
     {
       "id": 184,
@@ -50713,7 +50746,21 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 184,
+        "name": "吉野スライメスト",
+        "attribute": "水",
+        "cost": 13,
+        "hp": 1280,
+        "power": 520,
+        "limitBreak": 4,
+        "limitHp": 1809,
+        "limitPower": 735,
+        "skillTurn": 5,
+        "skill": "2ターンの間、攻撃を自身に集中させる。(80%カット)",
+        "rare": "N"
+      }
     },
     {
       "id": 185,
@@ -50722,7 +50769,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 185,
+        "name": "明日香ちゃん",
+        "attribute": "風",
+        "cost": 4,
+        "hp": 295,
+        "power": 325,
+        "skillTurn": 2,
+        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを50%軽減するシールドを与える。",
+        "rare": "N"
+      }
     },
     {
       "id": 186,
@@ -50731,7 +50789,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 186,
+        "name": "明日香さん",
+        "attribute": "風",
+        "cost": 5,
+        "hp": 380,
+        "power": 420,
+        "skillTurn": 2,
+        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを60%軽減するシールドを与える。",
+        "rare": "N"
+      }
     },
     {
       "id": 187,
@@ -50740,7 +50809,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 187,
+        "name": "明日香先生",
+        "attribute": "風",
+        "cost": 7,
+        "hp": 470,
+        "power": 530,
+        "skillTurn": 2,
+        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを70%軽減するシールドを与える。",
+        "rare": "N"
+      }
     },
     {
       "id": 188,
@@ -50785,7 +50865,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 189,
+        "name": "地味な大仏",
+        "attribute": "風",
+        "cost": 7,
+        "hp": 500,
+        "power": 500,
+        "skillTurn": 4,
+        "skill": "1ターンの間、火属性の敵に対する味方全員の攻撃力を100%増加させる。",
+        "rare": "R"
+      }
     },
     {
       "id": 190,
@@ -50794,7 +50885,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 190,
+        "name": "地味に変な大仏",
+        "attribute": "風",
+        "cost": 8,
+        "hp": 600,
+        "power": 600,
+        "skillTurn": 3,
+        "skill": "1ターンの間、火属性の敵に対する味方全員の攻撃力を150%増加させる。",
+        "rare": "R"
+      }
     },
     {
       "id": 191,
@@ -50803,7 +50905,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 191,
+        "name": "大仏の可能性が微レ存",
+        "attribute": "風",
+        "cost": 11,
+        "hp": 707,
+        "power": 707,
+        "skillTurn": 3,
+        "skill": "1ターンの間、火属性の敵に対する味方全員の攻撃力を200%増加させる。",
+        "rare": "R"
+      }
     },
     {
       "id": 192,
@@ -50848,7 +50961,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 193,
+        "name": "法隆寺博士",
+        "attribute": "火",
+        "cost": 4,
+        "hp": 480,
+        "power": 220,
+        "skillTurn": 6,
+        "skill": "1ターンの間、攻撃を自身に集中させる。(70%カット)",
+        "rare": "R"
+      }
     },
     {
       "id": 194,
@@ -50857,7 +50981,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 194,
+        "name": "法隆ジェット",
+        "attribute": "火",
+        "cost": 7,
+        "hp": 600,
+        "power": 400,
+        "skillTurn": 6,
+        "skill": "2ターンの間、攻撃を自身に集中させる。(70%カット)",
+        "rare": "R"
+      }
     },
     {
       "id": 195,
@@ -50866,7 +51001,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 195,
+        "name": "五神合体法隆Ｇ",
+        "attribute": "火",
+        "cost": 15,
+        "hp": 1050,
+        "power": 550,
+        "skillTurn": 6,
+        "skill": "3ターンの間、攻撃を自身に集中させる。(70%カット)",
+        "rare": "R"
+      }
     },
     {
       "id": 196,
@@ -50875,7 +51021,21 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 196,
+        "name": "ゴジュウゲリヲン",
+        "attribute": "火",
+        "cost": 19,
+        "hp": 2000,
+        "power": 750,
+        "limitBreak": 5,
+        "limitHp": 3020,
+        "limitPower": 1132,
+        "skillTurn": 5,
+        "skill": "3ターンの間、攻撃を自身に集中させる。(70%カット)",
+        "rare": "R"
+      }
     },
     {
       "id": 197,
@@ -50884,7 +51044,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 197,
+        "name": "太子くん",
+        "attribute": "火",
+        "cost": 8,
+        "hp": 650,
+        "power": 590,
+        "skillTurn": 2,
+        "skill": "火属性の味方全員のHPを10%回復する。",
+        "rare": "CR"
+      }
     },
     {
       "id": 198,
@@ -50893,7 +51064,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 198,
+        "name": "豊聡之太子さん",
+        "attribute": "火",
+        "cost": 12,
+        "hp": 830,
+        "power": 775,
+        "skillTurn": 2,
+        "skill": "火属性の味方全員のHPを15%回復する。",
+        "rare": "CR"
+      }
     },
     {
       "id": 199,
@@ -50902,7 +51084,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 199,
+        "name": "上宮之太子さま",
+        "attribute": "火",
+        "cost": 15,
+        "hp": 1300,
+        "power": 1150,
+        "skillTurn": 2,
+        "skill": "火属性の味方全員のHPを20%回復する。",
+        "rare": "CR"
+      }
     },
     {
       "id": 200,
@@ -50911,7 +51104,21 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "奈良"
+      "heading": "奈良",
+      "details": {
+        "id": 200,
+        "name": "厩戸之太子大先生",
+        "attribute": "火",
+        "cost": 24,
+        "hp": 1780,
+        "power": 1520,
+        "limitBreak": 6,
+        "limitHp": 2866,
+        "limitPower": 2447,
+        "skillTurn": 1,
+        "skill": "3ターンの間、火属性の味方全員のHPを20%回復する。",
+        "rare": "CR"
+      }
     },
     {
       "id": 201,
@@ -50920,7 +51127,18 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "近畿",
-      "heading": "滋賀"
+      "heading": "滋賀",
+      "details": {
+        "id": 201,
+        "name": "たっくん",
+        "attribute": "火",
+        "cost": 4,
+        "hp": 95,
+        "power": 507,
+        "skillTurn": 5,
+        "skill": "1ターンの間、自身の攻撃力を100%増加させる。",
+        "rare": "N"
+      }
     },
     {
       "id": 202,
