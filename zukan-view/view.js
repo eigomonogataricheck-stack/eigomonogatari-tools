@@ -145,7 +145,7 @@ function para(t,x,y,anchor,maxLines){
   return {draw,drawCard,remote};
 }
 // カード部分だけ(背景+絵+枠+属性の丸、周りは透明)。render の画素 (255,195) から 403x595 と同じ。素材はカードの分だけ読む
-async function card(canvas,id){
+async function card(canvas,id,skin){/* スキンは絵だけ skinId の番号 */
   const n=(turn.get(canvas)||0)+1;turn.set(canvas,n);
   await loadData();
   await Promise.all(Object.keys(ASSETS).filter(k=>/^(bg|frame[0-9]|flame|ball)/.test(k)).map(asset));
@@ -154,8 +154,8 @@ async function card(canvas,id){
   const g=canvas.getContext('2d'),p=painter(g,dataOf(id));
   const paint=()=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,403,595);g.setTransform(1.25,0,0,1.25,-255,-195);g.imageSmoothingQuality='high';p.drawCard()};
   paint();
-  const got=await (cache.get(String(id))||{then:ok=>ok(null)});
-  p.remote.art=got?got.art:await fetchImg(urlOf(id,'art')).catch(()=>null);
+  const got=await ((!skin&&cache.get(String(id)))||{then:ok=>ok(null)});
+  p.remote.art=got?got.art:await fetchImg(urlOf(skin||id,'art')).catch(()=>null);
   if(turn.get(canvas)!==n)return;
   paint();
   return {art:!!p.remote.art};
