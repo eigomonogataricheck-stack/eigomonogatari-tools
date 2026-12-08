@@ -1,0 +1,203 @@
+/* 見た目の切り替え。html[data-theme] で変数と形を差し替える。属性なし = 今の見た目(黒鉛と朱)。
+   仮想対戦と対戦の遊び方は専用の画面なので、色は今の見た目のまま */
+.theme-dialog{width:min(360px,calc(100vw - 32px));padding:16px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card);color:var(--ui-text)}
+.theme-dialog::backdrop{background:rgba(0,0,0,.45)}
+.theme-dialog h2{margin:0 0 12px;color:var(--ui-heading);font-size:1rem;font-weight:500}
+.theme-options{display:grid;gap:8px;margin-bottom:12px}
+.theme-options button{display:grid;gap:2px;margin:0;padding:10px 12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-soft);color:var(--ui-heading);text-align:left;font-weight:500}
+.theme-options button small{color:var(--ui-muted);font-weight:400}
+.theme-options button[aria-pressed="true"]{border:2px solid var(--ui-vermilion)}
+.theme-dialog>button{width:100%;margin:0}
+
+#page-battle,#page-guide{--ui-attack:#d92d20;--ui-guard:#1570ef;--ui-hp-lost:rgba(0,0,0,.45);color-scheme:light;--ui-card:#fff;--ui-on-accent:#fff;--ui-faint:#8a8e96;--ui-accent:#24262b;--ui-accent-soft:#efeeee;--ui-heading:#24262b;--ui-text:#474a51;--ui-text-sub:#474a51;--ui-muted:#666b73;--ui-border:#dcdcdf;--ui-border-strong:#c4c5c9;--ui-line:#e8e8ea;--ui-soft:#f6f6f7;--ui-hover:#f6f6f7;--ui-radius:8px;--ui-radius-card:14px;--ui-shadow-card:0 6px 24px rgba(36,38,43,.05);color:var(--ui-text)}
+
+/* ===== ポップ: 丸く太い枠と段差の影。下に沈むボタン、タブは丸い札 ===== */
+html[data-theme="pop"]{--ui-card:#fffdf7;--ui-on-accent:#fff;--ui-bg:#ffe9b8;--ui-soft:#fff3d6;--ui-hover:#ffedc2;--ui-line:#5a3b22;--ui-border:#5a3b22;--ui-border-strong:#5a3b22;--ui-heading:#4a2c14;--ui-text:#5a3b22;--ui-text-sub:#5a3b22;--ui-muted:#8a6a4c;--ui-faint:#a68a6c;--ui-accent:#0f7f78;--ui-accent-hover:#0b655f;--ui-accent-soft:#ffd873;--ui-accent-ring:rgba(15,127,120,.3);--ui-band:#0f7f78;--ui-band-text:#eafffc;--ui-band-sub:#bdeee9;--ui-vermilion:#d1480f;--ui-vermilion-mark:#e8590c;--ui-radius:999px;--ui-radius-card:24px;--ui-shadow-card:0 6px 0 rgba(90,59,34,.28)}
+html[data-theme="pop"] body{background-image:radial-gradient(var(--ui-accent-soft) 18%,transparent 19%);background-size:26px 26px;font-family:"UD デジタル 教科書体 NK-R","UD Digi Kyokasho NK-R","Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif}
+html[data-theme="pop"] :is(.panel,.cm-card,.filter-card,.calculator-history){border-width:3px}
+html[data-theme="pop"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn){border:2px solid var(--ui-line);box-shadow:0 3px 0 var(--ui-line)}
+html[data-theme="pop"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn):active{translate:0 3px;box-shadow:none}
+html[data-theme="pop"] :is(.char-mode-tabs,.ui-switch){border:2px solid var(--ui-line);border-radius:999px}
+html[data-theme="pop"] :is(.char-mode-tabs button,.ui-switch button){border-radius:999px}
+html[data-theme="pop"] :is(.char-mode-tabs button.active,.ui-switch button[aria-checked="true"]){background:var(--ui-accent);color:var(--ui-on-accent)}
+html[data-theme="pop"] .ui-switch button[aria-checked="true"] *{color:inherit}
+html[data-theme="pop"] :is(.skill,.borrowed-skills,.pick){border:2px dashed var(--ui-line);border-radius:18px}
+html[data-theme="pop"] .role-badge{border-radius:50%}
+html[data-theme="pop"] .sidebar button{margin-bottom:4px;border-radius:999px}
+html[data-theme="pop"] :is(.topbar,.tabbar){border-color:var(--ui-line);border-width:3px}
+
+/* ===== 和紙: 明朝、生成りの紙、箱と影をやめて罫線で区切る。タブは下線 ===== */
+html[data-theme="washi"]{--ui-card:#fbf6ea;--ui-on-accent:#fbf6ea;--ui-bg:#fbf6ea;--ui-soft:#f2ead7;--ui-hover:#ece2ca;--ui-line:#cbbd9d;--ui-border:#b3a17c;--ui-border-strong:#8c7a55;--ui-heading:#1f2a44;--ui-text:#3a3a3a;--ui-text-sub:#3a3a3a;--ui-muted:#6b6252;--ui-faint:#8b8270;--ui-accent:#1f3a63;--ui-accent-hover:#142846;--ui-accent-soft:#e9dfc6;--ui-accent-ring:rgba(31,58,99,.22);--ui-band:#1f3a63;--ui-band-text:#f1ead9;--ui-band-sub:#c9cfdd;--ui-vermilion:#a8321c;--ui-vermilion-mark:#a8321c;--ui-radius:2px;--ui-radius-card:0px;--ui-shadow-card:none}
+html[data-theme="washi"] body{font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","BIZ UDPMincho",serif}
+html[data-theme="washi"] .panel{border:0;border-top:3px double var(--ui-heading);border-bottom:3px double var(--ui-heading)}
+html[data-theme="washi"] :is(.cm-card,.filter-card,.calculator-history){padding-inline:0;border-width:1px 0 0}
+html[data-theme="washi"] .calculator-title h1{letter-spacing:.2em}
+html[data-theme="washi"] :is(.char-mode-tabs,.ui-switch){padding:0;border-bottom:1px solid var(--ui-line);border-radius:0;background:transparent}
+html[data-theme="washi"] :is(.char-mode-tabs button,.ui-switch button){border-radius:0;background:transparent;box-shadow:none}
+html[data-theme="washi"] :is(.char-mode-tabs button.active,.ui-switch button[aria-checked="true"]){border-bottom:3px solid var(--ui-vermilion);color:var(--ui-vermilion)}
+html[data-theme="washi"] .ui-switch button[aria-checked="true"] *{color:inherit}
+html[data-theme="washi"] :is(.skill,.borrowed-skills){border-width:0 0 0 3px;border-radius:0}
+html[data-theme="washi"] .role-badge{border:1px solid currentColor;border-radius:50%;background:transparent}
+html[data-theme="washi"] .sidebar button.active{border-radius:0;border-bottom:2px solid var(--ui-vermilion);background:transparent}
+
+/* ===== 手帳: 革の表紙に挟んだ罫線の紙。攻撃と攻撃対象はリングで綴じた左右のページ、写真はテープ留め、予想ダメージは付箋と判子 ===== */
+html[data-theme="techo"]{--ui-card:#fdfaf0;--ui-on-accent:#fffdf4;--ui-bg:#6b4329;--ui-soft:#f4eeda;--ui-hover:#fff1a6;--ui-line:#cfc3a2;--ui-border:#a8997a;--ui-border-strong:#6d6350;--ui-heading:#2b2a3a;--ui-text:#3a384a;--ui-text-sub:#3a384a;--ui-muted:#716a5a;--ui-faint:#9a927e;--ui-accent:#2b2a3a;--ui-accent-hover:#17161f;--ui-accent-soft:#fff1a6;--ui-accent-ring:rgba(210,69,44,.25);--ui-band:#fff6a8;--ui-band-text:#2b2a3a;--ui-band-sub:#6a5f2a;--ui-vermilion:#b0321b;--ui-vermilion-mark:#d2452c;--ui-radius:12px 6px 14px 8px;--ui-radius-card:10px;--ui-shadow-card:0 6px 16px rgba(40,22,8,.35);--ui-hp-lost:#fff}
+html[data-theme="techo"] body{background:var(--ui-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");font-family:"UD Digi Kyokasho NK-R","UD デジタル 教科書体 NK-R","Klee",sans-serif}
+html[data-theme="techo"] .page:not(#page-battle) .panel:not(.guide-page){border:9px solid #7a4c2e;border-radius:18px;outline:1px dashed rgba(255,236,200,.7);outline-offset:-5px;background:var(--ui-card) linear-gradient(rgba(70,130,190,.15) 1px,transparent 1px) 0 0/100% 28px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+html[data-theme="techo"] .page-head h1{padding:0 8px;background:linear-gradient(transparent 55%,#ffe36e 55%);font-size:22px;font-weight:400}
+html[data-theme="techo"] :is(.cm-card,.filter-card,.calculator-history){border:0;border-radius:3px;box-shadow:var(--ui-shadow-card)}
+html[data-theme="techo"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn){border:1.5px solid var(--ui-heading);box-shadow:2px 2px 0 var(--ui-heading)}
+html[data-theme="techo"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn):active{translate:2px 2px;box-shadow:none}
+html[data-theme="techo"] .char-mode-tabs{gap:4px;padding:0;border-bottom:3px solid #d2452c;border-radius:0;background:transparent}
+html[data-theme="techo"] .char-mode-tabs button{border-radius:10px 10px 0 0;background:#a8cbe6;color:var(--ui-heading)}
+html[data-theme="techo"] .char-mode-tabs button:nth-child(2){background:#c4dda0}
+html[data-theme="techo"] .char-mode-tabs button:nth-child(3){background:#e9c0e0}
+html[data-theme="techo"] .char-mode-tabs button.active{background:#e9a0a0;box-shadow:0 -2px 5px rgba(0,0,0,.2)}
+html[data-theme="techo"] .ui-switch button[aria-checked="true"]{border:2px solid var(--ui-vermilion);border-radius:48% 52% 46% 54%/55% 45% 55% 45%;background:transparent;color:var(--ui-vermilion);box-shadow:none}
+html[data-theme="techo"] .ui-switch button[aria-checked="true"] *{color:inherit}
+html[data-theme="techo"] .battle{position:relative;gap:44px}
+html[data-theme="techo"] .battle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:34px;margin-left:-17px;background:repeating-linear-gradient(#0000 0 30px,#b9bcc2 30px 33px,#f6f6f6 33px 38px,#8d9096 38px 43px,#0000 43px 62px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+html[data-theme="techo"] .fighter{padding:0;border:0}
+html[data-theme="techo"] .pick{position:relative;flex-direction:column;justify-content:center;height:auto;margin-top:14px;padding:12px 12px 10px;border:8px solid #fff;border-radius:2px;background:#fff;box-shadow:0 6px 16px rgba(60,40,10,.28);text-align:center;rotate:-1.2deg}
+html[data-theme="techo"] .defender .pick{rotate:1.2deg}
+html[data-theme="techo"] .pick::before{content:"";position:absolute;top:-18px;left:50%;width:90px;height:24px;margin-left:-45px;background:repeating-linear-gradient(45deg,rgba(240,150,150,.78) 0 6px,rgba(250,200,190,.78) 6px 12px);rotate:-3deg}
+html[data-theme="techo"] .defender .pick::before{background:repeating-linear-gradient(90deg,rgba(130,180,220,.75) 0 5px,rgba(210,232,245,.85) 5px 10px);rotate:3deg}
+html[data-theme="techo"] .pick::after{margin:0}
+html[data-theme="techo"] .pick .portrait{width:130px;height:130px}
+html[data-theme="techo"] :is(.skill,.borrowed-skills){border:2px dotted var(--ui-border);border-radius:6px;background:rgba(255,255,255,.65)}
+html[data-theme="techo"] .result{--ui-on-accent:#2b2a3a;position:relative;border-radius:2px;box-shadow:0 10px 18px rgba(90,70,0,.28)}
+html[data-theme="techo"] #killResult::before{display:none}
+html[data-theme="techo"] #killResult{justify-self:start;padding:8px 22px;border:4px double currentColor;border-radius:50%;color:var(--ui-vermilion);font-size:1.35rem;rotate:-8deg}
+html[data-theme="techo"] #killResult[data-state="safe"]{color:#1f5fb0}
+html[data-theme="techo"] #killResult[data-state="empty"]{border:0;color:var(--ui-band-sub);font-size:1rem;rotate:0deg}
+html[data-theme="techo"] .result .calculator-result-actions .download{background:#fff}
+html[data-theme="techo"] .hp-bar{height:22px;border:2px solid var(--ui-heading);border-radius:5px 9px 6px 10px;background:repeating-linear-gradient(-60deg,#ddd 0 2px,#fff 2px 7px)}
+html[data-theme="techo"] .hp-bar .hp-left{background:repeating-linear-gradient(60deg,#6fb35a 0 3px,#cfe8bd 3px 7px)}
+html[data-theme="techo"] .hp-bar .hp-range{background:repeating-linear-gradient(60deg,#eab02c 0 3px,#ffe7a8 3px 7px)}
+html[data-theme="techo"] .sidebar button.active{border-radius:0 12px 12px 0;background:#e9a0a0;color:var(--ui-heading)}
+@media(max-width:800px){html[data-theme="techo"] .battle{gap:44px}html[data-theme="techo"] .battle::before{display:none}html[data-theme="techo"] .fighter+.fighter{position:relative;padding:0}html[data-theme="techo"] .fighter+.fighter::before{content:"";position:absolute;top:-36px;right:0;left:0;height:28px;background:repeating-linear-gradient(90deg,#0000 0 24px,#b9bcc2 24px 27px,#f6f6f6 27px 32px,#8d9096 32px 37px,#0000 37px 52px)}}
+@media(max-width:640px){html[data-theme="techo"] .page:not(#page-battle) .panel:not(.guide-page){border-width:5px;outline:0}}
+
+/* ===== カード: 緑の対戦卓。攻撃と攻撃対象は金枠の赤と青のカード、間にVS、予想ダメージは金の判定板 ===== */
+html[data-theme="card"]{--ui-card:#0e3029;--ui-on-accent:#241700;--ui-bg:#06201c;--ui-soft:#17443a;--ui-hover:#1f564a;--ui-line:#6f6234;--ui-border:#9c8138;--ui-border-strong:#d9ad45;--ui-heading:#fff3c4;--ui-text:#e8f2ee;--ui-text-sub:#e8f2ee;--ui-muted:#b0cdc4;--ui-faint:#86a79d;--ui-accent:#e5bb52;--ui-accent-hover:#f5d07a;--ui-accent-soft:#3d5a2c;--ui-accent-ring:rgba(229,187,82,.35);--ui-band:#081a16;--ui-band-text:#fff;--ui-band-sub:#e5cd8a;--ui-vermilion:#ffcf5a;--ui-vermilion-mark:#ffcf5a;--ui-attack:#ff8a70;--ui-guard:#7cc4ff;--ui-radius:10px;--ui-radius-card:16px;--ui-shadow-card:0 14px 28px rgba(0,0,0,.45);--ui-hp-lost:#3a1410;color-scheme:dark}
+html[data-theme="card"] body{background:radial-gradient(ellipse at 50% 20%,#17604f,#0a2b27 55%,#041211) fixed;font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN",serif}
+html[data-theme="card"] .page:not(#page-battle) .panel:not(.guide-page){border:2px solid var(--ui-border);box-shadow:inset 0 0 0 4px rgba(0,0,0,.3),inset 0 0 0 5px rgba(217,173,69,.4),var(--ui-shadow-card)}
+html[data-theme="card"] .page-head h1:not(#page-battle *,#page-guide *){color:#ffe58f;letter-spacing:.12em;text-shadow:0 0 12px rgba(255,179,0,.55)}
+html[data-theme="card"] :is(.primary,.download,.char-mode-tabs button.active,.ui-switch button[aria-checked="true"]):not(#page-battle *,#page-guide *){border-color:#ffe58f;background:linear-gradient(#ffe9a0,#c8962a);color:var(--ui-on-accent)}
+html[data-theme="card"] .ui-switch button[aria-checked="true"] *{color:inherit}
+html[data-theme="card"] .battle{position:relative;gap:64px}
+html[data-theme="card"] .battle::before{content:"VS";position:absolute;top:96px;left:50%;translate:-50% 0;color:#ffe58f;font:italic 700 40px/1 "Bahnschrift",sans-serif;text-shadow:0 0 16px #ffb300,0 3px 0 #7a4d00}
+html[data-theme="card"] .fighter{padding:12px;border:7px solid #0000;border-radius:18px;background:linear-gradient(#5e1a13,#250a07) padding-box,linear-gradient(135deg,#fff0b0,#b58a25 28%,#fff6cc 50%,#9c701a 74%,#ffe58f) border-box;box-shadow:var(--ui-shadow-card);--ui-soft:rgba(0,0,0,.32);--ui-card:#3a120d}
+html[data-theme="card"] .fighter.defender{background:linear-gradient(#154076,#07152c) padding-box,linear-gradient(135deg,#fff0b0,#b58a25 28%,#fff6cc 50%,#9c701a 74%,#ffe58f) border-box;--ui-card:#0b2140}
+html[data-theme="card"] .pick{position:relative;flex-direction:column;justify-content:center;overflow:hidden;height:auto;padding:12px;border:1px solid rgba(255,229,143,.55);text-align:center}
+html[data-theme="card"] .pick::after{margin:0}
+html[data-theme="card"] .pick .portrait{width:150px;height:150px;border:3px solid #d9ad45;border-radius:8px;background-color:#8e2410}
+html[data-theme="card"] .defender .pick .portrait{background-color:#103d7a}
+html[data-theme="card"] .result{--ui-on-accent:#fff6cc;border:2px solid #d9ad45;box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),inset 0 0 0 5px rgba(217,173,69,.5),var(--ui-shadow-card)}
+html[data-theme="card"] #damageRange{color:#ffd873;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:2.4rem;font-weight:700;text-shadow:0 3px 0 #5a3a00}
+html[data-theme="card"] .result .calculator-result-actions .download:first-child{background:linear-gradient(#ffe9a0,#c8962a);color:#241700}
+html[data-theme="card"] .result .calculator-result-actions .download:last-child{background:transparent;color:#fff6cc}
+html[data-theme="card"] .hp-bar{border-color:#d9ad45}
+html[data-theme="card"] .hp-bar .hp-left{background:linear-gradient(#b8ffa8,#22a04c)}
+@media(max-width:800px){html[data-theme="card"] .battle{gap:64px}html[data-theme="card"] .battle::before{display:none}html[data-theme="card"] .fighter+.fighter{position:relative;padding:12px;border:7px solid #0000}html[data-theme="card"] .fighter+.fighter::before{content:"VS";position:absolute;top:-56px;left:50%;translate:-50% 0;color:#ffe58f;font:italic 700 34px/1 "Bahnschrift",sans-serif;text-shadow:0 0 16px #ffb300}}
+@media(max-width:640px){html[data-theme="card"] .fighter,html[data-theme="card"] .fighter+.fighter{padding:8px;border-width:5px}}
+
+/* ===== ゆめ空: 淡い空色の地に白い丸カード。写真は丸い輪、2択は丸い切替、予想ダメージはピンクの大きな数字 ===== */
+html[data-theme="yume"]{--ui-card:#fff;--ui-on-accent:#fff;--ui-bg:#f6f1ff;--ui-soft:#f6f1fb;--ui-hover:#ffe9f3;--ui-line:#eadcf5;--ui-border:#dcc9ee;--ui-border-strong:#c4a8e0;--ui-heading:#4a3866;--ui-text:#5b4a72;--ui-text-sub:#5b4a72;--ui-muted:#836f9e;--ui-faint:#a695bd;--ui-accent:#c04a86;--ui-accent-hover:#a63a72;--ui-accent-soft:#ffe3f0;--ui-accent-ring:rgba(192,74,134,.25);--ui-band:#fff;--ui-band-text:#5b4a72;--ui-band-sub:#836f9e;--ui-vermilion:#c04a86;--ui-vermilion-mark:#e06aa4;--ui-radius:18px;--ui-radius-card:24px;--ui-shadow-card:0 10px 30px rgba(140,110,200,.16);--ui-hp-left:#ff9cc8;--ui-hp-range:#ffd072;--ui-hp-lost:#f1eaf8}
+html[data-theme="yume"] body{background:radial-gradient(90% 50% at 15% 0,#dcd2ff,transparent),radial-gradient(90% 60% at 90% 10%,#ffd6ea,transparent),linear-gradient(#f3eeff,#fff3f8) fixed;font-family:"HG丸ｺﾞｼｯｸM-PRO","Hiragino Maru Gothic ProN","UD デジタル 教科書体 NK-R",sans-serif}
+html[data-theme="yume"] .page:not(#page-battle) .panel:not(.guide-page){border-color:var(--ui-card);box-shadow:var(--ui-shadow-card)}
+html[data-theme="yume"] .page-head h1:not(#page-battle *,#page-guide *){letter-spacing:.1em}
+html[data-theme="yume"] .page-head h1:not(#page-battle *,#page-guide *)::before{content:"✦";margin-right:8px;color:#ffa8ce;font-size:.8em}
+html[data-theme="yume"] .page-head h1:not(#page-battle *,#page-guide *)::after{content:"✦";margin-left:8px;color:#ffa8ce;font-size:.8em}
+html[data-theme="yume"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn){border-radius:99px}
+html[data-theme="yume"] .primary:not(#page-battle *,#page-guide *){border-color:transparent;background:linear-gradient(90deg,#ff9cc8,#b9a2ff);box-shadow:0 8px 20px rgba(190,120,220,.3)}
+html[data-theme="yume"] :is(.char-mode-tabs,.ui-switch){padding:4px;border:0;border-radius:99px;background:#f5f0fb}
+html[data-theme="yume"] :is(.char-mode-tabs button,.ui-switch button){border:0;border-radius:99px;background:transparent}
+html[data-theme="yume"] :is(.char-mode-tabs button.active,.ui-switch button[aria-checked="true"]){background:var(--ui-card);color:var(--ui-accent);box-shadow:0 2px 8px rgba(140,110,200,.25)}
+html[data-theme="yume"] .ui-switch button[aria-checked="true"] *{color:inherit}
+html[data-theme="yume"] .battle{gap:16px}
+html[data-theme="yume"] .fighter{padding:18px;border:0;border-radius:var(--ui-radius-card);background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
+html[data-theme="yume"] .pick{flex-direction:column;justify-content:center;height:auto;padding:16px 12px 10px;background:transparent;text-align:center}
+html[data-theme="yume"] .pick::after{margin:0}
+html[data-theme="yume"] .pick .portrait{width:128px;height:128px;margin:7px;border-radius:50%;background-color:#fff4f9;box-shadow:0 0 0 5px #fff,0 0 0 7px #ffc3dd}
+html[data-theme="yume"] .defender .pick .portrait{background-color:#f1f7ff;box-shadow:0 0 0 5px #fff,0 0 0 7px #bcd4ff}
+html[data-theme="yume"] :is(.skill,.borrowed-skills){border:2px dotted var(--ui-line);border-radius:18px}
+html[data-theme="yume"] .result{--ui-on-accent:#d9528f;box-shadow:var(--ui-shadow-card)}
+html[data-theme="yume"] #damageRange{font-size:2.3rem}
+html[data-theme="yume"] #killResult{justify-self:start;padding:5px 20px;border-radius:99px;background:#e9e1ff;color:#6a4fc0}
+html[data-theme="yume"] .result .calculator-result-actions .download:first-child{border-color:transparent;background:linear-gradient(90deg,#ff9cc8,#b9a2ff);color:#fff}
+html[data-theme="yume"] .result .calculator-result-actions .download:last-child{border-color:var(--ui-border);background:var(--ui-card);color:var(--ui-accent)}
+html[data-theme="yume"] .hp-bar{height:16px;border:0}
+html[data-theme="yume"] .sidebar button{border-radius:99px}
+@media(max-width:800px){html[data-theme="yume"] .fighter,html[data-theme="yume"] .fighter+.fighter{padding:14px 12px;border:0}}
+
+/* ===== おしゃれ: 雑誌の明朝と細い罫線に、余白の多いグレージュと丸いカード ===== */
+html[data-theme="oshare"]{--ui-card:#f8f6f2;--ui-on-accent:#f8f6f2;--ui-bg:#ebe7e0;--ui-soft:#efebe4;--ui-hover:#e4ded4;--ui-line:#ddd7cc;--ui-border:#c9c2b5;--ui-border-strong:#26231f;--ui-heading:#26231f;--ui-text:#3d3a35;--ui-text-sub:#3d3a35;--ui-muted:#6f685e;--ui-faint:#a49c90;--ui-accent:#26231f;--ui-accent-hover:#000;--ui-accent-soft:#e2dcd1;--ui-accent-ring:rgba(38,35,31,.18);--ui-band:transparent;--ui-band-text:#3d3a35;--ui-band-sub:#6f685e;--ui-vermilion:#8a2b1e;--ui-vermilion-mark:#b3402c;--ui-radius:12px;--ui-radius-card:24px;--ui-shadow-card:0 30px 50px -34px rgba(60,50,35,.45);--ui-hp-left:#26231f;--ui-hp-range:#b3402c;--ui-hp-lost:#d5cfc5}
+html[data-theme="oshare"] body{font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","BIZ UDPMincho",serif}
+html[data-theme="oshare"] .page:not(#page-battle) .panel:not(.guide-page){border:0;background:var(--ui-bg);box-shadow:none}
+html[data-theme="oshare"] .page-head:not(#page-battle *,#page-guide *){padding-bottom:10px;border-bottom:1px solid var(--ui-heading)}
+html[data-theme="oshare"] .page-head h1:not(#page-battle *,#page-guide *){font-size:26px;font-weight:400;letter-spacing:.1em}
+html[data-theme="oshare"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn){border-radius:99px;box-shadow:none}
+html[data-theme="oshare"] :is(.reset-btn,.mini-reset,.help-btn,.swap,.detail-mode-btn):not(#page-battle *,#page-guide *){background:transparent}
+html[data-theme="oshare"] :is(.char-mode-tabs,.ui-switch){padding:0;border-bottom:1px solid var(--ui-line);border-radius:0;background:transparent}
+html[data-theme="oshare"] :is(.char-mode-tabs button,.ui-switch button){border-radius:0;background:transparent;box-shadow:none}
+html[data-theme="oshare"] :is(.char-mode-tabs button.active,.ui-switch button[aria-checked="true"]){border-bottom:2px solid var(--ui-heading);color:var(--ui-heading)}
+html[data-theme="oshare"] .ui-switch button[aria-checked="true"] *{color:inherit}
+html[data-theme="oshare"] .battle{gap:18px}
+html[data-theme="oshare"] .fighter{padding:14px 18px 18px;border:0;border-radius:var(--ui-radius-card);background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
+html[data-theme="oshare"] .role-badge{width:auto;padding:0;background:transparent;color:var(--ui-vermilion);font-weight:400}
+html[data-theme="oshare"] .pick{flex-direction:column;justify-content:center;height:auto;padding:0 0 8px;background:transparent;text-align:center}
+html[data-theme="oshare"] .pick::after{margin:0}
+html[data-theme="oshare"] .pick .portrait{width:160px;height:160px;border-radius:16px;background-color:var(--ui-accent-soft)}
+html[data-theme="oshare"] .pick strong{font-size:1.25rem;font-weight:400}
+html[data-theme="oshare"] :is(.skill,.borrowed-skills){border-width:1px 0 0;border-radius:0;background:transparent}
+html[data-theme="oshare"] .result{--ui-on-accent:#26231f;grid-template-columns:minmax(0,1fr);justify-items:center;padding:34px 0 10px;border-radius:0;text-align:center}
+html[data-theme="oshare"] .result .result-label{letter-spacing:.35em}
+html[data-theme="oshare"] #damageRange{font-family:"Bodoni MT","Didot",Georgia,"Yu Mincho",serif;font-size:clamp(2rem,6vw,3.6rem)}
+html[data-theme="oshare"] #killResult{grid-column:1;grid-row:auto;font-size:1.2rem;letter-spacing:.1em}
+html[data-theme="oshare"] .remaining-hp{grid-column:1}
+html[data-theme="oshare"] .hp-bar{justify-self:stretch;height:5px;border:0}
+html[data-theme="oshare"] .result .calculator-result-actions{justify-content:center}
+html[data-theme="oshare"] .result .calculator-result-actions .download:first-child{border-color:var(--ui-heading);background:var(--ui-heading);color:var(--ui-card)}
+html[data-theme="oshare"] .result .calculator-result-actions .download:last-child{border-color:var(--ui-heading);background:transparent;color:var(--ui-heading)}
+html[data-theme="oshare"] :is(#durabilityValue,.cm-table td){font-family:"Bodoni MT","Didot",Georgia,"Yu Mincho",serif}
+html[data-theme="oshare"] .sidebar button.active{border-radius:0;border-bottom:1px solid var(--ui-heading);background:transparent}
+@media(max-width:800px){html[data-theme="oshare"] .fighter,html[data-theme="oshare"] .fighter+.fighter{padding:12px;border:0}html[data-theme="oshare"] .pick .portrait{width:128px;height:128px}}
+
+/* ===== ゲーム風: レンガの背景に木の板、クリーム色の題、金枠のカード、黒と赤のスキル枠、白い吹き出しの結果(部品は自作) ===== */
+html[data-theme="game"]{--ui-card:#2a1710;--ui-on-accent:#fff;--ui-bg:#3d291c;--ui-soft:#170a06;--ui-hover:#4a2c1e;--ui-line:#7c3a34;--ui-border:#a0604a;--ui-border-strong:#d99a6c;--ui-heading:#fff;--ui-text:#fff3df;--ui-text-sub:#fff3df;--ui-muted:#e2cba4;--ui-faint:#b29a80;--ui-accent:#4c9a06;--ui-accent-hover:#3d7d04;--ui-accent-soft:#5a3426;--ui-accent-ring:rgba(255,214,110,.4);--ui-band:#fff;--ui-band-text:#1c1c1c;--ui-band-sub:#6a3a44;--ui-vermilion:#ffb45a;--ui-vermilion-mark:#ffb45a;--ui-attack:#ff6a5a;--ui-guard:#4ab0ff;--ui-radius:10px;--ui-radius-card:14px;--ui-shadow-card:0 8px 18px rgba(0,0,0,.45);--ui-hp-left:#35b52c;--ui-hp-range:#ffc22e;--ui-hp-lost:#43141a;color-scheme:dark}
+html[data-theme="game"] body{background:linear-gradient(#0000 0 46px,#51443b 46px 50px) 0 0/100% 50px,linear-gradient(90deg,#0000 0 108px,#51443b 108px 112px) 0 0/112px 100px,linear-gradient(90deg,#0000 0 108px,#51443b 108px 112px) 56px 50px/112px 100px,#3d291c;font-family:"BIZ UDPGothic","Yu Gothic UI",sans-serif;font-weight:500}
+html[data-theme="game"] .page:not(#page-battle) .panel:not(.guide-page){border:3px solid #5c2214;background:repeating-linear-gradient(#0000 0 4px,#00000038 4px 6px),radial-gradient(ellipse at 50% 30%,#744736,#26120a 85%);box-shadow:var(--ui-shadow-card)}
+html[data-theme="game"] .page-head:not(#page-battle *,#page-guide *){padding:8px 12px;border-block:3px solid #6a4a34;border-radius:4px;background:#fdeccb;box-shadow:inset 0 0 0 2px #fff8e6}
+html[data-theme="game"] .page-head h1:not(#page-battle *,#page-guide *){color:#751a3c;font-family:"HGP創英角ﾎﾟｯﾌﾟ体","HGPSoeiKakupoptai","BIZ UDPGothic",sans-serif;font-size:24px;font-weight:400}
+html[data-theme="game"] .page-head:not(#page-battle *,#page-guide *) :is(p,span.page-lead,#zkCount){color:#6a3a2a}
+html[data-theme="game"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn):not(#page-battle *,#page-guide *){border:2px solid #2c231d;background:linear-gradient(#8f847b,#564a42 50%,#3a302a);color:#fff;text-shadow:1px 1px 0 #000;box-shadow:inset 0 1px 0 #ffffff66,0 3px 0 rgba(0,0,0,.45)}
+html[data-theme="game"] :is(.primary,.reset-btn,.mini-reset,.danger,.help-btn,.download,.swap,.detail-mode-btn):active:not(#page-battle *,#page-guide *){translate:0 2px}
+html[data-theme="game"] :is(.primary,.download):not(#page-battle *,#page-guide *){border-color:#0a477c;background:linear-gradient(#a0ecff,#12a6ff 50%,#0a7cd4);color:#fff}
+html[data-theme="game"] .swap{border-color:#2c560a;background:linear-gradient(#d4ff7a,#6cc414 50%,#4c9a06);color:#fff}
+html[data-theme="game"] .danger:not(#page-battle *,#page-guide *){color:#ffd0c8}
+html[data-theme="game"] :is(.char-mode-tabs,.ui-switch){border:2px solid #7c3a34;background:var(--ui-soft)}
+html[data-theme="game"] :is(.char-mode-tabs button.active,.ui-switch button[aria-checked="true"]):not(#page-battle *,#page-guide *){border-color:#2c560a;background:linear-gradient(#d4ff7a,#6cc414 50%,#4c9a06);color:#fff;text-shadow:1px 1px 0 #000}
+html[data-theme="game"] .ui-switch button[aria-checked="true"] *{color:inherit}
+html[data-theme="game"] .battle{gap:14px}
+html[data-theme="game"] .fighter{padding:12px;border:3px solid #5c2214;border-radius:var(--ui-radius-card);background:repeating-linear-gradient(#0000 0 4px,#00000038 4px 6px),radial-gradient(ellipse at 50% 30%,#744736,#26120a 85%)}
+html[data-theme="game"] .fighter-title h2{font-family:"HGP創英角ﾎﾟｯﾌﾟ体","HGPSoeiKakupoptai","BIZ UDPGothic",sans-serif;font-weight:400;text-shadow:2px 2px 0 #000}
+html[data-theme="game"] .pick{flex-direction:column;justify-content:center;height:auto;padding:14px 10px 8px;border:6px solid #0000;border-radius:6px;background:repeating-conic-gradient(from 0deg at 50% 42%,#ffffff26 0 5deg,#0000 5deg 13deg) padding-box,radial-gradient(circle at 50% 42%,#ffd3b4,#ff6f5c 80%) padding-box,linear-gradient(135deg,#fff6c4,#e8c65a 35%,#fff0a8 65%,#c79a30) border-box;text-align:center}
+html[data-theme="game"] .defender .pick{background:repeating-conic-gradient(from 0deg at 50% 42%,#ffffff26 0 5deg,#0000 5deg 13deg) padding-box,radial-gradient(circle at 50% 42%,#d4efff,#3d94d8 80%) padding-box,linear-gradient(135deg,#fff6c4,#e8c65a 35%,#fff0a8 65%,#c79a30) border-box}
+html[data-theme="game"] .pick::after{margin:0;padding:1px 10px;border-radius:99px;background:rgba(0,0,0,.7)}
+html[data-theme="game"] .pick .portrait{width:132px;height:132px;background-color:transparent}
+html[data-theme="game"] .pick>span:last-child{align-self:stretch;margin:6px 0 4px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.72)}
+html[data-theme="game"] .fields label{text-shadow:1px 1px 0 #000}
+html[data-theme="game"] :is(.skill,.borrowed-skills){border:4px solid #7c2a30;border-radius:20px;background:#0b0302;box-shadow:inset 0 0 0 1px #d99a6c}
+html[data-theme="game"] :is(.skill b,.borrowed-skills b){color:#ff9c48;font-family:"HGP創英角ﾎﾟｯﾌﾟ体","HGPSoeiKakupoptai","BIZ UDPGothic",sans-serif;font-size:1.1rem;font-weight:400}
+html[data-theme="game"] :is(#durabilityValue,.durability h2){color:#ffffc4;text-shadow:2px 2px 0 #000}
+html[data-theme="game"] .result{--ui-on-accent:#751a3c;--ui-card:#fff;--ui-heading:#751a3c;border:8px solid #7d1e42;border-radius:8px 28px 12px 32px}
+html[data-theme="game"] #damageRange{font-family:"HGP創英角ﾎﾟｯﾌﾟ体","HGPSoeiKakupoptai","BIZ UDPGothic",sans-serif;font-size:2.2rem}
+html[data-theme="game"] #killResult{font-family:"HGP創英角ﾎﾟｯﾌﾟ体","HGPSoeiKakupoptai","BIZ UDPGothic",sans-serif;font-size:1.4rem}
+html[data-theme="game"] .result .calculator-result-actions .download:first-child{border-color:#0a477c;background:linear-gradient(#a0ecff,#12a6ff 50%,#0a7cd4);color:#fff}
+html[data-theme="game"] .result .calculator-result-actions .download:last-child{border-color:#2c560a;background:linear-gradient(#d4ff7a,#6cc414 50%,#4c9a06);color:#fff}
+html[data-theme="game"] .hp-bar{height:18px;border:2px solid #7d1e42}
+html[data-theme="game"] .sidebar button.active{border-color:#2c560a;background:linear-gradient(#d4ff7a,#6cc414 50%,#4c9a06);color:#fff}
+html[data-theme="game"] .tabbar{--ui-card:#e8e5e2;--ui-text:#4a2a1c;--ui-muted:#6a4a3a;--ui-heading:#4a2a1c;--ui-vermilion:#a01c48;--ui-vermilion-mark:#a01c48;--ui-line:#a29c96;border-top:4px solid #a29c96}
+html[data-theme="game"] :is(.cm-card,.filter-card,.calculator-history){border:3px solid #7c2a30;box-shadow:inset 0 0 0 1px #d99a6c}
+@media(max-width:800px){html[data-theme="game"] .fighter,html[data-theme="game"] .fighter+.fighter{padding:8px;border:3px solid #5c2214}}
