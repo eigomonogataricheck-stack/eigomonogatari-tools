@@ -150,7 +150,7 @@ async function coopDetailInitialRows(view){
   return view.initialRowsPromise;
 }
 async function coopDetailSelectedRows(view){
-  const rows=await coopDetailInitialRows(view);
+  const rows=(await coopDetailInitialRows(view)).filter(coopNotExcluded);
   return view.showAll?rows:coopProposalNonOverlappingDecks(rows);
 }
 function coopDetailUiToggle(label,pressed,action){
@@ -181,7 +181,7 @@ async function coopDetailShowPage(){
   const toggle=$('coopProposalToggle');if(toggle){toggle.setAttribute('aria-expanded',String(!body?.hidden));const arrow=toggle.querySelector('.coop-proposal-arrow');if(arrow)arrow.textContent=body?.hidden?'▶':'▼'}
   coopProposalDisplayed=data.map(row=>({ids:row.ids,deck:row.deck||row.ids.map(coopFindCharacter),repeats:view.targetDecks,provisionalSlots:Array(COOP_SLOTS).fill(false)}));coopProposalAll=coopProposalDisplayed.slice();
   for(let i=0;i<coopProposalDisplayed.length;i++){grid.append(coopProposalCard(coopProposalDisplayed[i],i,false));if(i%100===99){await coopYield();if(token!==coopDetailViewToken||view!==coopDetailView)return}}
-  if(!data.length){const empty=document.createElement('p');empty.className='coop-detail-empty';empty.textContent='確定撃破デッキはありません';grid.append(empty)}
+  if(!data.length){const empty=document.createElement('p');empty.className='coop-detail-empty';empty.textContent=coopExcluded.size?'除外すると表示できるデッキがありません':'確定撃破デッキはありません';grid.append(empty)}
   const usage=$('coopProposalUsageResults');if(usage)usage.hidden=!view.initialCount;
   const count=$('coopProposalCount');if(count)count.textContent=`確定撃破デッキ ${data.length.toLocaleString()} / ${selected.length.toLocaleString()}件`;
 }
