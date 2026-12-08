@@ -1,0 +1,43 @@
+/* 計算機の「まとめて計算」 */
+#calcKind{margin:0 0 14px}
+#page-calculator.multi-on .panel>:not(#calcKind):not(#calcMulti){display:none}
+.cm-card{margin:0 0 12px;padding:14px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
+#cmResult{scroll-margin-top:70px}
+.cm-card h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--ui-heading);font-size:1rem;font-weight:500}
+.cm-bulk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
+.cm-bulk label{display:grid;grid-template-rows:auto 44px;gap:4px;min-width:0;color:var(--ui-muted);font-size:12px;white-space:nowrap}
+.cm-bulk input[type=text]{width:100%;height:44px;margin:0;padding:0 10px;font-size:16px;text-align:center}
+.cm-bulk input::placeholder{font-size:13px}
+.cm-bulk .coop-styled-select,.cm-bulk .coop-styled-select-button,.cm-bulk .ui-switch{width:100%;height:44px;min-height:44px;margin:0}
+@media(max-width:900px){.cm-bulk{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-bulk .cm-wide{grid-column:1/-1}}
+#calcMulti .battle{margin-bottom:12px}
+.cm-add{width:100%;min-height:40px;margin:0 0 4px}
+.cm-list{margin:0;padding:0;list-style:none}
+.cm-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ui-line)}
+.cm-face{width:40px;height:40px;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.cm-text{min-width:0}
+.cm-text strong,.cm-text small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cm-text strong{color:var(--ui-heading);font-size:.85rem;font-weight:500}
+.cm-text small{color:var(--ui-muted);font-size:.72rem}
+.cm-ctrl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.cm-ctrl button,.cm-ctrl .coop-styled-select-button{height:32px;min-height:32px;margin:0;padding:2px 10px;font-size:.75rem}
+.cm-ctrl .coop-styled-select{width:88px}
+.cm-icon{display:inline-block;width:40px;height:40px;vertical-align:middle}
+.cm-icon>*,.cm-chip>*{width:40px;height:40px}
+.cm-tables{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cm-table{border-collapse:collapse;table-layout:fixed}
+.cm-table th,.cm-table td{width:52px;height:48px;padding:0;border:1px solid var(--ui-line);text-align:center;color:var(--ui-muted);font-size:.7rem;font-weight:500}
+.cm-table td.cm-mark{color:var(--ui-heading);font-size:1.5rem;line-height:1}
+.cm-table td.cm-mark[data-state=kill]{color:var(--ui-attack)}
+.cm-table td.cm-mark[data-state=safe]{color:var(--ui-guard)}
+.cm-empty{color:var(--ui-muted);font-size:.8rem}
+.cm-pickbar{display:flex;flex:0 0 auto;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--ui-line);background:var(--ui-card)}
+.cm-picked{display:flex;flex:1 1 auto;gap:4px;min-width:0;overflow-x:auto}
+.cm-chip{flex:0 0 40px;width:40px;height:40px;margin:0;padding:0;border:0;background:none}
+.cm-count{color:var(--ui-muted);font-size:.8rem;white-space:nowrap}
+.cm-pickbar [data-done]{flex:0 0 auto;white-space:nowrap}
+.zk-card.cm-sel{position:relative;border-radius:var(--ui-radius);background:var(--ui-accent-soft);box-shadow:inset 0 0 0 3px var(--ui-vermilion)}
+.zk-card.cm-sel::after{content:"✓";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--ui-vermilion);color:var(--ui-on-accent);font-size:13px;line-height:20px}
+.zk-card[aria-pressed]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.zk-card[aria-pressed] img{-webkit-user-drag:none;pointer-events:none}
+.cm-save{width:100%;min-height:44px;margin:12px 0 0}

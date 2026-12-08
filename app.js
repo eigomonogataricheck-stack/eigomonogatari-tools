@@ -56,13 +56,13 @@ function setSidebarOpen(open){$('sidebar').classList.toggle('open',open);syncMen
 function toggleMenu(){if(!PC_MENU.matches){setSidebarOpen(!$('sidebar').classList.contains('open'));return}let collapsed=document.documentElement.classList.toggle('sidebar-collapsed');try{localStorage.setItem('eigoSidebarCollapsed',collapsed?'1':'0')}catch{}syncMenuToggle()}
 function syncMenuToggle(){let collapsed=document.documentElement.classList.contains('sidebar-collapsed'),open=PC_MENU.matches?!collapsed:$('sidebar').classList.contains('open');$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');document.querySelectorAll('#sidebar [data-page]').forEach(b=>{if(PC_MENU.matches&&collapsed)b.title=b.textContent.trim();else b.removeAttribute('title')})}
 const SITE_TITLE='英語物語ツール(非公式)';
-const PAGE_TITLES={calculator:'ダメージ計算機',zukan:'キャラ図鑑',battle:'仮想対戦',guide:'対戦の遊び方',coop:'協力ダメージ計算','coop-report':'協力報告書作成',help:'使い方',migration:'データ移行',feedback:'意見箱'};
+const PAGE_TITLES={calculator:'ダメージ計算機',zukan:'キャラ図鑑',battle:'仮想対戦',guide:'対戦の遊び方',coop:'協力ダメージ計算','coop-report':'協力報告書作成',help:'仕様詳細',migration:'データ移行',feedback:'意見箱'};
 function resolvePageFromUrl(){const q=new URLSearchParams(location.search).get('page');if(q&&PAGE_TITLES[q])return{page:q,anchor:''};const h=location.hash.replace(/^#/,'');if(PAGE_TITLES[h])return{page:h,anchor:''};if(h.startsWith('guide-'))return{page:'guide',anchor:h};return{page:'calculator',anchor:''}}
 function syncPageFromUrl(){const{page,anchor}=resolvePageFromUrl();showPage(page,{skipUrl:true});if(anchor)requestAnimationFrame(()=>{const el=document.getElementById(anchor);if(el){el.closest('details')?.setAttribute('open','');el.scrollIntoView()}})}
 function showPage(n,opts){if(!PAGE_TITLES[n])return;closeMoreSheet();$('moreToggle')?.classList.toggle('active',['battle','guide','help','migration','feedback'].includes(n));if(n==='battle')openBattle();if(n==='guide')window.openBattleTutorial?.();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+n));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));setSidebarOpen(false);document.title=n==='calculator'?`${SITE_TITLE}｜ダメージ計算機・キャラ図鑑・協力計算・仮想対戦`:`${PAGE_TITLES[n]}｜${SITE_TITLE}`;if(!opts?.skipUrl){const target=location.pathname+(n==='calculator'?'':'#'+n);if(location.pathname+location.search+location.hash!==target)try{history.pushState(null,'',target)}catch{if(n!=='calculator')location.hash=n}}}
 async function loadData(){try{let r=await fetch('zukan_beta.json',{cache:'no-cache'}).then(x=>{if(!x.ok)throw Error(x.status);return x.json()});chars=Array.isArray(r)?r:(r.characters||[]);if(!chars.length)throw Error('charactersが空です');$('zkStatus').textContent='';initZukanAdvancedFilters();renderZukan();renderTemporaryCharacters();renderPickerTemporary();if(typeof hydrateCoopState==='function')hydrateCoopState()}catch(error){chars=[];$('zkStatus').textContent='図鑑データを読み込めません';console.error(error)}}
 function results(q=''){q=String(q).normalize('NFKC').replace(/[\s　]+/g,'').toLowerCase();return chars.map((c,i)=>({c,i})).filter(x=>!q||String(x.c.name||'').normalize('NFKC').replace(/[\s　]+/g,'').toLowerCase().includes(q))}
-/* 各ページの「使い方」ボタンで開く短い説明。詳しい仕様は「使い方」ページ(catalog.js の renderComprehensiveHelp) */
+/* 各ページの「使い方」ボタンで開く短い説明。詳しい仕様は「仕様詳細」ページ(catalog.js の renderComprehensiveHelp) */
 
 // 仮想対戦は重いモデルデータを使うため、ページを最初に開いたときに読み込む(共通の battle-roster / models / compat は1回だけ共有読込)
 let battleLoading=null,diagLoading=null,compatWasmPromise=null;
@@ -124,7 +124,7 @@ function openBattle(){
 const PAGE_HELP={
  battle:{title:'仮想対戦の使い方',steps:[
   '「キャラ選択」で、A・Bそれぞれのチームのデッキ(最大5体)を組みます。「人数」でチームの人数(1〜5人)を変えられます。リーダーは各チームの先頭(A1 / B1)です。',
-  'キャラの枠(＋や画像)を押すと、図鑑と同じキャラ選択画面が開きます。分類などのタブの右に、そのプレイヤーのデッキが出たままなので、続けて選べます。デッキの枠を押してから新しいキャラを押すと、その枠のキャラと入れ替わります。×で外しても、後ろのキャラは詰めません。「完了」の代わりに右上の×で閉じます。',
+  'キャラの枠(＋や画像)を押すと、図鑑と同じキャラ選択画面が開きます。分類などのタブの右に、そのプレイヤーのデッキが出たままなので、続けて選べます。デッキの枠を押してから新しいキャラを押すと、その枠のキャラと入れ替わります。×で外しても、後ろのキャラは詰めません。選び終わったら、右上の×で閉じます。',
   'ドラッグ&ドロップで、枠どうしの入れ替え(同じデッキ内・別のデッキとの行き来)ができます。キャラ選択画面でも、デッキの枠どうしの入れ替えや、一覧(またはお気に入り)のキャラを枠へ置くことができます。同じキャラ・伝2体は、同じデッキに入れられません。',
   '「キャラ生成」は、縛り(全・火・水・風・火水・水風・火風)と縛りコストを選んで、全員のデッキを実際の対戦データをもとに自動で作ります。押すたびに別のデッキになります。「環境再現」では、周りのデッキの使用率(強いデッキ・25:75など。「実データ」は対戦データ)を選べます。各プレイヤーの「自動生成」は、周りのデッキが5体そろっている人がいれば、それに対して相性AIが全キャラから一番点数の高いデッキを探します(周りの9人がそろっていれば、最大30秒かけて探し直します)。いなければ、その人だけ作り直します。',
   '各プレイヤーの「レベル」(問題レベル)と「自力×1.2」、各キャラの「補正」(イベント補正のON / OFF)を、実際の対戦に合わせます。',
@@ -137,24 +137,24 @@ const PAGE_HELP={
   '「計算履歴」で、ターンごとのダメージ計算の内訳を確認できます。「テキストでコピー」で、文章として持ち出せます。'],
   tips:['対戦のルールから知りたいときは、見出しの右の「はじめての方へ」(対戦の遊び方)を見てください。','「演出」は攻撃やスキルの演出、「着弾エフェクト」は着弾時のダメージエフェクト、「高速対戦」は実機の特別ルール「高速」と同じくスキル演出を省く設定で、それぞれ ON / OFF を切り替えます。「視点切替」で手前に出すチームを入れ替えられ、「スキル確認」「効果」で各キャラのスキルや、かかっている効果を確認できます。','ゲームの実際の対戦と同じ結果になるとは限りません(独自の調査にもとづく再現です)。編成と対戦の途中経過はこの端末に保存され、次に開いたときに続きから再開できます。']},
  calculator:{title:'ダメージ計算機の使い方',steps:[
-  '「攻撃キャラ」と「攻撃対象キャラ」の枠を押してキャラを選びます。Power(攻撃側)・HP(攻撃対象)・属性が、完凸の値で自動で入ります。',
-  'イベント補正・解答結果(Excellent / Correct / 2回目で正解)・自力モード・問題レベルを、実際の対戦に合わせて切り替えます。',
-  'ゆるスキルを使うときは「スキル使用」を押します。ほかのキャラのスキルも重ねたいときは「他キャラのスキルを追加」で選び、その行の「スキル使用」を押します。',
-  '予想ダメージ欄で結果を見ます。確定撃破は最低ダメージでも倒せる、乱数撃破は乱数しだい、撃破不可は倒せない、という意味です。'],
-  tips:['スキル以外で受けている攻撃力アップや軽減は、「追加攻撃力増加」「追加軽減率」に%で入れます。','キャラを選ぶと「凸数」で無凸〜完凸を選べます(初めは完凸)。数値を直接入れるときは「手入力」を選びます。キャラを選んでいないときは、Power / HP を数値で入れます。','「詳細モード」をONにすると、生存補正・全体攻撃・追加連撃・追加回復と、幽霊攻撃への耐久が使えます。','「キャラ以外リセット」はキャラとPower/HP・属性・イベント補正を残して他を戻し、「キャラ削除」はキャラごと消します。','「計算結果を保存」すると計算履歴(最大100件)に残り、「計算機に反映」で入力を戻せます。','キャラ画像はドラッグで動かせます(スマホは長押ししてから動かす)。攻撃キャラと攻撃対象キャラの間で動かすと入れ替わり、「他キャラのスキル」の欄に置くとそのキャラのスキルを追加します。']},
+  '「攻撃キャラ」と「攻撃対象キャラ」の枠を押してキャラを選びます。Power(攻撃キャラ)・HP(攻撃対象キャラ)と属性が自動で入ります(Power・HPは完凸の値)。',
+  '凸数・イベント補正・解答結果(Excellent / Correct / 2回目で正解)・自力モード・問題レベルを、実際の対戦に合わせて切り替えます。キャラを選び直すと、イベント補正は「なし」に戻ります。',
+  'ゆるスキルを使うときは「スキル使用」を押します(押さないとスキルは計算に入りません)。ほかのキャラのスキルも重ねたいときは「他キャラのスキルを追加」で選び、その行の「スキル使用」を押します。',
+  '予想ダメージ欄で結果を見ます。確定撃破は必ず倒せる(いちばん低いダメージでも倒せる)、乱数撃破は運しだい、撃破不可は倒せない、という意味です。下のバーは相手のHPで、緑は必ず残る分、黄は運しだいの分、暗い所は必ず減る分です。'],
+  tips:['上の「まとめて計算」では、攻撃キャラと攻撃対象をそれぞれ何体でも選び(「キャラをまとめて選ぶ」を押し、押す・なぞる・スマホは長押ししてからなぞる・PCはShiftで範囲、最後に「完了」)、攻撃キャラ1体の1回の攻撃で各攻撃対象を倒せるかを ○(確定撃破)△(乱数撃破)×(撃破不可)の表で見られます。表の縦が攻撃キャラ、横が攻撃対象です。自力モード・解答結果・問題レベル・追加攻撃力増加・追加軽減率は「一括設定」で全員に掛かり、結果は「この結果を保存」で残せます(件数の上限なし)。凸数・補正・スキルはキャラごとに選びます。スキルはそのキャラにだけ効きます。','スキル以外で受けている攻撃力アップや軽減は、「追加攻撃力増加」「追加軽減率」に%で入れます。','キャラを選ぶと「凸数」で無凸〜完凸を選べます(初めは完凸)。Power / HP と属性は「詳細モード」をONにすると表示され、数値を直接打ち直せます。','「詳細モード」をONにすると、Power / HP・属性の欄と、生存補正・全体攻撃・追加連撃・追加回復と、幽霊攻撃への耐久が使えます。','「キャラ以外リセット」はキャラとPower/HP・属性・イベント補正を残して他を戻し、「キャラ削除」はキャラごと消します。','「計算結果を保存」すると計算履歴に残り、「計算機に反映」で入力を戻せます。','キャラ画像はドラッグで動かせます(スマホは長押ししてから動かす)。攻撃キャラと攻撃対象キャラの間で動かすと入れ替わり、「他キャラのスキル」の欄に置くとそのキャラのスキルを追加します。']},
  zukan:{title:'キャラ図鑑の使い方',steps:[
   '「分類」では、上の段で大分類と中分類、下の段で小分類を選ぶとキャラが並びます。「一覧」を押すと、全分類を見渡して選べます。',
   '「絞り込み」では、属性・レア・Cost・スキル・分類などの条件を選びます。下に該当数が出るので、「この条件でキャラを表示」を押します。',
   '「キャラ名で検索」では、名前の一部を入れると該当するキャラが分類ごとに出ます。',
-  'キャラを押すと詳細が開きます。詳細から「攻撃キャラに設定」「攻撃対象に設定」「お気に入りに追加」ができます。'],
-  tips:['詳細画面は ← →(A・D、J・K でも可)で前後のキャラへ移り、Esc で閉じます。','詳細画面の「凸数」で、無凸〜完凸のHP・Powerを切り替えて見られます(途中の凸は、ゲームの式に図鑑の値を当てはめた推定値)。','絞り込みは、同じ項目の中で複数選ぶと「どれか」、別の項目どうしは「すべて」に当てはまるキャラが出ます。','キャラ画像の右上の☆を押すとお気に入りに登録(★)、もう一度押すと解除できます。','お気に入りのキャラは右上の「お気に入り」と、各ページのキャラ選択から呼び出せます。「お気に入り」のキャラ画像は、各ページのキャラの枠へドラッグしても置けます。']},
+  'キャラを押すと詳細(HP・Power・ゆるスキルなど)が開きます。キャラ画像の右上の♡を押すと、お気に入りに入ります。'],
+  tips:['詳細画面は ← →(A・D、J・K でも可)で前後のキャラへ移り、Esc で閉じます。','詳細画面の「凸数」で、無凸〜完凸のHP・Powerを切り替えて見られます(途中の凸は、ゲームの式に図鑑の値を当てはめた推定値)。','絞り込みは、同じ項目の中で複数選ぶと「どれか」、別の項目どうしは「すべて」に当てはまるキャラが出ます。','キャラ画像の右上の♡を押すとお気に入りに登録(♥)、もう一度押すと解除できます。','お気に入りのキャラは右上の「お気に入り」と、各ページのキャラ選択から呼び出せます。「お気に入り」のキャラ画像は、各ページのキャラの枠へドラッグしても置けます。']},
  coop:{title:'協力ダメージ計算の使い方',steps:[
   'ページは「敵キャラ」「味方デッキ」「記録」のタブに分かれています。上のタブでいつでも行き来できます。',
-  '「敵キャラ」で敵を入れます。1〜5層の左・真ん中・右を押して敵キャラを選ぶと、属性とHP(無凸HP×層の倍率)が自動で出ます。入れ終わったら「次へ：味方デッキ」を押します。',
+  '「敵キャラ」で敵を入れます。1〜5層の左・真ん中・右(全部で15枠)を押して敵キャラを選ぶと、属性とHP(無凸HP×層の倍率)が自動で決まります。入れ終わったら「次へ：味方デッキ」を押します。',
   '「味方デッキ」の上の操作欄で、「自力」(自力/他力)と「問題レベル」を実際のプレイに合わせます。全員の火力に掛かります。',
   '味方デッキを入れます。デッキは協力に参加する人ごとの5体で、1枠目が1層、2枠目が2層…と同じ番号の層を攻撃します。1つ入れると次のデッキ欄が出ます(最大5デッキ)。',
-  '画面の下の「予想結果」に結果が出ます。確定撃破ならどの場合でも全滅、ランダム撃破なら場合による、撃破不可なら全滅できません。'],
-  tips:['ランダム撃破・撃破不可のときは、失敗する層が「撃破不可(何層目)」の形で表示されます。','味方の2〜5枠目に選べるのは、攻撃力アップ・連撃・全体攻撃・短縮のスキルを持つキャラだけです。キャラ選択の「ドロップキャラ」から、敵として入れたキャラも選べます。','各キャラの右上の×で、その枠のキャラを外せます。','キャラ画像はドラッグで動かせます(スマホは長押ししてから動かす)。敵どうし・味方どうしは入れ替わります。置けない枠は赤い点線になります。','各キャラの「スキル確認」で、その枠に掛かっているスキル(他の枠・他のデッキから受けているものを含む)を確認できます。','「デッキ1のみ自動入力」は、各層の真ん中の敵キャラをデッキ1の1〜5枠に入れます。','「詳細モード」をONにすると、敵の無凸HP・属性を手入力でき、味方のPowerを凸数で選べ(「手入力」で数値も入れられます)、「デッキ提案」(空いている枠を自動で探す機能)が使えます。提案デッキは計算が終わると「味方デッキ」の下に出ます。','「記録」タブの「今の敵とデッキを記録」で、敵と入力中のデッキを記録データ(最大5件)に残せます。各記録の「現在に反映」で呼び出すと、「味方デッキ」に戻ります。']},
+  '画面の下の「予想結果」に結果が出ます。確定撃破ならどの出撃順・狙い方でも全滅、ランダム撃破なら出撃順や狙う敵しだい、撃破不可なら全滅できません。'],
+  tips:['ランダム撃破・撃破不可のときは、失敗する層が「撃破不可(何層目)」の形で表示されます。','味方の2〜5枠目に選べるのは、攻撃力アップ・連撃・全体攻撃・短縮のスキルを持つキャラだけです。キャラ選択の「ドロップキャラ」から、敵として入れたキャラも選べます。','各キャラの右上の×で、その枠のキャラを外せます。','キャラ画像はドラッグで動かせます(スマホは長押ししてから動かす)。敵どうし・味方どうしは入れ替わります。置けない枠は赤い点線になります。','各キャラの「スキル確認」で、その枠に掛かっているスキル(他の枠・他のデッキから受けているものを含む)を確認できます。','「デッキ1のみ自動入力」は、各層の真ん中の敵キャラをデッキ1の1〜5枠に入れます。','「詳細モード」をONにすると、敵の無凸HP・属性を手入力でき、味方のPowerを凸数で選べ(「手入力」で数値も入れられます)、「デッキ提案」(空いている枠を自動で探す機能)が使えます。提案デッキは計算が終わると「味方デッキ」の下に出ます。','「記録」タブの「今の敵とデッキを記録」で、敵と入力中のデッキを記録データに残せます。各記録の「現在に反映」で呼び出すと、「味方デッキ」に戻ります。']},
  'coop-report':{title:'協力報告書作成の使い方',steps:[
   '「列」「行」の − ＋ で、マスの数を決めます(最初は3列5行、最大12列20行)。「数字の位置」ボタンで数値欄を画像の下側・右側で切り替え、「サイズ」バーで全体の大きさを5%ずつ(50%〜150%)調整できます。',
   '各マスの画像の部分を押してキャラを選び、数値欄に数値を入れます。',
@@ -166,8 +166,14 @@ const PAGE_HELP={
   '新しいブラウザーでこのページを開き、コードを貼り付けるか「ファイルから読み込む」でファイルを選び、「データを取り込む」を押します。確認のあと、ページが読み込み直されます。'],
   tips:['以前に発行した EIGO1- から始まるコードも、そのまま取り込めます。','取り込むと、移行先にある同じ種類のデータは上書きされます。','移行コードには保存データがそのまま入っているので、他の人には渡さないでください。']}
 };
-function openPageHelp(page){const d=PAGE_HELP[page];if(!d)return;$('pageHelpTitle').textContent=d.title;$('pageHelpSteps').replaceChildren(...d.steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));const tips=$('pageHelpTips');tips.replaceChildren(...(d.tips||[]).map(t=>{const p=document.createElement('p');p.textContent=t;return p}));tips.hidden=!d.tips?.length;const sheet=$('pageHelp');sheet.hidden=false;sheet.querySelector('.close-button').focus()}
+function openPageHelp(page){const d=PAGE_HELP[page];if(!d)return;$('pageHelpTitle').textContent=d.title;$('pageHelpSteps').replaceChildren(...d.steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));const tips=$('pageHelpTips');tips.replaceChildren(...(d.tips||[]).map(t=>{const p=document.createElement('p');p.textContent=t;return p}));tips.hidden=!d.tips?.length;const sheet=$('pageHelp');sheet.hidden=false;showHelpSlides(page);sheet.querySelector('.close-button').focus()}
 function closePageHelp(){$('pageHelp').hidden=true}
+/* 画面の画像を左右にめくる(画像と一言は help/slides.js。撮り直しは docs/help撮影) */
+function showHelpSlides(page){const list=(typeof HELP_SLIDES==='object'&&HELP_SLIDES[page])||[],box=$('helpSlides'),track=$('helpTrack'),dots=$('helpDots');box.hidden=!list.length;$('pageHelpText').open=!list.length;
+ track.replaceChildren(...list.map((s,i)=>{const f=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption');img.src=`help/${s.img}?v=${HELP_SLIDES_VERSION}`;img.alt=s.text;img.loading=i?'lazy':'eager';img.width=s.w||750;img.height=s.h||840;const num=document.createElement('span'),txt=document.createElement('span'),note=document.createElement('span');num.className='help-slide-num';num.textContent=`${i+1} / ${list.length}`;txt.className='help-cap';txt.textContent=s.text;note.className='help-cap-note';note.textContent=s.note||'';cap.append(num,txt,note);f.append(img,cap);return f}));
+ dots.replaceChildren(...list.map((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`${i+1}枚目`);b.onclick=()=>track.scrollTo({left:i*track.clientWidth,behavior:'smooth'});return b}));
+ const at=()=>Math.round(track.scrollLeft/(track.clientWidth||1)),mark=()=>{const n=at();[...dots.children].forEach((b,i)=>b.setAttribute('aria-current',String(i===n)));box.querySelector('[data-slide="-1"]').disabled=n<=0;box.querySelector('[data-slide="1"]').disabled=n>=list.length-1};
+ track.onscroll=mark;box.querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>track.scrollTo({left:(at()+Number(b.dataset.slide))*track.clientWidth,behavior:'smooth'}));track.scrollLeft=0;mark()}
 function bindPageHelp(){document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(go){showPage(go.dataset.go);scrollTo(0,0);return}const open=e.target.closest('[data-help]');if(open){openPageHelp(open.dataset.help);return}if(e.target.closest('[data-help-close]'))closePageHelp();const sheetClose=e.target.closest('.cat-sheet-close');if(sheetClose)sheetClose.closest('.picker-category-sheet').hidden=true});document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pageHelp').hidden){closePageHelp();return}const sheet=[...document.querySelectorAll('.picker-category-sheet')].find(x=>!x.hidden);if(sheet)sheet.hidden=true});$('pageHelpMore').onclick=()=>{closePageHelp();showPage('help');scrollTo(0,0)}}
 
 /* キャラアイコンの4層重ね(背景 + キャラ画像 + 属性縁 + レアバッジ) */
