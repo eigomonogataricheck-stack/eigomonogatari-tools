@@ -23213,6 +23213,7 @@
       "details": {
         "id": 1673,
         "name": "エンゼルちゃん",
+        "attribute": "全",
         "cost": 22,
         "hp": 1040,
         "power": 1520,
@@ -23220,7 +23221,8 @@
         "limitHp": 1772,
         "limitPower": 2590,
         "skillTurn": 3,
-        "skill": "水属性の味方全員のHPを90%回復する。"
+        "skill": "水属性の味方全員のHPを90%回復する。",
+        "rare": "CR"
       }
     },
     {
@@ -23233,6 +23235,7 @@
       "details": {
         "id": 1674,
         "name": "幼妻！エンゼルちゃん",
+        "attribute": "全",
         "cost": 22,
         "hp": 1170,
         "power": 1710,
@@ -23240,7 +23243,8 @@
         "limitHp": 1993,
         "limitPower": 2913,
         "skillTurn": 3,
-        "skill": "水属性の味方全員のHPを100%回復する。"
+        "skill": "水属性の味方全員のHPを100%回復する。",
+        "rare": "ZR"
       }
     },
     {
@@ -23316,13 +23320,16 @@
       "details": {
         "id": 1678,
         "name": "モヅルン",
+        "attribute": "火水",
         "cost": 37,
         "hp": 2800,
         "power": 1120,
         "limitBreak": 7,
+        "limitHp": 4771,
         "limitPower": 1908,
         "skillTurn": 3,
-        "skill": "1ターンの間、風属性の攻撃を自身に集中させる。(80%カット)"
+        "skill": "1ターンの間、風属性の攻撃を自身に集中させる。(80%カット)",
+        "rare": "CR"
       }
     },
     {
@@ -23539,10 +23546,12 @@
         "cost": 33,
         "hp": 1320,
         "power": 1560,
+        "limitBreak": 7,
         "limitHp": 2249,
         "limitPower": 2658,
         "skillTurn": 5,
-        "skill": "味方全員のスキルカウントを2減少させる。"
+        "skill": "味方全員のスキルカウントを2減少させる。",
+        "rare": "CR"
       }
     },
     {
@@ -23641,6 +23650,7 @@
       "details": {
         "id": 1714,
         "name": "ユーコちゃん",
+        "attribute": "全",
         "cost": 24,
         "hp": 1500,
         "power": 900,
@@ -23648,7 +23658,8 @@
         "limitHp": 2556,
         "limitPower": 1533,
         "skillTurn": 4,
-        "skill": "死亡している風属性の味方全員を15%のHPで蘇らせる。"
+        "skill": "死亡している風属性の味方全員を15%のHPで蘇らせる。",
+        "rare": "CR"
       }
     },
     {
@@ -23661,6 +23672,7 @@
       "details": {
         "id": 1715,
         "name": "ユーコ隊",
+        "attribute": "全",
         "cost": 24,
         "hp": 2000,
         "power": 1200,
@@ -23668,7 +23680,8 @@
         "limitHp": 3408,
         "limitPower": 2044,
         "skillTurn": 4,
-        "skill": "死亡している風属性の味方全員を20%のHPで蘇らせる。"
+        "skill": "死亡している風属性の味方全員を20%のHPで蘇らせる。",
+        "rare": "ZR"
       }
     },
     {
@@ -23983,6 +23996,7 @@
       "details": {
         "id": 1764,
         "name": "ウサポワンちゃん",
+        "attribute": "全",
         "cost": 20,
         "hp": 800,
         "power": 1360,
@@ -23990,7 +24004,8 @@
         "limitHp": 1363,
         "limitPower": 2317,
         "skillTurn": 3,
-        "skill": "1ターンの間、攻撃を自身に集中させる。(85%カット)"
+        "skill": "1ターンの間、攻撃を自身に集中させる。(85%カット)",
+        "rare": "CR"
       }
     },
     {
@@ -24010,7 +24025,8 @@
         "limitHp": 1533,
         "limitPower": 2607,
         "skillTurn": 3,
-        "skill": "1ターンの間、攻撃を自身に集中させる。(88%カット)"
+        "skill": "1ターンの間、攻撃を自身に集中させる。(88%カット)",
+        "rare": "ZR"
       }
     },
     {
@@ -35736,11 +35752,16 @@
       "details": {
         "id": 1856,
         "name": "応援ぴよ子団長",
+        "attribute": "全",
         "cost": 60,
         "hp": 1111,
         "power": 1111,
+        "limitBreak": 7,
+        "limitHp": 1111,
+        "limitPower": 1111,
         "skillTurn": 12,
-        "skill": "1ターンの間、味方全員の攻撃力を500%増加させる。"
+        "skill": "1ターンの間、味方全員の攻撃力を500%増加させる。",
+        "rare": "ZR"
       }
     },
     {
@@ -35753,11 +35774,16 @@
       "details": {
         "id": 1857,
         "name": "ぴっよコイン先生",
+        "attribute": "全",
         "cost": 60,
         "hp": 1111,
         "power": 1111,
+        "limitBreak": 7,
+        "limitHp": 1111,
+        "limitPower": 1111,
         "skillTurn": 12,
-        "skill": "1ターンの間、味方全員にダメージを100%軽減するシールドを与える。"
+        "skill": "1ターンの間、味方全員にダメージを100%軽減するシールドを与える。",
+        "rare": "ZR"
       }
     },
     {
@@ -36768,7 +36794,18 @@
       "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon248.png",
       "largeCategory": "特殊ゆる",
       "middleCategory": "その他",
-      "smallCategory": "その他"
+      "smallCategory": "その他",
+      "details": {
+        "id": 248,
+        "name": "建国の騎士団",
+        "attribute": "水",
+        "cost": 12,
+        "hp": 800,
+        "power": 700,
+        "skillTurn": 8,
+        "skill": "3ターンの間、水属性の攻撃を自身に集中させる。(70％カット)",
+        "rare": "R"
+      }
     },
     {
       "id": 249,
@@ -36836,7 +36873,18 @@
       "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon252.png",
       "largeCategory": "特殊ゆる",
       "middleCategory": "その他",
-      "smallCategory": "その他"
+      "smallCategory": "その他",
+      "details": {
+        "id": 252,
+        "name": "ダークウォーカー",
+        "attribute": "風",
+        "cost": 15,
+        "hp": 900,
+        "power": 1500,
+        "skillTurn": 5,
+        "skill": "1ターンの間、風属性の敵に対する自身の攻撃力を500%増加させる。",
+        "rare": "CR"
+      }
     },
     {
       "id": 253,
@@ -37349,6 +37397,7 @@
       "details": {
         "id": 504,
         "name": "玄武むりょく",
+        "attribute": "全",
         "cost": 4,
         "hp": 165,
         "power": 165,
@@ -37424,6 +37473,7 @@
       "details": {
         "id": 635,
         "name": "白虎むりょく",
+        "attribute": "全",
         "cost": 4,
         "hp": 158,
         "power": 149,
@@ -37499,6 +37549,7 @@
       "details": {
         "id": 749,
         "name": "青竜むりょく",
+        "attribute": "全",
         "cost": 4,
         "hp": 198,
         "power": 189,
@@ -37703,7 +37754,13 @@
       "details": {
         "id": 318,
         "name": "皐月むりょく",
+        "attribute": "全",
         "cost": 4,
+        "hp": 270,
+        "power": 270,
+        "limitBreak": 1,
+        "limitHp": 298,
+        "limitPower": 298,
         "skillTurn": 6,
         "skill": "リーダーのスキルカウントを1減少させる。",
         "rare": "N"
@@ -37719,13 +37776,16 @@
       "details": {
         "id": 312,
         "name": "ニートエンペラー",
+        "attribute": "全",
         "cost": 10,
         "hp": 325,
         "power": 400,
+        "limitBreak": 4,
         "limitHp": 459,
         "limitPower": 565,
         "skillTurn": 7,
-        "skill": "2ターンの間、味方全員にダメージを80%軽減するシールドを与える。"
+        "skill": "2ターンの間、味方全員にダメージを80%軽減するシールドを与える。",
+        "rare": "R"
       }
     },
     {
@@ -37766,10 +37826,13 @@
         "cost": 18,
         "hp": 1350,
         "power": 1650,
+        "limitBreak": 6,
         "limitHp": 2173,
         "limitPower": 2656,
         "skillTurn": 2,
-        "rare": "CR"
+        "skill": "2ターンの間、風属性の敵に対する自身の攻撃力を150%増加させる。",
+        "rare": "CR",
+        "skillEffects": []
       }
     },
     {
@@ -37885,9 +37948,11 @@
       "details": {
         "id": 1013,
         "name": "忍！fuま&voたん",
+        "attribute": "水風",
         "cost": 17,
         "hp": 1000,
         "power": 1000,
+        "limitBreak": 5,
         "limitHp": 1510,
         "limitPower": 1510,
         "skillTurn": 3,
@@ -37945,10 +38010,13 @@
         "cost": 17,
         "hp": 1800,
         "power": 1800,
+        "limitBreak": 6,
         "limitHp": 2898,
         "limitPower": 2898,
         "skillTurn": 3,
-        "rare": "CR"
+        "skill": "水属性の敵全員の攻撃カウントを1増加させる。",
+        "rare": "CR",
+        "skillEffects": []
       }
     },
     {
@@ -52503,8 +52571,10 @@
         "id": 216,
         "name": "女王！かるたーニャ",
         "attribute": "風",
+        "cost": 18,
         "hp": 1550,
         "power": 1650,
+        "limitBreak": 6,
         "limitHp": 2495,
         "limitPower": 2656,
         "skillTurn": 5,
@@ -54689,6 +54759,8 @@
         "cost": 15,
         "hp": 1115,
         "power": 1135,
+        "limitBreak": 5,
+        "limitHp": 1684,
         "limitPower": 1714,
         "skillTurn": 5,
         "skill": "3ターンの間、水属性の味方全員の攻撃力を77%増加させる。",
@@ -54767,8 +54839,10 @@
         "id": 342,
         "name": "菅大臣・どうしん様",
         "attribute": "水",
+        "cost": 23,
         "hp": 1645,
         "power": 1555,
+        "limitBreak": 6,
         "limitHp": 2649,
         "limitPower": 2504,
         "skillTurn": 1,
@@ -58860,7 +58934,22 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "国内",
       "smallCategory": "東北",
-      "heading": "青森"
+      "heading": "青森",
+      "details": {
+        "id": 580,
+        "name": "ねぶるータスお前もか",
+        "attribute": "火",
+        "cost": 18,
+        "hp": 1350,
+        "power": 1650,
+        "limitBreak": 6,
+        "limitHp": 2173,
+        "limitPower": 2656,
+        "skillTurn": 2,
+        "skill": "2ターンの間、風属性の敵に対する自身の攻撃力を150%増加させる。",
+        "rare": "CR",
+        "skillEffects": []
+      }
     },
     {
       "id": 581,
@@ -58937,10 +59026,13 @@
         "cost": 16,
         "hp": 2500,
         "power": 500,
+        "limitBreak": 6,
         "limitHp": 4025,
         "limitPower": 805,
         "skillTurn": 2,
-        "rare": "CR"
+        "skill": "4ターンの間、自身のHPを50%回復する。",
+        "rare": "CR",
+        "skillEffects": []
       }
     },
     {
@@ -60212,6 +60304,8 @@
         "cost": 19,
         "hp": 1100,
         "power": 2100,
+        "limitBreak": 6,
+        "limitHp": 1771,
         "limitPower": 3381,
         "skillTurn": 1,
         "skill": "1ターンの間、風属性の敵に対する自身の攻撃力を120%増加させる。",
@@ -61508,6 +61602,8 @@
         "cost": 20,
         "hp": 1600,
         "power": 2000,
+        "limitBreak": 6,
+        "limitHp": 2576,
         "limitPower": 3220,
         "skillTurn": 4,
         "skill": "火属性の味方全員のスキルカウントを2減少させる。",
@@ -62300,6 +62396,8 @@
         "name": "続・いぬやマン",
         "attribute": "水",
         "cost": 12,
+        "hp": 700,
+        "power": 700,
         "skillTurn": 7,
         "skill": "1ターンの間、味方全員の攻撃力を150%増加させる。",
         "rare": "R"
@@ -62318,6 +62416,9 @@
         "name": "いぬやマンリメイク！",
         "attribute": "水",
         "cost": 16,
+        "hp": 1100,
+        "power": 1100,
+        "limitBreak": 5,
         "limitHp": 1661,
         "limitPower": 1661,
         "skillTurn": 7,
@@ -62914,6 +63015,7 @@
         "cost": 17,
         "hp": 1100,
         "power": 1200,
+        "limitBreak": 5,
         "limitHp": 1661,
         "limitPower": 1812,
         "skillTurn": 3,
@@ -63348,6 +63450,7 @@
         "cost": 13,
         "hp": 2100,
         "power": 400,
+        "limitBreak": 4,
         "limitHp": 2957,
         "limitPower": 563,
         "skillTurn": 2,
@@ -63826,7 +63929,8 @@
         "hp": 600,
         "power": 700,
         "skillTurn": 6,
-        "skill": "1ターンの間、味方全員の攻撃が全体攻撃になる。"
+        "skill": "1ターンの間、味方全員の攻撃が全体攻撃になる。",
+        "rare": "R"
       }
     },
     {
@@ -65977,6 +66081,9 @@
         "cost": 15,
         "hp": 750,
         "power": 850,
+        "limitBreak": 4,
+        "limitHp": 1134,
+        "limitPower": 1285,
         "skillTurn": 2,
         "skill": "1ターンの間、攻撃をリーダーに集中させる。(60%カット)",
         "rare": "R"
@@ -66151,6 +66258,9 @@
         "cost": 20,
         "hp": 1200,
         "power": 1000,
+        "limitBreak": 5,
+        "limitHp": 1689,
+        "limitPower": 1408,
         "skillTurn": 2,
         "skill": "1ターンの間、水属性の味方全員の攻撃力を100%増加させる。",
         "rare": "N"
@@ -66314,6 +66424,8 @@
         "cost": 9,
         "hp": 1450,
         "power": 350,
+        "limitBreak": 4,
+        "limitHp": 2044,
         "limitPower": 493,
         "skillTurn": 3,
         "skill": "味方全員のHPを40%回復する。",
@@ -68332,6 +68444,7 @@
       "details": {
         "id": 920,
         "name": "あっしゅTHEｷｬｯﾄ",
+        "attribute": "火水",
         "cost": 8,
         "hp": 1300,
         "power": 500,
@@ -68351,11 +68464,13 @@
       "details": {
         "id": 921,
         "name": "あっしゅTHEﾗｯﾊﾟｰ",
+        "attribute": "火水",
         "cost": 12,
         "hp": 1500,
         "power": 700,
         "skillTurn": 5,
-        "skill": "1ターンの間、火属性の攻撃を自身に集中させる。（30%カット）"
+        "skill": "1ターンの間、火属性の攻撃を自身に集中させる。（30%カット）",
+        "rare": "CR"
       }
     },
     {
@@ -68369,11 +68484,13 @@
       "details": {
         "id": 922,
         "name": "アストロ・あっしゅ",
+        "attribute": "火水",
         "cost": 15,
         "hp": 1900,
         "power": 1100,
         "skillTurn": 5,
-        "skill": "1ターンの間、火属性の攻撃を自身に集中させる。（40%カット）"
+        "skill": "1ターンの間、火属性の攻撃を自身に集中させる。（40%カット）",
+        "rare": "CR"
       }
     },
     {
@@ -68387,9 +68504,11 @@
       "details": {
         "id": 923,
         "name": "æッシュちゃん",
+        "attribute": "火水",
         "cost": 17,
         "hp": 2200,
         "power": 1400,
+        "limitBreak": 6,
         "limitHp": 3542,
         "limitPower": 2254,
         "skillTurn": 5,
@@ -68551,11 +68670,14 @@
       "details": {
         "id": 929,
         "name": "オム・オクト・パップ",
+        "attribute": "火",
         "cost": 9,
         "hp": 888,
         "power": 400,
+        "limitBreak": 0,
         "skillTurn": 6,
-        "skill": "味方全員のHPを88%回復する。"
+        "skill": "味方全員のHPを88%回復する。",
+        "rare": "R"
       }
     },
     {
@@ -68569,11 +68691,13 @@
       "details": {
         "id": 930,
         "name": "オム・オクト・パッス",
+        "attribute": "火",
         "cost": 12,
         "hp": 888,
         "power": 900,
         "skillTurn": 5,
-        "skill": "味方全員のHPを88%回復する。"
+        "skill": "味方全員のHPを88%回復する。",
+        "rare": "R"
       }
     },
     {
@@ -68630,11 +68754,13 @@
       "details": {
         "id": 933,
         "name": "えんじぇるん",
+        "attribute": "風",
         "cost": 5,
         "hp": 450,
         "power": 650,
         "skillTurn": 5,
-        "skill": "死亡している火属性の味方全員を15%のHPで蘇らせる。"
+        "skill": "死亡している火属性の味方全員を15%のHPで蘇らせる。",
+        "rare": "N"
       }
     },
     {
@@ -68648,11 +68774,13 @@
       "details": {
         "id": 934,
         "name": "悦子ちゃん",
+        "attribute": "風",
         "cost": 6,
         "hp": 650,
         "power": 700,
         "skillTurn": 4,
-        "skill": "死亡している火属性の味方全員を15%のHPで蘇らせる。"
+        "skill": "死亡している火属性の味方全員を15%のHPで蘇らせる。",
+        "rare": "N"
       }
     },
     {
@@ -68679,7 +68807,8 @@
         "hp": 500,
         "power": 600,
         "skillTurn": 5,
-        "skill": "3ターンの間、攻撃をリーダーに集中させる。（5%カット）"
+        "skill": "3ターンの間、攻撃をリーダーに集中させる。（5%カット）",
+        "rare": "R"
       }
     },
     {
@@ -68693,11 +68822,14 @@
       "details": {
         "id": 937,
         "name": "悪魔！いびるん",
+        "attribute": "全",
         "cost": 9,
         "hp": 600,
         "power": 700,
+        "limitBreak": 0,
         "skillTurn": 5,
-        "skill": "3ターンの間、攻撃をリーダーに集中させる。（10%カット）"
+        "skill": "3ターンの間、攻撃をリーダーに集中させる。（10%カット）",
+        "rare": "R"
       }
     },
     {
@@ -68711,11 +68843,14 @@
       "details": {
         "id": 938,
         "name": "漆黒のいびるん",
+        "attribute": "全",
         "cost": 12,
         "hp": 800,
         "power": 1000,
+        "limitBreak": 0,
         "skillTurn": 5,
-        "skill": "2ターンの間、攻撃をリーダーに集中させる。（20%カット）"
+        "skill": "2ターンの間、攻撃をリーダーに集中させる。（20%カット）",
+        "rare": "R"
       }
     },
     {
@@ -68772,11 +68907,14 @@
       "details": {
         "id": 941,
         "name": "黒電話おぅぼっと",
+        "attribute": "水",
         "cost": 9,
         "hp": 1000,
         "power": 400,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "2ターンの間、味方全員にダメージを30%軽減するシールドを与える。"
+        "skill": "2ターンの間、味方全員にダメージを30%軽減するシールドを与える。",
+        "rare": "R"
       }
     },
     {
@@ -68790,11 +68928,14 @@
       "details": {
         "id": 942,
         "name": "ガラパゴスおぅぼっと",
+        "attribute": "水",
         "cost": 12,
         "hp": 1200,
         "power": 600,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "2ターンの間、味方全員にダメージを40%軽減するシールドを与える。"
+        "skill": "2ターンの間、味方全員にダメージを40%軽減するシールドを与える。",
+        "rare": "R"
       }
     },
     {
@@ -68831,6 +68972,7 @@
       "details": {
         "id": 944,
         "name": "オリバーTHEドッグ",
+        "attribute": "風火",
         "cost": 5,
         "hp": 200,
         "power": 500,
@@ -68850,11 +68992,14 @@
       "details": {
         "id": 945,
         "name": "オリバーTHEトイ",
+        "attribute": "風火",
         "cost": 6,
         "hp": 300,
         "power": 600,
+        "limitBreak": 0,
         "skillTurn": 3,
-        "skill": "2ターンの間、自身の攻撃力を50%増加させる。"
+        "skill": "2ターンの間、自身の攻撃力を50%増加させる。",
+        "rare": "N"
       }
     },
     {
@@ -68868,11 +69013,14 @@
       "details": {
         "id": 946,
         "name": "オリバーWITHソー",
+        "attribute": "風火",
         "cost": 8,
         "hp": 400,
         "power": 800,
+        "limitBreak": 0,
         "skillTurn": 3,
-        "skill": "2ターンの間、自身の攻撃力を75%増加させる。"
+        "skill": "2ターンの間、自身の攻撃力を75%増加させる。",
+        "rare": "N"
       }
     },
     {
@@ -68886,9 +69034,11 @@
       "details": {
         "id": 947,
         "name": "ɔリバーくん",
+        "attribute": "風火",
         "cost": 10,
         "hp": 500,
         "power": 1200,
+        "limitBreak": 4,
         "limitHp": 704,
         "limitPower": 1689,
         "skillTurn": 3,
@@ -68927,11 +69077,14 @@
       "details": {
         "id": 949,
         "name": "一羽のうっぴー",
+        "attribute": "風",
         "cost": 8,
         "hp": 500,
         "power": 600,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "風属性の味方全員のスキルカウントを1減少させる。"
+        "skill": "風属性の味方全員のスキルカウントを1減少させる。",
+        "rare": "R"
       }
     },
     {
@@ -68945,11 +69098,14 @@
       "details": {
         "id": 950,
         "name": "一番のうっぴー",
+        "attribute": "風",
         "cost": 12,
         "hp": 700,
         "power": 700,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "風属性の味方全員のスキルカウントを1減少させる。"
+        "skill": "風属性の味方全員のスキルカウントを1減少させる。",
+        "rare": "R"
       }
     },
     {
@@ -69006,11 +69162,14 @@
       "details": {
         "id": 953,
         "name": "あっぴーさん",
+        "attribute": "火",
         "cost": 5,
         "hp": 800,
         "power": 350,
+        "limitBreak": 0,
         "skillTurn": 3,
-        "skill": "自身のHPを50%回復する。"
+        "skill": "自身のHPを50%回復する。",
+        "rare": "N"
       }
     },
     {
@@ -69024,11 +69183,14 @@
       "details": {
         "id": 954,
         "name": "あっぴー先輩",
+        "attribute": "火",
         "cost": 6,
         "hp": 1000,
         "power": 400,
+        "limitBreak": 0,
         "skillTurn": 2,
-        "skill": "自身のHPを50%回復する。"
+        "skill": "自身のHPを50%回復する。",
+        "rare": "N"
       }
     },
     {
@@ -69051,11 +69213,14 @@
       "details": {
         "id": 956,
         "name": "パイ大好きあいちゃん",
+        "attribute": "風",
         "cost": 8,
         "hp": 1300,
         "power": 500,
+        "limitBreak": 0,
         "skillTurn": 6,
-        "skill": "1ターンの間、味方全員に風属性の敵からのダメージを50%軽減するシールドを与える。"
+        "skill": "1ターンの間、味方全員に風属性の敵からのダメージを50%軽減するシールドを与える。",
+        "rare": "CR"
       }
     },
     {
@@ -69069,11 +69234,14 @@
       "details": {
         "id": 957,
         "name": "ｱｲｽ大好きあいちゃん",
+        "attribute": "風",
         "cost": 12,
         "hp": 1500,
         "power": 700,
+        "limitBreak": 0,
         "skillTurn": 5,
-        "skill": "1ターンの間、味方全員に風属性の敵からのダメージを50%軽減するシールドを与える。"
+        "skill": "1ターンの間、味方全員に風属性の敵からのダメージを50%軽減するシールドを与える。",
+        "rare": "CR"
       }
     },
     {
@@ -69087,11 +69255,14 @@
       "details": {
         "id": 958,
         "name": "糖分大好きあいちゃん",
+        "attribute": "風",
         "cost": 16,
         "hp": 1900,
         "power": 1100,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "1ターンの間、味方全員に風属性の敵からのダメージを50%軽減するシールドを与える。"
+        "skill": "1ターンの間、味方全員に風属性の敵からのダメージを50%軽減するシールドを与える。",
+        "rare": "CR"
       }
     },
     {
@@ -69114,6 +69285,7 @@
       "details": {
         "id": 981,
         "name": "梨豚ぴぐぺん",
+        "attribute": "火水",
         "cost": 6,
         "hp": 500,
         "power": 600,
@@ -69133,11 +69305,14 @@
       "details": {
         "id": 982,
         "name": "大熊びぐべん",
+        "attribute": "火水",
         "cost": 9,
         "hp": 600,
         "power": 700,
+        "limitBreak": 0,
         "skillTurn": 2,
-        "skill": "1ターンの間、水属性の敵に対する自身の攻撃力を150%増加させる。"
+        "skill": "1ターンの間、水属性の敵に対する自身の攻撃力を150%増加させる。",
+        "rare": "R"
       }
     },
     {
@@ -69151,11 +69326,14 @@
       "details": {
         "id": 983,
         "name": "ぴぐぺん＆びぐべん",
+        "attribute": "火水",
         "cost": 12,
         "hp": 700,
         "power": 900,
+        "limitBreak": 0,
         "skillTurn": 2,
-        "skill": "1ターンの間、水属性の敵に対する自身の攻撃力を150%増加させる。"
+        "skill": "1ターンの間、水属性の敵に対する自身の攻撃力を150%増加させる。",
+        "rare": "R"
       }
     },
     {
@@ -69169,9 +69347,11 @@
       "details": {
         "id": 984,
         "name": "PiぐPeんとBiぐBeん",
+        "attribute": "火水",
         "cost": 15,
         "hp": 800,
         "power": 1000,
+        "limitBreak": 5,
         "limitHp": 1208,
         "limitPower": 1510,
         "skillTurn": 2,
@@ -69190,11 +69370,14 @@
       "details": {
         "id": 985,
         "name": "ポティアちゃん",
+        "attribute": "風",
         "cost": 3,
         "hp": 600,
         "power": 300,
+        "limitBreak": 0,
         "skillTurn": 5,
-        "skill": "1ターンの間、水属性の攻撃を自身に集中させる。（60%カット）"
+        "skill": "1ターンの間、水属性の攻撃を自身に集中させる。（60%カット）",
+        "rare": "N"
       }
     },
     {
@@ -69208,11 +69391,14 @@
       "details": {
         "id": 986,
         "name": "ポディアくん",
+        "attribute": "風",
         "cost": 5,
         "hp": 800,
         "power": 350,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "1ターンの間、水属性の攻撃を自身に集中させる。（70%カット）"
+        "skill": "1ターンの間、水属性の攻撃を自身に集中させる。（70%カット）",
+        "rare": "N"
       }
     },
     {
@@ -69226,11 +69412,14 @@
       "details": {
         "id": 987,
         "name": "ポティア＆ポディア",
+        "attribute": "風",
         "cost": 6,
         "hp": 1000,
         "power": 400,
+        "limitBreak": 0,
         "skillTurn": 3,
-        "skill": "1ターンの間、水属性の攻撃を自身に集中させる。（80%カット）"
+        "skill": "1ターンの間、水属性の攻撃を自身に集中させる。（80%カット）",
+        "rare": "N"
       }
     },
     {
@@ -69267,11 +69456,14 @@
       "details": {
         "id": 989,
         "name": "コニーちゃん",
+        "attribute": "水風",
         "cost": 3,
         "hp": 300,
         "power": 300,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを40%軽減するシールドを与える。"
+        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを40%軽減するシールドを与える。",
+        "rare": "N"
       }
     },
     {
@@ -69285,11 +69477,14 @@
       "details": {
         "id": 990,
         "name": "ギャリーくん",
+        "attribute": "水風",
         "cost": 5,
         "hp": 400,
         "power": 400,
+        "limitBreak": 0,
         "skillTurn": 3,
-        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを40%軽減するシールドを与える。"
+        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを40%軽減するシールドを与える。",
+        "rare": "N"
       }
     },
     {
@@ -69303,11 +69498,14 @@
       "details": {
         "id": 991,
         "name": "コニー＆ギャリー",
+        "attribute": "水風",
         "cost": 10,
         "hp": 500,
         "power": 500,
+        "limitBreak": 0,
         "skillTurn": 3,
-        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを40%軽減するシールドを与える。"
+        "skill": "1ターンの間、味方全員に水属性の敵からのダメージを40%軽減するシールドを与える。",
+        "rare": "N"
       }
     },
     {
@@ -69321,9 +69519,11 @@
       "details": {
         "id": 992,
         "name": "kɔにー＆gæりー",
+        "attribute": "水風",
         "cost": 13,
         "hp": 800,
         "power": 600,
+        "limitBreak": 4,
         "limitHp": 1128,
         "limitPower": 846,
         "skillTurn": 2,
@@ -69362,11 +69562,14 @@
       "details": {
         "id": 994,
         "name": "ちょーカーちゃん",
+        "attribute": "水",
         "cost": 10,
         "hp": 700,
         "power": 900,
+        "limitBreak": 0,
         "skillTurn": 5,
-        "skill": "敵全員の攻撃カウントを1増加させる。"
+        "skill": "敵全員の攻撃カウントを1増加させる。",
+        "rare": "R"
       }
     },
     {
@@ -69380,11 +69583,14 @@
       "details": {
         "id": 995,
         "name": "じょーカー＆ちょーカー",
+        "attribute": "水",
         "cost": 14,
         "hp": 800,
         "power": 1000,
+        "limitBreak": 0,
         "skillTurn": 5,
-        "skill": "敵全員の攻撃カウントを1増加させる。"
+        "skill": "敵全員の攻撃カウントを1増加させる。",
+        "rare": "R"
       }
     },
     {
@@ -69421,11 +69627,14 @@
       "details": {
         "id": 997,
         "name": "草の魔女るる",
+        "attribute": "風",
         "cost": 8,
         "hp": 900,
         "power": 900,
+        "limitBreak": 0,
         "skillTurn": 6,
-        "skill": "1ターンの間、風属性の敵に対する味方全員の攻撃力を100%増加させる。"
+        "skill": "1ターンの間、風属性の敵に対する味方全員の攻撃力を100%増加させる。",
+        "rare": "CR"
       }
     },
     {
@@ -69439,11 +69648,14 @@
       "details": {
         "id": 998,
         "name": "花の魔女るる",
+        "attribute": "風",
         "cost": 12,
         "hp": 1100,
         "power": 1100,
+        "limitBreak": 0,
         "skillTurn": 5,
-        "skill": "1ターンの間、風属性の敵に対する味方全員の攻撃力を100%増加させる。"
+        "skill": "1ターンの間、風属性の敵に対する味方全員の攻撃力を100%増加させる。",
+        "rare": "CR"
       }
     },
     {
@@ -69457,11 +69669,14 @@
       "details": {
         "id": 999,
         "name": "魔法使いるる＆るる",
+        "attribute": "風",
         "cost": 16,
         "hp": 1500,
         "power": 1500,
+        "limitBreak": 0,
         "skillTurn": 4,
-        "skill": "1ターンの間、風属性の敵に対する味方全員の攻撃力を100%増加させる。"
+        "skill": "1ターンの間、風属性の敵に対する味方全員の攻撃力を100%増加させる。",
+        "rare": "CR"
       }
     },
     {
@@ -69498,6 +69713,7 @@
       "details": {
         "id": 1010,
         "name": "忍者！フゥーま",
+        "attribute": "水風",
         "cost": 6,
         "hp": 500,
         "power": 500,
@@ -69517,6 +69733,7 @@
       "details": {
         "id": 1011,
         "name": "くノ一！ヴォたん",
+        "attribute": "水風",
         "cost": 9,
         "hp": 700,
         "power": 700,
@@ -69536,6 +69753,7 @@
       "details": {
         "id": 1012,
         "name": "フゥーま＆ヴォたん",
+        "attribute": "水風",
         "cost": 14,
         "hp": 800,
         "power": 800,
@@ -69551,7 +69769,21 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "発音記号",
       "smallCategory": "その他",
-      "heading": "子音（摩擦）"
+      "heading": "子音（摩擦）",
+      "details": {
+        "id": 1013,
+        "name": "忍！fuま&voたん",
+        "attribute": "水風",
+        "cost": 17,
+        "hp": 1000,
+        "power": 1000,
+        "limitBreak": 5,
+        "limitHp": 1510,
+        "limitPower": 1510,
+        "skillTurn": 3,
+        "skill": "1ターンの間、攻撃をリーダーに集中させる。(75%カット)",
+        "rare": "R"
+      }
     },
     {
       "id": 1014,
@@ -69894,7 +70126,22 @@
       "largeCategory": "通常ゆる",
       "middleCategory": "発音記号",
       "smallCategory": "その他",
-      "heading": "子音（摩擦）"
+      "heading": "子音（摩擦）",
+      "details": {
+        "id": 1029,
+        "name": "mʌんでー＆nuーん",
+        "attribute": "風",
+        "cost": 17,
+        "hp": 1800,
+        "power": 1800,
+        "limitBreak": 6,
+        "limitHp": 2898,
+        "limitPower": 2898,
+        "skillTurn": 3,
+        "skill": "水属性の敵全員の攻撃カウントを1増加させる。",
+        "rare": "CR",
+        "skillEffects": []
+      }
     },
     {
       "id": 1074,
@@ -70073,6 +70320,7 @@
       "details": {
         "id": 1082,
         "name": "ヤックです",
+        "attribute": "風火",
         "cost": 5,
         "hp": 300,
         "power": 400,
@@ -70092,6 +70340,7 @@
       "details": {
         "id": 1083,
         "name": "ジャックじゃない！と",
+        "attribute": "風火",
         "cost": 6,
         "hp": 400,
         "power": 500,
@@ -70111,6 +70360,7 @@
       "details": {
         "id": 1084,
         "name": "ヤック・ザ・ナイト",
+        "attribute": "風火",
         "cost": 8,
         "hp": 600,
         "power": 700,
@@ -70130,9 +70380,11 @@
       "details": {
         "id": 1085,
         "name": "jaック・ザ・ナイト",
+        "attribute": "風火",
         "cost": 10,
         "hp": 1000,
         "power": 900,
+        "limitBreak": 4,
         "limitHp": 1408,
         "limitPower": 1267,
         "skillTurn": 4,
@@ -70294,9 +70546,11 @@
       "details": {
         "id": 1117,
         "name": "ﾌｫﾆｰ・ぴよ・ｶﾞｰﾙｽﾞY",
+        "attribute": "全",
         "cost": 25,
         "hp": 2300,
         "power": 1100,
+        "limitBreak": 6,
         "limitHp": 3703,
         "limitPower": 1771,
         "skillTurn": 4,
