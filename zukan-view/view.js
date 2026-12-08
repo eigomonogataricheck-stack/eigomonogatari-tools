@@ -5,9 +5,9 @@ const ASSETS={"back": "assets/a00.png", "ball1": "assets/a01.png", "ball2": "ass
 const load=(src,cors)=>new Promise((ok,ng)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ng;i.src=src});
 const script=src=>new Promise((ok,ng)=>{const s=document.createElement('script');s.charset='utf-8';s.src=src;s.onload=ok;s.onerror=ng;document.head.append(s)});
 let ready=null,dataReady=null;
-const loadData=()=>dataReady||(dataReady=script(ZukanView.base+'data.js?v=fix1208c').catch(e=>{dataReady=null;throw e}));
+const loadData=()=>dataReady||(dataReady=script(ZukanView.base+'data.js?v=a37ae19d').catch(e=>{dataReady=null;throw e}));
 const pending={};
-const asset=k=>pending[k]||(pending[k]=load(ZukanView.base+ASSETS[k]+'?v=190336de').then(i=>im[k]=i).catch(e=>{delete pending[k];throw e}));
+const asset=k=>pending[k]||(pending[k]=load(ZukanView.base+ASSETS[k]+'?v=a37ae19d').then(i=>im[k]=i).catch(e=>{delete pending[k];throw e}));
 const prepare=()=>ready||(ready=(async()=>{
   await loadData();
   await Promise.all(Object.keys(ASSETS).filter(k=>k!=='font').map(asset));
@@ -42,9 +42,10 @@ function nine(i,x,y,w,h,s,d){ // 四隅を保って伸ばす
   const sx=[0,s,i.width-s,i.width],sy=[0,s,i.height-s,i.height],dx=[x,x+d,x+w-d,x+w],dy=[y,y+d,y+h-d,y+h];
   for(let a=0;a<3;a++)for(let b=0;b<3;b++)g.drawImage(i,sx[a],sy[b],sx[a+1]-sx[a],sy[b+1]-sy[b],dx[a],dy[b],dx[a+1]-dx[a],dy[b+1]-dy[b]);
 }
+// 実機の折り返し(撮影641枚で確認): 32px の整数の送り幅で数え、禁則なし。折るのはゆるスキル文だけ
 function wrap(t,w,size){
-  g.font=`${size}px zfont, sans-serif`;const out=[];
-  for(const p of t.split('\n')){let l='';for(const c of p){if(l&&g.measureText(l+c).width>w){if('、。!?!?)」』%%'.includes(c)){l+=c;continue}out.push(l);l=c}else l+=c}out.push(l)}
+  g.font='32px zfont, sans-serif';const out=[];
+  for(const p of t.split('\n')){let l='',n=0;for(const c of p){const a=Math.round(g.measureText(c).width)*size/32;if(l&&n+a>w){out.push(l);l='';n=0}l+=c;n+=a}out.push(l)}
   return out;
 }
 // 座標と文字の大きさは APK の PopUpCharactorDetail・PartCard の定義(720x1280、y は下から上。07_apkファイル/取り出し/配置_*.json)
@@ -78,7 +79,7 @@ function draw(){
   R(0,0,720,1280,'#000');low(im.gachaback,0,118.7,720,1280);
   // 名前の帯
   mid(im.titleback,360,1217,721,98);
-  T(v('name'),368,1191,7,44.8,'#75133a',{max:440,edge:'#75133a',ew:1});
+  T(v('name'),368,1191,7,44.8,'#75133a',{max:560,edge:'#75133a',ew:1});
   low(im.back,-4.5,1161,108,108);
   mid(im.syozi,676,1218.6,73,73);
   // 左の列
@@ -114,16 +115,15 @@ function draw(){
   // スキル
   for(const [y,h] of [[445.3,120],[298,156],[445.3,120],[298,156]])nine(im.frame,0,1280-y-h,720,h,54,54); // 定義では SkillGroupEmpty と SkillGroup の2枚が重なる
   T('リーダスキル',28.8,513.6,6,28.8,'#ff5353',{max:190});
-  T(v('ln'),447,504,7,32,'#fff',{max:480});
-  para(v('ld'),19,473.4,6,1);
+  T(v('ln'),447,504,7,32,'#fff',{max:520});
+  T(v('ld'),19,473.4,6,25.6,'#fff',{max:700,edge:null});
   T('ゆるスキル',28.8,402,6,32,'#ff9b53',{max:190});
-  T(v('yn'),446,381,7,35.2,'#fff',{max:470});
+  T(v('yn'),446,381,7,35.2,'#fff',{max:525});
   T('必要ターン数:',30,380,6,18,'#ff9b53',{max:110});T(v('yt'),142,375,6,28.8,'#ff9b53',{max:50});
-  para(v('yd'),23,341,3,2);
+  para(v('yd'),23,341);
   // セリフ
   low(im.msgbase,0,71.5,721,221);low(im.msgwin,6,96,573,181);
-  let s=25.6,l=wrap(v('say'),540,s);while(l.length>4&&s>14){s--;l=wrap(v('say'),540,s)}
-  T(l.join('\n'),25,242,0,s,'#1a0e0b',{edge:null,max:550,line:1.3*s/25.6});
+  T(v('say'),25,242,0,25.6,'#1a0e0b',{edge:null,max:560,line:1.3}); // 改行はデータのとおり(自動で折らない・縮めない)
   R(587.5,1280-242.3,120,120,'#fff');
   const face=user.face||im.face;
   {const r=Math.min(120/face.width,120/face.height),w=face.width*r,h=face.height*r;low(face,587.5+(120-w)/2,122.3,w,h)}
@@ -134,18 +134,18 @@ function draw(){
   btn(im.cam,183,33,105,44,'カメラ');btn(im.share,529,33,105,44,'シェア');
   low(im.zukan,300,-24,120,120);
 }
-// 説明文: 幅に収まらない時は行を分け、行数を超える時だけ字を小さくする
-function para(t,x,y,anchor,maxLines){
-  let s=25.6,l=wrap(t,690,s);
-  while(l.length>maxLines&&s>14){s--;l=wrap(t,690,s)}
-  T(l.join('\n'),x,y,anchor,s,'#fff',{max:696,edge:null,line:1.05});
+// ゆるスキル文: 672px で折る。字は縮めない(自作の長文で3行を超える時だけ縮める)
+function para(t,x,y){
+  let s=25.6,l=wrap(t,672.6,s);
+  while(l.length>3&&s>14){s--;l=wrap(t,672.6,s)}
+  T(l.join('\n'),x,y,3,s,'#fff',{max:696,edge:null,line:1.22});
 }
 
 
   return {draw,drawCard,remote};
 }
 // カード部分だけ(背景+絵+枠+属性の丸、周りは透明)。render の画素 (255,195) から 403x595 と同じ。素材はカードの分だけ読む
-async function card(canvas,id,skin){/* スキンは絵だけ skinId の番号 */
+async function card(canvas,id,skin){/* skin があれば絵だけその番号(キャッシュは使わない) */
   const n=(turn.get(canvas)||0)+1;turn.set(canvas,n);
   await loadData();
   await Promise.all(Object.keys(ASSETS).filter(k=>/^(bg|frame[0-9]|flame|ball)/.test(k)).map(asset));
