@@ -11,7 +11,12 @@
 .cm-bulk .coop-styled-select,.cm-bulk .coop-styled-select-button,.cm-bulk .ui-switch{width:100%;height:44px;min-height:44px;margin:0}
 @media(max-width:900px){.cm-bulk{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-bulk .cm-wide{grid-column:1/-1}}
 #calcMulti .battle{margin-bottom:12px}
-.cm-add{width:100%;min-height:40px;margin:0 0 4px}
+.cm-addrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.cm-add{flex:1 1 160px;min-height:40px;margin:0}
+.cm-addrow .cm-zero{flex:0 0 auto;min-height:40px}
+.cm-bulkcard h2{justify-content:space-between}
+.cm-bulkcard h2:has(+[hidden]){margin:0}
+.cm-bulk[hidden]{display:none}
 .cm-list{margin:0;padding:0;list-style:none}
 .cm-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ui-line)}
 .cm-face{width:40px;height:40px;margin:0;padding:0;border:0;background:none;cursor:pointer}
@@ -30,6 +35,19 @@
 .cm-table td.cm-mark{color:var(--ui-heading);font-size:1.5rem;line-height:1}
 .cm-table td.cm-mark[data-state=kill]{color:var(--ui-attack)}
 .cm-table td.cm-mark[data-state=safe]{color:var(--ui-guard)}
+.cm-mark button{width:100%;height:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.cm-pop-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(420px,100%);padding:22px 18px;border-radius:var(--ui-radius-card);background:var(--ui-band);color:var(--ui-on-accent);text-align:center}
+.cm-pop-box .close{position:absolute;top:8px;right:8px}
+.cm-pop-pair{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.cm-pop-pair .cm-icon,.cm-pop-pair .cm-icon>*{width:64px;height:64px}
+.cm-pop-box small{color:var(--ui-band-sub);font-size:12px}
+.cm-pop-state{display:flex;align-items:center;gap:8px;font-size:1.15rem;font-weight:500}
+.cm-pop-state::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ui-state)}
+.cm-pop-state[data-state=kill]::before{background:var(--ui-attack)}
+.cm-pop-state[data-state=safe]::before{background:var(--ui-guard)}
+.cm-pop-box strong{font-size:1.5rem;font-weight:400;font-variant-numeric:tabular-nums}
+.cm-pop-box .hp-bar{width:100%}
+.cm-pop-rest{color:var(--ui-band-sub);font-size:.85rem}
 .cm-empty{color:var(--ui-muted);font-size:.8rem}
 .cm-pickbar{display:flex;flex:0 0 auto;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--ui-line);background:var(--ui-card)}
 .cm-picked{display:flex;flex:1 1 auto;gap:4px;min-width:0;overflow-x:auto}
