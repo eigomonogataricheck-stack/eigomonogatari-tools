@@ -92,18 +92,19 @@
 
 /* ===== 絞り込み(図鑑・キャラ選択 共通。デザインの基準) ===== */
 .char-filter,.char-filter-results{max-width:1080px;margin:20px auto 0}
-.zukan-filter-header,.zukan-filter-footer,.filtered-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.zukan-filter-header{margin-bottom:16px}
-.zukan-filter-header h2,.filtered-heading h2{margin:2px 0;color:var(--ui-heading);font-size:1.35rem}
-.zukan-filter-header p{margin:3px 0;color:var(--ui-muted)}
-.zukan-filter-header small,.filtered-heading small{color:var(--ui-accent);font-weight:500;letter-spacing:.16em}
-.zukan-filter-reset,.char-filter-back{margin:0;padding:9px 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-text-sub);font-weight:500}
-.zukan-filter-reset:hover,.char-filter-back:hover{background:var(--ui-hover)}
-.zukan-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+/* 一覧の右下に置く「絞り込み設定」。一覧が短くても下に寄せる */
+.char-filter-results{display:flex;flex-direction:column;min-height:55dvh}
+.char-filter-fab{position:sticky;bottom:16px;z-index:5;align-self:flex-end;width:auto;min-height:48px;margin:auto 0 0;padding:0 20px;box-shadow:var(--ui-shadow-card)}
+@media(max-width:640px){#page-zukan .char-filter-fab{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 12px)}}
+.zukan-filter-reset{margin:0;padding:9px 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-text-sub);font-weight:500}
+.zukan-filter-reset:hover{background:var(--ui-hover)}
+/* 条件の画面は一覧と同じく、下の帯(並び順と実行)を画面の下に寄せる */
+.char-filter:not([hidden]){display:flex;flex-direction:column;min-height:60dvh}
+.filter-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px}
+.filter-tabs{flex:1 1 200px;margin:0}
+.filter-top .zukan-filter-reset{flex:0 0 auto;font-size:.75rem;white-space:nowrap}
+.zukan-filter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:16px}
 .filter-card{min-width:0;padding:18px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
-.filter-card-wide{grid-column:1/-1}
-.filter-card h3{margin:0 0 15px;color:var(--ui-heading);font-size:1rem}
-.filter-card h3 span{display:inline-grid;place-items:center;width:29px;height:29px;margin-right:8px;border-radius:8px;background:var(--ui-accent-soft);color:var(--ui-accent);font-size:.7rem}
 .multi-filter{min-width:0;margin:0 0 16px;padding:0;border:0}
 .multi-filter legend{margin-bottom:8px;padding:0;color:var(--ui-text-sub);font-size:.77rem;font-weight:500}
 /* チップ(複数選択) */
@@ -114,7 +115,14 @@
 .skill-attribute-options span{display:block;padding:8px 13px;border:1px solid var(--ui-border-strong);border-radius:999px;background:var(--ui-card);color:var(--ui-text-sub);font-size:.8rem;font-weight:500;cursor:pointer}
 .check-options input:checked+span,.skill-attribute-options input:checked+span{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
 .check-options input:focus-visible+span,.skill-attribute-options input:focus-visible+span,.segmented-switch input:focus-visible+span{outline:2px solid var(--ui-heading);outline-offset:2px}
-/* 含む/一致 のスイッチ */
+/* 属性・レア: ゲームの印とチェック欄 */
+.check-options span.icon-chip{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px}
+.icon-chip::before{content:"";display:grid;place-items:center;width:18px;height:18px;border:2px solid var(--ui-border-strong);border-radius:5px;background:var(--ui-card);color:var(--ui-on-accent);font-size:13px;line-height:1}
+.check-options input:checked+.icon-chip::before{content:"✓";border-color:var(--ui-accent);background:var(--ui-accent)}
+.icon-chip img{display:block;width:auto}
+.icon-chip:not(.rare-chip) img{width:34px;height:34px}
+.rare-chip img{height:22px}
+/* 含む/一致・降順/昇順 のスイッチ */
 .segmented-switch{display:grid;grid-template-columns:1fr 1fr;width:min(230px,100%);margin-bottom:10px;padding:3px;border-radius:10px;background:var(--ui-accent-soft)}
 .segmented-switch label{position:relative}
 .segmented-switch span{display:block;padding:7px;border-radius:8px;color:var(--ui-muted);font-weight:500;text-align:center;cursor:pointer}
@@ -138,8 +146,12 @@
 .stepper input:focus-visible{outline-offset:-2px}
 .stepper input::placeholder{font-size:.78em}
 /* 分類・並び順の選択欄(catalog.js の zkSyncCustomSelect が作る) */
-.category-filter-grid,.filter-sort-controls,.skill-detail-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.category-filter-grid label,.filter-sort-controls label{display:grid;gap:6px;min-width:0;color:var(--ui-text-sub);font-size:.76rem;font-weight:500}
+.category-filter-grid,.skill-detail-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.filter-sort-controls{display:flex;flex:1 1 320px;align-items:center;gap:8px;min-width:0}
+.filter-sort-controls>label{display:flex;flex:1 1 auto;align-items:center;gap:8px;white-space:nowrap;color:var(--ui-text-sub);font-size:.76rem;font-weight:500}
+.filter-sort-controls .segmented-switch{flex:0 0 128px;margin:0}
+.filter-run{display:flex;flex:0 1 auto;align-items:center;justify-content:flex-end;gap:12px}
+.category-filter-grid label{display:grid;gap:6px;min-width:0;color:var(--ui-text-sub);font-size:.76rem;font-weight:500}
 .zk-custom-select{position:relative;display:block;width:100%;min-width:0}
 .zk-custom-select>select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .zk-custom-select-button{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:8px;width:100%;height:44px;margin:0;padding:0 13px;border:1px solid var(--ui-border-strong);border-radius:22px;background:var(--ui-card);color:var(--ui-text);font-size:.86rem;font-weight:500;text-align:left;box-shadow:none}
@@ -165,16 +177,14 @@
 .skill-effect-row>*{min-width:0}
 .skill-effect-row.skill-effect-row-choice{grid-template-columns:minmax(120px,.75fr) minmax(0,2fr)}
 .skill-effect-label{display:grid}
-/* 下の「この条件でキャラを表示」 */
-.zukan-filter-footer{position:sticky;bottom:9px;z-index:8;margin-top:16px;padding:12px 14px;border:1px solid var(--ui-line);border-radius:13px;background:color-mix(in srgb,var(--ui-card) 96%,transparent);box-shadow:0 8px 26px rgba(16,24,40,.14)}
+/* 下の帯: 並び順と「この条件でキャラを表示」 */
+.zukan-filter-footer{position:sticky;bottom:9px;z-index:8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:auto;padding:12px 14px;border:1px solid var(--ui-line);border-radius:13px;background:color-mix(in srgb,var(--ui-card) 96%,transparent);box-shadow:0 8px 26px rgba(16,24,40,.14)}
 .char-filter-apply{margin:0;padding:11px 18px;border:0;border-radius:10px;background:var(--ui-accent);color:var(--ui-on-accent);font-weight:500}
 .char-filter-apply:hover{background:var(--ui-accent-hover)}
 /* 結果 */
-.filtered-heading{margin-bottom:15px}
+.filtered-heading{display:flex;justify-content:flex-end;margin-bottom:8px}
 .char-filter-count{padding:6px 10px;border-radius:99px;background:var(--ui-accent-soft);color:var(--ui-accent);font-weight:500}
 @media(max-width:800px){
- .zukan-filter-grid{grid-template-columns:1fr}
- .filter-card-wide{grid-column:auto}
  .filter-card{padding:14px}
  .range-row{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}
  .range-label{grid-column:1/-1}
@@ -186,9 +196,10 @@
  .skill-effect-row,.skill-effect-row.skill-effect-row-choice{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
  .skill-effect-row.skill-effect-row-choice{grid-template-columns:1fr}
  .skill-effect-label{grid-column:1/-1}
- .zukan-filter-footer{flex-direction:column;align-items:stretch}
- .char-filter-apply{width:100%}
- .filtered-heading{flex-wrap:wrap}
+ .zukan-filter-footer{flex-direction:column;align-items:stretch;gap:8px;padding:10px}
+ .filter-sort-controls{flex:0 0 auto}
+ .filter-run{justify-content:space-between;font-size:.8rem}
+ .char-filter-apply{flex:1 1 auto}
 }
 /* スマホは下のタブの上に止める(タブに「この条件でキャラを表示」が隠れないように) */
 @media(max-width:640px){#page-zukan .zukan-filter-footer{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 9px)}}
