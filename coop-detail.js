@@ -177,18 +177,18 @@ async function coopDetailShowPage(){
   const requested=view.displayLimit??10,limit=selected.length?coopFillDisplayLimitSelect(select,10,selected.length,requested):0;
   if(!selected.length){select.innerHTML='<option value="0">0</option>';select.disabled=true;coopSyncStyledSelect(select)}
   select.onchange=()=>{view.displayLimit=Math.max(0,Math.floor(Number(select.value)||0));coopSyncStyledSelect(select);coopDetailShowPage().catch(coopDetailViewError)};
-  const data=selected.slice(0,limit);grid.replaceChildren();section.hidden=false;
+  const data=selected.slice(0,limit);grid.replaceChildren();section.hidden=coopViewHidden.decks;
   const toggle=$('coopProposalToggle');if(toggle){toggle.setAttribute('aria-expanded',String(!body?.hidden));const arrow=toggle.querySelector('.coop-proposal-arrow');if(arrow)arrow.textContent=body?.hidden?'▶':'▼'}
   coopProposalDisplayed=data.map(row=>({ids:row.ids,deck:row.deck||row.ids.map(coopFindCharacter),repeats:view.targetDecks,provisionalSlots:Array(COOP_SLOTS).fill(false)}));coopProposalAll=coopProposalDisplayed.slice();
   for(let i=0;i<coopProposalDisplayed.length;i++){grid.append(coopProposalCard(coopProposalDisplayed[i],i,false));if(i%100===99){await coopYield();if(token!==coopDetailViewToken||view!==coopDetailView)return}}
   if(!data.length){const empty=document.createElement('p');empty.className='coop-detail-empty';empty.textContent=coopExcluded.size?'除外すると表示できるデッキがありません':'確定撃破デッキはありません';grid.append(empty)}
-  const usage=$('coopProposalUsageResults');if(usage)usage.hidden=!view.initialCount;
+  const usage=$('coopProposalUsageResults');if(usage)usage.hidden=!view.initialCount||coopViewHidden.usage;
   const count=$('coopProposalCount');if(count)count.textContent=`確定撃破デッキ ${data.length.toLocaleString()} / ${selected.length.toLocaleString()}件`;
 }
 function coopDetailViewError(error){const result=$('coopDamageResult');if(result)result.textContent='保存済み結果の読込に失敗しました: '+String(error?.message||error)}
 async function coopProposeDetailed(){
   const generation=++coopDetailGeneration;
-  coopOverallReset(true);await coopProposalStartClock();coopDetailAssertRun(generation);coopDetailClearView();renderCoopProposalDecks([]);
+  coopOverallReset(true);await coopProposalStartClock();coopDetailAssertRun(generation);coopDetailClearView();coopViewDiscard();renderCoopProposalDecks([]);
   const db=await coopDetailOpenDatabase();coopDetailAssertRun(generation);
   // Delete only this tab's previous run; never clear another tab's calculation.
   for(const oldRun of coopDetailRuns)await coopDetailTransaction(db,store=>store.delete(IDBKeyRange.bound(oldRun+':',oldRun+':\uffff')));coopDetailRuns.clear();
@@ -209,7 +209,8 @@ async function coopProposeDetailed(){
     coopDetailView.needs=needs.slice();coopDetailView.normalSettings={limit:coopProposalDisplayLimit,all:coopProposalShowAllDecks};coopProposalRenderToken++;
     const resultBody=$('coopProposalBody');if(resultBody)resultBody.hidden=false;
     await coopProposalPostProcessProgress('提案デッキをソート中',initial.count,initial.count);
-    coopDetailAssertRun(generation);await coopDetailShowPage();coopDetailAssertRun(generation);
+    coopDetailAssertRun(generation);coopViewSnapshot=needs.slice();await coopDetailShowPage();coopDetailAssertRun(generation);
+    coopViewSave(await coopDetailInitialRows(coopDetailView),needs);
     coopProposalLastFoundCount=initial.count;coopProposalLastWasExhaustive=true;
     $('coopClearResult').textContent=initial.count?'詳細計算完了':'提案不可';
     $('coopDamageResult').textContent=`確定撃破デッキ${initial.count.toLocaleString()}件`;
