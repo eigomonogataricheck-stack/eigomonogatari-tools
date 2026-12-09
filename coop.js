@@ -595,7 +595,7 @@ async function coopEnsureProposalWorkerPool(count){
  const engineSource=coopWorkerEngineSource(),compactChars=coopWorkerCharacters(),workers=[],readyJobs=[];
  coopProposalWorkerPoolSize=count;coopProposalWorkerTimes=Array(count).fill(0);
  for(let i=0;i<count;i++){
-  const worker=new Worker('coop-worker.js?v=20261127-wasm2');workers.push(worker);coopProposalWorkerPool.push(worker);
+  const worker=new Worker('coop-worker.js?v=20261209-fullworker1');workers.push(worker);coopProposalWorkerPool.push(worker);
   readyJobs.push(new Promise((resolve,reject)=>{
    const cleanup=()=>{worker.removeEventListener('message',onMessage);worker.removeEventListener('error',onError);worker._coopReject=null};
    const fail=error=>{cleanup();reject(error)};
@@ -748,44 +748,106 @@ async function coopProposeFullSearch(requiredDrops=null,selectedPool=[]){
    if(!Number.isSafeInteger(total))throw new Error('組み合わせ数が大きすぎます。固定する枠を増やすかドロップ指定を行ってください。');
    if(!await coopProposalConfirmMillion(total,slot))throw new Error('計算を停止しました');
    let initial=[0,1,2].map(pos=>coopScaledHp(slot*3+pos)),hasEnemy=initial.some(Boolean);
-   let nextPrefixes=[],checked=0,lastPaint=performance.now(),label=`全探索・${slot+1}枠目`;
+   let nextPrefixes=[],label=`全探索・${slot+1}枠目`;
    if(!total){prefixes=[];break}
-   for(let pi=0;pi<prefixes.length;pi++){
-    let pref=prefixes[pi];
-    let usedKeys=pref.map(arr=>new Set(arr.map(coopCharacterKey)));
-    for(let pools of rowPoolChoices){
-     let p0=pools[0],p1=pools[1],p2=pools[2];
-     for(let i0=0;i0<p0.length;i0++){
-      let c0=p0[i0],k0=coopCharacterKey(c0);
-      if(usedKeys[0].has(k0)){checked+=p1.length*p2.length;continue}
-      for(let i1=0;i1<p1.length;i1++){
-       let c1=p1[i1],k1=coopCharacterKey(c1);
-       if(usedKeys[1].has(k1)){checked+=p2.length;continue}
-       for(let i2=0;i2<p2.length;i2++){
-        if(coopProposalCancelRequested)throw new Error('計算を停止しました');
-        let c2=p2[i2],k2=coopCharacterKey(c2);
-        checked++;
-        if(!usedKeys[2].has(k2)){
-         let decks=[pref[0].concat(c0),pref[1].concat(c1),pref[2].concat(c2)];
-         let ok=true;
-         if(hasEnemy){
-          let timeline=coopBuildSkillTimeline(decks,slot);
-          let plan=coopProposalLayerPlan(2,slot,timeline,decks);
-          ok=coopProposalAllOrdersCertain(plan);
+   if(typeof Worker!=='undefined'){
+    const count=coopWorkerCount(total),workers=await coopEnsureProposalWorkerPool(count);
+    const token=coopProposalRunToken,assertCurrent=()=>{if(token!==coopProposalRunToken||coopProposalCancelRequested)throw new Error('計算を停止しました')};
+    assertCurrent();
+    const rawTasks=[];
+    for(let pi=0;pi<prefixes.length;pi++){
+     const prefIds=prefixes[pi].map(d=>coopProposalDeckIds(d));
+     for(let pools of rowPoolChoices){
+      rawTasks.push({prefIds,p0Ids:pools[0].map(coopCharacterKey),p1Ids:pools[1].map(coopCharacterKey),p2Ids:pools[2].map(coopCharacterKey)});
+     }
+    }
+    let tasks=rawTasks;
+    if(rawTasks.length<count){
+     tasks=[];
+     for(const t of rawTasks){
+      const lens=[t.p0Ids.length,t.p1Ids.length,t.p2Ids.length];
+      const maxLen=Math.max(...lens);
+      const splits=Math.min(count,maxLen);
+      if(splits<=1){tasks.push(t);continue}
+      const maxIdx=lens.indexOf(maxLen),arr=[t.p0Ids,t.p1Ids,t.p2Ids][maxIdx],chunkSize=Math.ceil(arr.length/splits);
+      for(let s=0;s<arr.length;s+=chunkSize){
+       const copy={prefIds:t.prefIds,p0Ids:t.p0Ids,p1Ids:t.p1Ids,p2Ids:t.p2Ids};
+       if(maxIdx===0)copy.p0Ids=arr.slice(s,s+chunkSize);
+       else if(maxIdx===1)copy.p1Ids=arr.slice(s,s+chunkSize);
+       else copy.p2Ids=arr.slice(s,s+chunkSize);
+       tasks.push(copy);
+      }
+     }
+    }
+    const chunks=Array.from({length:count},()=>[]);
+    tasks.forEach((t,idx)=>chunks[idx%count].push(t));
+    const checkedBy=Array(count).fill(0),passedBy=Array(count).fill(0),itemsByWorker=Array.from({length:count},()=>[]),jobId=++coopProposalWorkerJobSequence;
+    coopProposalWorkerTimes=Array(count).fill(0);
+    const compactEnemies=coopWorkerEnemies(),compactDecks=coopWorkerDecks();
+    coopSetProposalProgress(`${label} / ${coopProposalWorkerTimingText()}`,true,0,total,0,count);
+    const jobs=workers.map((worker,i)=>new Promise((resolve,reject)=>{
+     if(!chunks[i].length){resolve();return}
+     const started=performance.now();
+     const cleanup=()=>{worker.removeEventListener('message',onMessage);worker.removeEventListener('error',onError)};
+     const report=()=>{
+      if(token!==coopProposalRunToken||coopProposalCancelRequested)return;
+      const cSum=checkedBy.reduce((a,b)=>a+b,0),pSum=passedBy.reduce((a,b)=>a+b,0);
+      coopSetProposalProgress(`${label} / ${coopProposalWorkerTimingText()}`,true,cSum,total,pSum,count);
+     };
+     const onMessage=e=>{
+      const m=e.data||{};if(m.jobId!==jobId)return;
+      if(m.type==='fullStageItems'){if(m.items?.length)itemsByWorker[i].push(...m.items);checkedBy[i]=m.checked;passedBy[i]=m.passed;report()}
+      else if(m.type==='fullStageProgress'){checkedBy[i]=m.checked;passedBy[i]=m.passed;report()}
+      else if(m.type==='fullStageDone'){checkedBy[i]=m.checked;passedBy[i]=m.passed;if(m.items?.length)itemsByWorker[i].push(...m.items);coopProposalWorkerTimes[i]=performance.now()-started;cleanup();report();resolve()}
+      else if(m.type==='error'){cleanup();reject(new Error(m.message))}
+     };
+     const onError=e=>{cleanup();reject(new Error(e.message||'Worker error'))};
+     worker.addEventListener('message',onMessage);worker.addEventListener('error',onError);
+     worker.postMessage({type:'fullStage',jobId,slot,hasEnemy,tasks:chunks[i],enemies:compactEnemies,decks:compactDecks,deckPowers:coopDeckPowers,visibleRows:coopVisibleRows,detailMode:coopDetailMode,targetDecks:3,constants:{damageBase:coopFixedDamageMultiplier()}});
+    }));
+    await Promise.all(jobs);
+    assertCurrent();
+    for(const list of itemsByWorker)for(const deckIds of list)nextPrefixes.push(deckIds.map(ids=>ids.map(coopFindCharacter)));
+    coopSetProposalProgress(`${label} / ${coopProposalWorkerTimingText()}`,true,total,total,nextPrefixes.length,count);
+   }else{
+    let checked=0,lastPaint=performance.now();
+    for(let pi=0;pi<prefixes.length;pi++){
+     let pref=prefixes[pi];
+     let usedKeys=pref.map(arr=>new Set(arr.map(coopCharacterKey)));
+     for(let pools of rowPoolChoices){
+      let p0=pools[0],p1=pools[1],p2=pools[2];
+      for(let i0=0;i0<p0.length;i0++){
+       let c0=p0[i0],k0=coopCharacterKey(c0);
+       if(usedKeys[0].has(k0)){checked+=p1.length*p2.length;continue}
+       for(let i1=0;i1<p1.length;i1++){
+        let c1=p1[i1],k1=coopCharacterKey(c1);
+        if(usedKeys[1].has(k1)){checked+=p2.length;continue}
+        for(let i2=0;i2<p2.length;i2++){
+         if(coopProposalCancelRequested)throw new Error('計算を停止しました');
+         let c2=p2[i2],k2=coopCharacterKey(c2);
+         checked++;
+         if(!usedKeys[2].has(k2)){
+          let decks=[pref[0].concat(c0),pref[1].concat(c1),pref[2].concat(c2)];
+          let ok=true;
+          if(hasEnemy){
+           let timeline=coopBuildSkillTimeline(decks,slot);
+           let plan=coopProposalLayerPlan(2,slot,timeline,decks);
+           ok=coopProposalAllOrdersCertain(plan);
+          }
+          if(ok)nextPrefixes.push(decks);
          }
-         if(ok)nextPrefixes.push(decks);
-        }
-        if((checked&127)===0||checked===total||performance.now()-lastPaint>=120){
-         coopSetProposalProgress(label,true,checked,total,nextPrefixes.length,1);
-         await coopYield();
-         lastPaint=performance.now();
+         if((checked&127)===0||checked===total||performance.now()-lastPaint>=120){
+          coopSetProposalProgress(label,true,checked,total,nextPrefixes.length,1);
+          await coopYield();
+          lastPaint=performance.now();
+         }
         }
        }
       }
      }
     }
+    coopSetProposalProgress(label,true,total,total,nextPrefixes.length,1);
    }
-   coopSetProposalProgress(label,true,total,total,nextPrefixes.length,1);
    coopProposalRecordHistory([rowPoolChoices[0]?.[0]?.length||0,0,0,0,0],`全探索・${slot+1}枠目`,nextPrefixes.length,nextPrefixes.length);
    prefixes=nextPrefixes;
    if(!prefixes.length)break;
