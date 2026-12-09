@@ -88,6 +88,45 @@ async function run(m){
         if(now-lastYield>=50){await sleep(0);lastYield=performance.now()}
       }
       if(!stopped)postMessage({type:'detailCountDone',jobId:m.jobId,checked:job.checked,passed:job.passed});
+    }else if(m.type==='fullStage'){
+      const tasks=m.tasks||[],slot=m.slot,hasEnemy=!!m.hasEnemy;
+      let checked=0,passed=0,items=[],last=performance.now();
+      const flushFull=()=>{if(items.length)postMessage({type:'fullStageItems',jobId:m.jobId,items:items.splice(0),checked,passed})};
+      for(let ti=0;ti<tasks.length&&!stopped;ti++){
+        const task=tasks[ti];
+        const pref=(task.prefIds||[]).map(ids=>ids.map(coopFindCharacter));
+        const usedKeys=pref.map(arr=>new Set(arr.map(coopCharacterKey)));
+        const p0=(task.p0Ids||[]).map(coopFindCharacter);
+        const p1=(task.p1Ids||[]).map(coopFindCharacter);
+        const p2=(task.p2Ids||[]).map(coopFindCharacter);
+        for(let i0=0;i0<p0.length&&!stopped;i0++){
+          const c0=p0[i0],k0=coopCharacterKey(c0);
+          if(!c0||usedKeys[0].has(k0)){checked+=p1.length*p2.length;continue}
+          for(let i1=0;i1<p1.length&&!stopped;i1++){
+            const c1=p1[i1],k1=coopCharacterKey(c1);
+            if(!c1||usedKeys[1].has(k1)){checked+=p2.length;continue}
+            for(let i2=0;i2<p2.length&&!stopped;i2++){
+              await pausePoint();if(stopped)break;
+              const c2=p2[i2],k2=coopCharacterKey(c2);
+              checked++;
+              if(c2&&!usedKeys[2].has(k2)){
+                const decks=[pref[0].concat(c0),pref[1].concat(c1),pref[2].concat(c2)];
+                let ok=true;
+                if(hasEnemy){
+                  const timeline=coopBuildSkillTimeline(decks,slot);
+                  const plan=coopProposalLayerPlan(2,slot,timeline,decks);
+                  ok=coopProposalAllOrdersCertain(plan);
+                }
+                if(ok){items.push(decks.map(d=>coopProposalDeckIds(d)));passed++;if(items.length>=1500)flushFull()}
+              }
+              const now=performance.now();
+              if((checked&127)===0||now-last>=250){postMessage({type:'fullStageProgress',jobId:m.jobId,checked,passed});last=now}
+              if(now-lastYield>=40){await sleep(0);lastYield=performance.now()}
+            }
+          }
+        }
+      }
+      if(!stopped){flushFull();postMessage({type:'fullStageDone',jobId:m.jobId,checked,passed,items:[]})}
     }else if(m.type==='stage'){
       let total=job.pairs.length;
       while(job.index<total&&!stopped){
@@ -141,7 +180,7 @@ self.onmessage=async e=>{
       postMessage({type:'initialized',workerIndex,wasm:useWasm});
       return;
     }
-    if(!initialized||!['start','stage','expand','detailCount','detailPrefix'].includes(m.type)||currentJob)return;
+    if(!initialized||!['start','stage','fullStage','expand','detailCount','detailPrefix'].includes(m.type)||currentJob)return;
     run(m).catch(error=>postMessage({type:'error',jobId:m.jobId,message:String(error&&error.stack||error)}));
   }catch(error){
     postMessage({type:'error',jobId:m.jobId,message:String(error&&error.stack||error)});
