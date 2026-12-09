@@ -4,7 +4,22 @@ let coopProposalScaleHistory=[];
 let coopProposalClockStartPerf=null,coopProposalEquivalentNonContinuous=Array.from({length:3},()=>({representativeId:'',characters:[]})),coopProposalRenderToken=0,coopProposalUsageLimits=Array(COOP_SLOTS).fill(10),coopProposalShowAllDecks=false,coopProposalCancelRequested=false,coopProposalMillionWarningAccepted=false;
 let coopEnemies=Array.from({length:15},()=>({character:null,hp:0,attribute:'火'})),coopDecks=Array.from({length:COOP_MAX_ROWS},()=>Array(COOP_SLOTS).fill(null)),coopDeckPowers=Array.from({length:COOP_MAX_ROWS},()=>Array(COOP_SLOTS).fill(0)),coopVisibleRows=1,coopClipboard=null,coopPickerTarget=null,coopDetailMode=false,coopStoredState=null,coopProposalAll=[],coopProposalDisplayed=[],coopProposalDisplayLimit=10,coopProposalTargetDecks=4,coopProposalEnemySecondFixed=false,coopProposalUsageSource=[];
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCoop,{once:true});else initCoop();
-let coopProposalPaused=false,coopProposalRunToken=0,coopProposalPendingIntroResolve=null,coopProposalPendingWarningResolve=null,coopProposalPendingFullChoiceResolve=null,coopProposalPendingDropsResolve=null,coopProposalUsageSummary=null,coopFullSearchSelectedPool=[];
+let coopProposalPaused=false,coopProposalRunToken=0,coopProposalPendingIntroResolve=null,coopProposalPendingWarningResolve=null,coopProposalPendingFullChoiceResolve=null,coopProposalPendingDropsResolve=null,coopProposalUsageSummary=null,coopFullSearchSelectedPool=[],coopFullSearchPoolLoaded=false;
+const COOP_FULL_POOL_KEY='eigoCoopFullSearchPoolV1';
+function coopLoadFullSearchPool(){
+ if(coopFullSearchPoolLoaded||!Array.isArray(chars)||!chars.length)return coopFullSearchSelectedPool;
+ coopFullSearchPoolLoaded=true;
+ try{
+  let raw=JSON.parse(localStorage.getItem(COOP_FULL_POOL_KEY)||'[]');
+  if(Array.isArray(raw))coopFullSearchSelectedPool=raw.map(coopFindCharacter).filter(Boolean);
+ }catch{coopFullSearchSelectedPool=[]}
+ return coopFullSearchSelectedPool;
+}
+function coopSaveFullSearchPool(list){
+ coopFullSearchSelectedPool=Array.isArray(list)?list.filter(Boolean):[];
+ coopFullSearchPoolLoaded=true;
+ try{localStorage.setItem(COOP_FULL_POOL_KEY,JSON.stringify(coopFullSearchSelectedPool.map(coopCharacterKey)))}catch{}
+}
 function coopCanUseFullSearch(){return matchMedia('(min-width:1000px)').matches}
 function coopSelfMultiplier(){return $('coopSelfMode')?.checked?1.2:1}
 function coopQuestionMultiplier(){let value=Number($('coopQuestionLevel')?.value);return Number.isFinite(value)&&value>0?value:1.99}
@@ -121,8 +136,8 @@ function coopSelectFullSearchPool(requiredDrops=null){
   openMultiPicker({
    title:'全探索モード：計算するキャラを選択',
    confirmLabel:'このキャラで計算開始',
-   initialChars:coopFullSearchSelectedPool,
-   onConfirm:list=>{coopFullSearchSelectedPool=list.slice();resolve(list)},
+   initialChars:coopLoadFullSearchPool(),
+   onConfirm:list=>{coopSaveFullSearchPool(list);resolve(coopFullSearchSelectedPool.slice())},
    onCancel:()=>resolve(null)
   });
  });
@@ -680,7 +695,7 @@ async function coopProposalBruteforceAtMaximumScale(totalDecks){
 }
 function coopProposalFullPool(slot,selectedPool){
  const source=Array.isArray(selectedPool)?selectedPool:[];
- return source.filter(c=>!coopIsExcluded(c)&&(slot===0||pickerSkillAllowed(c,'coopDeckRestricted')));
+ return source.filter(c=>!coopIsExcluded(c)&&(slot===0||(pickerSkillAllowed(c,'coopDeckRestricted')&&coopProposalInitialTurnAllowed(slot,c))));
 }
 function coopFullSlotRowAssignments(emptyRows,reqChars){
  let results=[],used=Array(emptyRows.length).fill(false),current=new Map();
