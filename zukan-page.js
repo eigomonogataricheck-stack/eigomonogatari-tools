@@ -1,6 +1,6 @@
 /* 図鑑風画像: 1枚は小窓で見る・保存、図鑑の分類はまとめて zip で保存する。
    ゲーム素材を含むので、公開側へはユーザーの許可が出てから(部品は zukan-view/) */
-const ZIMG_VIEW = 'zukan-view/view.js?v=20261210-skin1';
+const ZIMG_VIEW = 'zukan-view/view.js?v=20261210-fix22';
 const ZIMG_PART = 60;      // zip 1個の体数(スマホのメモリを超えない量)
 const ZIMG_PRELOAD = 6;    // 先読みする体数(同時に取りに行く上限)
 const ZIMG_KB = 360;       // 1枚の大きさの目安。実際に作ったら実測に置き換える
