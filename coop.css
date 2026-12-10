@@ -26,7 +26,7 @@
 .coop-step-foot-note{margin-right:auto;color:var(--ui-muted);font-size:.8rem;font-variant-numeric:tabular-nums}
 .coop-step-next{min-width:140px}
 /* ②味方デッキ: PCでは横に広げすぎず、枠の画像が小さく見えない幅にする */
-#coopPanel-deck{max-width:900px}
+#coopPanel-deck{max-width:900px;margin:0 auto}
 .coop-deck-foot{position:sticky;bottom:8px;z-index:4;flex-wrap:nowrap;padding:8px 10px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-card);box-shadow:0 -6px 18px -10px rgba(16,24,40,.3)}
 .coop-deck-judge{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;margin-right:auto}
 .coop-deck-judge span{flex:none;color:var(--ui-muted);font-size:.72rem}
@@ -169,7 +169,7 @@ body.char-dragging .coop-slot-actions .coop-character-delete{pointer-events:none
 .coop-scale-control{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-soft);color:var(--ui-heading);font-size:.9rem;font-weight:500}
 .coop-scale-control input[type="range"]{width:120px;margin:0;accent-color:var(--ui-accent);cursor:pointer}
 .coop-scale-control output{min-width:3.4em;text-align:right;color:var(--ui-text);font-variant-numeric:tabular-nums;font-weight:500}
-.coop-random-grid{--cr-s:var(--coop-random-scale,1);--cr-img:98px;--cr-input-w:88px;--cr-pad:6px;--cr-gap:6px;--cr-grid-gap:8px;--cr-input-h:40px;--cr-right-h:46px;--cr-input-fs:20px;--cr-del-fs:14.7px;display:grid;grid-template-columns:repeat(var(--coop-random-columns,3),calc((var(--cr-img) + var(--cr-pad) * 2) * var(--cr-s) + 2px));gap:calc(var(--cr-grid-gap) * var(--cr-s));width:fit-content;max-width:100%;overflow-x:auto;padding-bottom:4px}
+.coop-random-grid{--cr-s:var(--coop-random-scale,1);--cr-img:98px;--cr-input-w:88px;--cr-pad:6px;--cr-gap:6px;--cr-grid-gap:8px;--cr-input-h:40px;--cr-right-h:46px;--cr-input-fs:20px;--cr-del-fs:14.7px;display:grid;grid-template-columns:repeat(var(--coop-random-columns,3),calc((var(--cr-img) + var(--cr-pad) * 2) * var(--cr-s) + 2px));gap:calc(var(--cr-grid-gap) * var(--cr-s));width:fit-content;max-width:100%;margin:0 auto;overflow-x:auto;padding-bottom:4px}
 .coop-random-grid[data-layout="right"]{grid-template-columns:repeat(var(--coop-random-columns,3),calc((var(--cr-img) + var(--cr-input-w) + var(--cr-gap) + var(--cr-pad) * 2) * var(--cr-s) + 2px))}
 .coop-report-random-cell{display:grid;justify-items:center;gap:calc(var(--cr-gap) * var(--cr-s));width:calc((var(--cr-img) + var(--cr-pad) * 2) * var(--cr-s) + 2px);padding:calc(var(--cr-pad) * var(--cr-s));border:1px solid var(--ui-line);border-radius:calc(12px * var(--cr-s));background:var(--ui-surface,var(--ui-card));box-shadow:var(--ui-shadow-card)}
 .coop-random-grid[data-layout="right"] .coop-report-random-cell{grid-template-columns:calc(var(--cr-img) * var(--cr-s)) calc(var(--cr-input-w) * var(--cr-s));align-items:center;width:calc((var(--cr-img) + var(--cr-input-w) + var(--cr-gap) + var(--cr-pad) * 2) * var(--cr-s) + 2px)}

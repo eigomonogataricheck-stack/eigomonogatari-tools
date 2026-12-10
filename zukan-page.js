@@ -1,14 +1,15 @@
 /* 図鑑風画像: 1枚は小窓で見る・保存、図鑑の分類はまとめて zip で保存する。
    ゲーム素材を含むので、公開側へはユーザーの許可が出てから(部品は zukan-view/) */
-const ZIMG_VIEW = 'zukan-view/view.js?v=done1209';
+const ZIMG_VIEW = 'zukan-view/view.js?v=20261210-skin1';
 const ZIMG_PART = 60;      // zip 1個の体数(スマホのメモリを超えない量)
 const ZIMG_PRELOAD = 6;    // 先読みする体数(同時に取りに行く上限)
 const ZIMG_KB = 360;       // 1枚の大きさの目安。実際に作ったら実測に置き換える
 let zimgCurrent = null, zimgBusy = false, zimgStop = false;
 
 const zimgId = c => c?.id ?? c?.details?.id;
+const zimgSkin = c => c?.skinId ?? null;
 const zimgSafe = s => String(s ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 60);
-async function zimgRender(canvas, id) { await loadScriptOnce(ZIMG_VIEW); return ZukanView.render(canvas, id); }
+async function zimgRender(canvas, id, skin) { await loadScriptOnce(ZIMG_VIEW); return ZukanView.render(canvas, id, skin); }
 const zimgJpeg = canvas => new Promise((ok, ng) => canvas.toBlob(b => b ? ok(b) : ng(new Error('画像を作れません')), 'image/jpeg', 0.9));
 function zimgDownload(blob, name) {
   const a = document.createElement('a');
@@ -17,28 +18,28 @@ function zimgDownload(blob, name) {
 }
 
 async function zimgShow(i) {
-  const c = chars[i], id = zimgId(c);
+  const c = chars[i], id = zimgId(c), skin = zimgSkin(c);
   if (id == null || id === '') return;
   zimgCurrent = i;
   $('zimgView').hidden = false;
   $('zimgName').textContent = c.name || '';
   $('zimgSave').disabled = true;
   try {
-    const r = await zimgRender($('zimgCanvas'), id);
+    const r = await zimgRender($('zimgCanvas'), id, skin);
     if (!r || zimgCurrent !== i) return;   // 後から呼び直した分があれば任せる
     if (r.art === false) $('zimgName').textContent = `${c.name || ''}: キャラの絵を読み込めませんでした。閉じてもう一度開いてください`;
     else $('zimgSave').disabled = false;
   } catch (e) { console.error(e); $('zimgName').textContent = '画像を読み込めませんでした'; }
 }
 
-// 図鑑で表示中の分類のキャラ(同じキャラは1体)
+// 図鑑で表示中の分類のキャラ(同じキャラは1体。スキンは別画像として残す)
 function zimgList() {
   const heads = pickerTree(results(''))[zukanNav.large]?.[zukanNav.middle]?.[zukanNav.small] || {}, seen = new Set(), list = [];
   for (const items of Object.values(heads))
     for (const x of items) {
-      const id = zimgId(x.c);
-      if (id == null || id === '' || seen.has(String(id))) continue;
-      seen.add(String(id)); list.push({ id, name: x.c.name || '' });
+      const id = zimgId(x.c), skin = zimgSkin(x.c), key = skin != null && skin !== '' ? `${id}_${skin}` : String(id);
+      if (id == null || id === '' || seen.has(key)) continue;
+      seen.add(key); list.push({ id, skin, name: x.c.name || '' });
     }
   return list;
 }
@@ -62,13 +63,16 @@ async function zimgBulk() {
     // 描画と書き出しは1体ずつ順に、読み込みだけ最大6体ぶん先読みする。絵が取れないときは1回やり直し、だめなら入れない
     for (const [n, c] of list.entries()) {
       if (zimgStop) break;
-      while (pre < n + ZIMG_PRELOAD && pre < list.length) ZukanView.preload(list[pre++].id);
+      while (pre < n + ZIMG_PRELOAD && pre < list.length) {
+        const next = list[pre++];
+        ZukanView.preload(next.skin || next.id);
+      }
       status.textContent = `画像を作っています… ${n + 1} / ${list.length}`;
-      let r = await ZukanView.render(canvas, c.id);
-      if (r && r.art === false && !zimgStop) r = await ZukanView.render(canvas, c.id);
+      let r = await ZukanView.render(canvas, c.id, c.skin);
+      if (r && r.art === false && !zimgStop) r = await ZukanView.render(canvas, c.id, c.skin);
       if (zimgStop) break;
       if (r && r.art === false) noArt.push(c.name);
-      else files.push({ name: `${c.id}_${zimgSafe(c.name)}.jpg`, blob: await zimgJpeg(canvas) });
+      else files.push({ name: `${c.skin || c.id}_${zimgSafe(c.name)}.jpg`, blob: await zimgJpeg(canvas) });
       if (((n + 1) % ZIMG_PART === 0 || n + 1 === list.length) && files.length) {
         const zip = await zimgPack(files), file = `図鑑風_${name}${parts > 1 ? `_${Math.floor(n / ZIMG_PART) + 1}` : ''}.zip`;
         saved += files.length; files = [];
@@ -129,6 +133,6 @@ $('zimgStop').onclick = () => {
   $('zimgJob').hidden = true;
 };
 $('zimgSave').onclick = () => {
-  const c = chars[zimgCurrent];
-  $('zimgCanvas').toBlob(b => b && zimgDownload(b, `${zimgId(c)}_${zimgSafe(c.name)}.png`), 'image/png');
+  const c = chars[zimgCurrent], fileId = zimgSkin(c) || zimgId(c);
+  $('zimgCanvas').toBlob(b => b && zimgDownload(b, `${fileId}_${zimgSafe(c.name)}.png`), 'image/png');
 };
