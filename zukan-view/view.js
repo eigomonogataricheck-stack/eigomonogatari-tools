@@ -160,14 +160,14 @@ async function card(canvas,id,skin){/* skin があれば絵だけその番号(�
   paint();
   return {art:!!p.remote.art};
 }
-async function render(canvas,id){
+async function render(canvas,id,skin){
   const n=(turn.get(canvas)||0)+1;turn.set(canvas,n);
   await prepare();
   canvas.width=900;canvas.height=1600;
   const {draw,remote}=painter(canvas.getContext('2d'),dataOf(id));
   if(turn.get(canvas)!==n)return;
   draw();
-  const key=String(id),p=cache.get(key)||preload(id);
+  const imgId=skin||id,key=String(imgId),p=cache.get(key)||preload(imgId);
   const got=await p;
   if(cache.get(key)===p)cache.delete(key);
   remote.art=got.art;remote.icon=got.icon;
@@ -175,8 +175,8 @@ async function render(canvas,id){
   return {art:!!remote.art,icon:!!remote.icon};
 }
 // 保存用: キャラid → {blob(PNG 900x1600), art, icon}。art が false なら絵を取れていないので保存しない・やり直す
-async function blob(id){
-  const c=document.createElement('canvas'),r=await render(c,id);
+async function blob(id,skin){
+  const c=document.createElement('canvas'),r=await render(c,id,skin);
   const b=await new Promise((ok,ng)=>c.toBlob(x=>x?ok(x):ng(new Error('toBlob')),'image/png'));
   return {blob:b,...r};
 }
