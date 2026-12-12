@@ -58,7 +58,7 @@
 .skill{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .skill b,.borrowed-skills b{color:var(--ui-heading);font-weight:500}
 .skill p{margin:3px 0;color:var(--ui-text);font-size:.8rem}
-.skill small{color:#137333;font-size:.78rem}
+.skill small{color:var(--ui-success);font-size:.78rem}
 .skill>button{flex:none;white-space:nowrap}
 .borrowed-skills>div:first-child{display:flex;justify-content:space-between;gap:8px}
 .borrowed-buttons{display:flex;gap:8px;margin-top:8px}

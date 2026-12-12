@@ -25,7 +25,7 @@
 .help-steps{display:grid;gap:8px;margin:10px 0;padding:0;list-style:none;counter-reset:help-step}
 .help-steps li{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;gap:10px;counter-increment:help-step}
 .help-steps li::before{content:counter(help-step);display:grid;place-items:center;width:26px;height:26px;margin-top:2px;border-radius:50%;background:var(--ui-accent);color:var(--ui-on-accent);font-size:.75rem;font-weight:500}
-.help-panel .help-note{padding:10px 12px;border-radius:10px;background:var(--ui-warn-soft);color:#93370d;font-size:.84rem}
+.help-panel .help-note{padding:10px 12px;border-radius:10px;background:var(--ui-warn-soft);color:var(--ui-warn-text);font-size:.84rem}
 /* 計算式と表 */
 .formula{padding:10px 14px;border-left:3px solid var(--ui-accent);border-radius:0 10px 10px 0;background:var(--ui-accent-soft);overflow-wrap:anywhere}
 .help-table-scroll{margin:12px 0;overflow-x:auto}
@@ -59,7 +59,7 @@
 .migration-file{display:flex;align-items:center;justify-content:center;cursor:pointer}
 .migration-file input{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;clip-path:inset(50%)}
 .migration-status{min-height:1.5em;margin:10px 0 0;font-weight:500}
-.migration-status.success{color:#157347}
+.migration-status.success{color:var(--ui-success)}
 .migration-status.error{color:var(--ui-danger)}
 .migration-info{margin-top:14px;padding:16px 18px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-soft)}
 .migration-info ul{margin:10px 0 0;padding-left:1.3em;color:var(--ui-text);line-height:1.8}

@@ -47,7 +47,7 @@
 .zk-grid{display:grid;grid-template-columns:repeat(auto-fill,78px);align-items:start;gap:10px}
 .zk-card{display:grid;grid-template-rows:64px 36px;width:78px;height:112px;margin:0;padding:4px;overflow:hidden;border:0;background:transparent;text-align:center;cursor:pointer}
 .zk-card .char-icon-frame{width:64px;height:64px;margin:auto}
-.zk-card .char-icon-frame:not(.has-frame){border:2px solid #ddd;border-radius:0;background:var(--ui-soft)}
+.zk-card .char-icon-frame:not(.has-frame){border:2px solid var(--ui-border);border-radius:0;background:var(--ui-soft)}
 .zk-card small{display:-webkit-box;height:36px;margin-top:4px;overflow:hidden;color:var(--ui-text);font-size:.62rem;line-height:1.15;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 /* キャラ画像の右上のハート(お気に入りの登録/解除)。カード本体とは別のボタンなので、カードと並べて .zk-card-wrap で包む */
 .zk-card-wrap{position:relative;min-width:0}
@@ -132,7 +132,7 @@
 /* 範囲(− 数値 ＋) */
 .range-row{display:grid;grid-template-columns:minmax(105px,1fr) minmax(150px,220px) 20px minmax(150px,220px);align-items:center;gap:8px;margin-top:12px}
 .range-label{display:grid}
-.range-label small{color:var(--ui-faint)}
+.range-label small{color:var(--ui-muted)}
 .range-row.chip-row{grid-template-columns:minmax(105px,1fr) minmax(0,3fr)}
 .drag-chips{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .range-bar{--from:0;--to:1;position:relative;grid-column:2/-1;height:32px}
