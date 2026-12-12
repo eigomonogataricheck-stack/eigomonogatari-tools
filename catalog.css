@@ -17,38 +17,38 @@
 
 /* ===== 表示モードの切替(分類・絞り込み・名前検索…) ===== */
 .char-mode-tabs{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;width:min(100%,480px);margin-top:7px;padding:2px;border-radius:9px;background:var(--ui-accent-soft)}
-.char-mode-tabs button{min-width:0;min-height:31px;margin:0;padding:5px 8px;overflow:hidden;border:0;border-radius:7px;background:transparent;color:var(--ui-muted);font-size:.8rem;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+.char-mode-tabs button{min-width:0;min-height:31px;margin:0;padding:5px 8px;overflow:hidden;border:0;border-radius:7px;background:transparent;color:var(--ui-muted);font-size:0.90rem;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
 .char-mode-tabs button.active{background:var(--ui-card);color:var(--ui-heading);box-shadow:0 1px 5px rgba(15,23,42,.13)}
-@media(max-width:800px){.char-mode-tabs{width:100%}.char-mode-tabs button{padding:5px 3px;font-size:.72rem}}
+@media(max-width:800px){.char-mode-tabs{width:100%}.char-mode-tabs button{padding:5px 3px;font-size:0.84rem}}
 
 /* ===== 分類タブ(大分類=スイッチ型、中・小分類=チップ型。絞り込みと同じ部品) ===== */
 .char-category-bars{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:10px 12px;margin:12px 0 0;padding:12px 14px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
 .char-large-tabs,.char-middle-chips,.char-small-chips{display:flex;min-width:0;max-width:100%;gap:6px;overflow-x:auto;scrollbar-width:thin}
 .char-large-tabs{gap:2px;padding:3px;border-radius:10px;background:var(--ui-accent-soft)}
-.char-large-tabs button,.char-middle-chips button,.char-small-chips button{flex:0 0 auto;min-width:max-content;min-height:32px;margin:0;padding:6px 11px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-card);color:var(--ui-text-sub);font-size:.78rem;font-weight:500;white-space:nowrap;box-shadow:none}
+.char-large-tabs button,.char-middle-chips button,.char-small-chips button{flex:0 0 auto;min-width:max-content;min-height:32px;margin:0;padding:6px 11px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-card);color:var(--ui-text-sub);font-size:0.90rem;font-weight:500;white-space:nowrap;box-shadow:none}
 .char-large-tabs button{border-color:transparent;border-radius:8px;background:transparent;color:var(--ui-muted);font-weight:500}
 .char-large-tabs button.active{background:var(--ui-card);color:var(--ui-accent);box-shadow:0 1px 5px rgba(16,24,40,.16)}
 .char-middle-chips button:hover:not(.active),.char-small-chips button:hover:not(.active){background:var(--ui-hover)}
 .char-middle-chips button.active,.char-small-chips button.active{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
 .char-middle-chips .char-all-categories{position:sticky;right:0;border-style:dashed;color:var(--ui-accent);box-shadow:-10px 0 10px var(--ui-card)}
 .char-small-chips{grid-column:1/-1;justify-self:start;width:100%;padding:10px 0 0;border-top:1px dashed var(--ui-line)}
-.char-small-chips button{min-height:28px;padding:4px 10px;font-size:.74rem}
-@media(max-width:800px){.char-category-bars{gap:8px;padding:10px}.char-large-tabs button,.char-middle-chips button,.char-small-chips button{min-height:30px;padding:4px 9px;font-size:.7rem}}
+.char-small-chips button{min-height:28px;padding:4px 10px;font-size:0.86rem}
+@media(max-width:800px){.char-category-bars{gap:8px;padding:10px}.char-large-tabs button,.char-middle-chips button,.char-small-chips button{min-height:30px;padding:4px 9px;font-size:0.84rem}}
 
 /* 現在の分類と件数 */
-.char-current{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:8px 12px;border:1px solid var(--ui-line);border-radius:12px;background:color-mix(in srgb,var(--ui-card) 95%,transparent);color:var(--ui-heading);font-size:.8rem;font-weight:500;box-shadow:0 2px 8px rgba(16,24,40,.05)}
+.char-current{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:8px 12px;border:1px solid var(--ui-line);border-radius:12px;background:color-mix(in srgb,var(--ui-card) 95%,transparent);color:var(--ui-heading);font-size:0.90rem;font-weight:500;box-shadow:0 2px 8px rgba(16,24,40,.05)}
 .char-current>span{padding:3px 10px;border-radius:99px;background:var(--ui-accent-soft);color:var(--ui-accent);font-weight:500}
 .char-item-heading{display:flex;align-items:center;gap:8px;margin:13px 0 6px;color:var(--ui-text);font-size:.82rem}
 .char-item-heading::after{content:"";flex:1;height:1px;background:var(--ui-line)}
 .char-category-grid{margin-bottom:14px}
-@media(max-width:800px){.char-current{padding:6px 8px;font-size:.68rem}.char-item-heading{font-size:.72rem}}
+@media(max-width:800px){.char-current{padding:6px 8px;font-size:0.84rem}.char-item-heading{font-size:0.84rem}}
 
 /* ===== キャラのカード一覧 ===== */
 .zk-grid{display:grid;grid-template-columns:repeat(auto-fill,78px);align-items:start;gap:10px}
 .zk-card{display:grid;grid-template-rows:64px 36px;width:78px;height:112px;margin:0;padding:4px;overflow:hidden;border:0;background:transparent;text-align:center;cursor:pointer}
 .zk-card .char-icon-frame{width:64px;height:64px;margin:auto}
 .zk-card .char-icon-frame:not(.has-frame){border:2px solid var(--ui-border);border-radius:0;background:var(--ui-soft)}
-.zk-card small{display:-webkit-box;height:36px;margin-top:4px;overflow:hidden;color:var(--ui-text);font-size:.62rem;line-height:1.15;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.zk-card small{display:-webkit-box;height:36px;margin-top:4px;overflow:hidden;color:var(--ui-text);font-size:0.84rem;line-height:1.15;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 /* キャラ画像の右上のハート(お気に入りの登録/解除)。カード本体とは別のボタンなので、カードと並べて .zk-card-wrap で包む */
 .zk-card-wrap{position:relative;min-width:0}
 .zk-fav{position:absolute;top:2px;right:calc(50% - 34px);z-index:3;display:grid;place-items:center;width:24px;height:24px;min-height:0;margin:0;padding:0;border:1px solid var(--ui-line);border-radius:50%;background:color-mix(in srgb,var(--ui-card) 94%,transparent);color:var(--ui-muted);font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(16,24,40,.18);cursor:pointer}
@@ -59,7 +59,7 @@
  .zk-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 3px}
  .zk-card{width:100%;height:auto;padding:2px;grid-template-rows:auto 30px}
  .zk-card .char-icon-frame{width:min(56px,100%);height:auto;aspect-ratio:1}
- .zk-card small{height:30px;margin-top:3px;font-size:.56rem;line-height:1.12;-webkit-line-clamp:2}
+ .zk-card small{height:30px;margin-top:3px;font-size:0.84rem;line-height:1.12;-webkit-line-clamp:2}
  .zk-fav{top:0;right:max(0px,calc(50% - 29px));width:22px;height:22px;font-size:13px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -88,7 +88,7 @@
 .name-search-middle-label::after{background:var(--ui-line)}
 .name-search-small-label{margin:10px 0 7px;color:var(--ui-text);font-size:.84rem}
 .name-search-heading{margin:9px 0 6px;font-size:.82rem;font-weight:500}
-@media(max-width:800px){.name-search-large-label{font-size:1rem}.name-search-middle-label{font-size:.9rem}.name-search-small-label{font-size:.8rem}}
+@media(max-width:800px){.name-search-large-label{font-size:1rem}.name-search-middle-label{font-size:.9rem}.name-search-small-label{font-size:0.90rem}}
 
 /* ===== 絞り込み(図鑑・キャラ選択 共通。デザインの基準) ===== */
 .char-filter,.char-filter-results{max-width:1080px;margin:20px auto 0}
@@ -102,17 +102,17 @@
 .char-filter:not([hidden]){display:flex;flex-direction:column;min-height:60dvh}
 .filter-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px}
 .filter-tabs{flex:1 1 200px;margin:0}
-.filter-top .zukan-filter-reset{flex:0 0 auto;font-size:.75rem;white-space:nowrap}
+.filter-top .zukan-filter-reset{flex:0 0 auto;font-size:0.87rem;white-space:nowrap}
 .zukan-filter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:16px}
 .filter-card{min-width:0;padding:18px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
 .multi-filter{min-width:0;margin:0 0 16px;padding:0;border:0}
-.multi-filter legend{margin-bottom:8px;padding:0;color:var(--ui-text-sub);font-size:.77rem;font-weight:500}
+.multi-filter legend{margin-bottom:8px;padding:0;color:var(--ui-text-sub);font-size:0.89rem;font-weight:500}
 /* チップ(複数選択) */
 .check-options,.skill-attribute-options{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
 .check-options label,.skill-attribute-options label{position:relative;display:block}
 .check-options input,.skill-attribute-options input,.segmented-switch input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.check-options span{display:block;padding:7px 11px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-card);color:var(--ui-text-sub);font-size:.78rem;font-weight:500;cursor:pointer}
-.skill-attribute-options span{display:block;padding:8px 13px;border:1px solid var(--ui-border-strong);border-radius:999px;background:var(--ui-card);color:var(--ui-text-sub);font-size:.8rem;font-weight:500;cursor:pointer}
+.check-options span{display:block;padding:7px 11px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-card);color:var(--ui-text-sub);font-size:0.90rem;font-weight:500;cursor:pointer}
+.skill-attribute-options span{display:block;padding:8px 13px;border:1px solid var(--ui-border-strong);border-radius:999px;background:var(--ui-card);color:var(--ui-text-sub);font-size:0.90rem;font-weight:500;cursor:pointer}
 .check-options input:checked+span,.skill-attribute-options input:checked+span{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
 .check-options input:focus-visible+span,.skill-attribute-options input:focus-visible+span,.segmented-switch input:focus-visible+span{outline:2px solid var(--ui-heading);outline-offset:2px}
 /* 属性・レア: ゲームの印とチェック欄 */
@@ -148,10 +148,10 @@
 /* 分類・並び順の選択欄(catalog.js の zkSyncCustomSelect が作る) */
 .category-filter-grid,.skill-detail-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .filter-sort-controls{display:flex;flex:1 1 320px;align-items:center;gap:8px;min-width:0}
-.filter-sort-controls>label{display:flex;flex:1 1 auto;align-items:center;gap:8px;white-space:nowrap;color:var(--ui-text-sub);font-size:.76rem;font-weight:500}
+.filter-sort-controls>label{display:flex;flex:1 1 auto;align-items:center;gap:8px;white-space:nowrap;color:var(--ui-text-sub);font-size:0.88rem;font-weight:500}
 .filter-sort-controls .segmented-switch{flex:0 0 128px;margin:0}
 .filter-run{display:flex;flex:0 1 auto;align-items:center;justify-content:flex-end;gap:12px}
-.category-filter-grid label{display:grid;gap:6px;min-width:0;color:var(--ui-text-sub);font-size:.76rem;font-weight:500}
+.category-filter-grid label{display:grid;gap:6px;min-width:0;color:var(--ui-text-sub);font-size:0.88rem;font-weight:500}
 .zk-custom-select{position:relative;display:block;width:100%;min-width:0}
 .zk-custom-select>select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .zk-custom-select-button{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:8px;width:100%;height:44px;margin:0;padding:0 13px;border:1px solid var(--ui-border-strong);border-radius:22px;background:var(--ui-card);color:var(--ui-text);font-size:.86rem;font-weight:500;text-align:left;box-shadow:none}
@@ -170,8 +170,8 @@
 /* スキル別の効果量 */
 .skill-effect-amounts{margin-top:16px;padding:14px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-soft)}
 .skill-effect-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
-.skill-effect-heading small,.skill-effect-label small{color:var(--ui-muted);font-size:.72rem}
-.skill-effect-empty{margin:0;color:var(--ui-muted);font-size:.8rem}
+.skill-effect-heading small,.skill-effect-label small{color:var(--ui-muted);font-size:0.84rem}
+.skill-effect-empty{margin:0;color:var(--ui-muted);font-size:0.90rem}
 .skill-effect-row{display:grid;grid-template-columns:minmax(120px,.75fr) minmax(0,1fr) 16px minmax(0,1fr);align-items:center;gap:7px;min-width:0;padding:10px 0;border-top:1px solid var(--ui-line)}
 .skill-effect-row:first-child{border-top:0}
 .skill-effect-row>*{min-width:0}
@@ -198,7 +198,7 @@
  .skill-effect-label{grid-column:1/-1}
  .zukan-filter-footer{flex-direction:column;align-items:stretch;gap:8px;padding:10px}
  .filter-sort-controls{flex:0 0 auto}
- .filter-run{justify-content:space-between;font-size:.8rem}
+ .filter-run{justify-content:space-between;font-size:0.90rem}
  .char-filter-apply{flex:1 1 auto}
 }
 /* スマホは下のタブの上に止める(タブに「この条件でキャラを表示」が隠れないように) */
@@ -227,7 +227,7 @@
 .cat-sheet-row-button.active{background:var(--ui-accent-soft)}
 .cat-sheet-row-button.active .cat-sheet-row-label,.cat-sheet-row-button.active .cat-sheet-row-arrow{color:var(--ui-accent)}
 .cat-sheet-chips{display:flex;flex-wrap:wrap;gap:6px}
-.cat-sheet-chip{min-height:30px;margin:0;padding:4px 11px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-card);color:var(--ui-text-sub);font-size:.78rem;font-weight:500;box-shadow:none}
+.cat-sheet-chip{min-height:30px;margin:0;padding:4px 11px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-card);color:var(--ui-text-sub);font-size:0.90rem;font-weight:500;box-shadow:none}
 .cat-sheet-chip:hover:not(.active){background:var(--ui-hover)}
 .cat-sheet-chip.active{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
 @media(max-width:800px){
@@ -236,7 +236,7 @@
  .cat-sheet-body{grid-template-columns:1fr}
  .cat-sheet-row{grid-template-columns:78px minmax(0,1fr);padding:7px 12px}
  .cat-sheet-row-button{grid-template-columns:minmax(0,1fr) auto}
- .cat-sheet-chip{font-size:.74rem}
+ .cat-sheet-chip{font-size:0.86rem}
 }
 
 /* ===== キャラ選択の小窓 ===== */
@@ -298,10 +298,10 @@
 .stats>div b{color:var(--accent)}
 .stats-limit{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ui-text-sub);font-weight:500}
 .stats-limit .coop-styled-select{width:9.5em;max-width:65%}
-.stats-note{margin:0;color:var(--ui-muted);font-size:.78rem}
+.stats-note{margin:0;color:var(--ui-muted);font-size:0.90rem}
 .detail-zukan{margin-top:12px;display:flex;justify-content:center}
 /* 図鑑風画像の小窓(1枚表示・まとめて保存) */
-.zimg-bulk{margin:0 0 0 auto;font-size:.72rem}
+.zimg-bulk{margin:0 0 0 auto;font-size:0.84rem}
 .zimg-overlay{z-index:120}
 .zimg-modal{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(440px,calc(100vw - 24px));max-height:92dvh;padding:18px 14px;overflow-y:auto;border-radius:var(--ui-radius-card)}
 .zimg-modal canvas{width:100%;max-width:380px;height:auto;flex:none}
@@ -343,12 +343,12 @@
 .pk-multi-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .pk-multi-count{font-size:.84rem;color:var(--ui-text)}
 .pk-multi-count b{color:var(--ui-accent);font-weight:500}
-.pk-multi-count small{color:var(--ui-muted);font-size:.74rem;margin-left:4px}
+.pk-multi-count small{color:var(--ui-muted);font-size:0.86rem;margin-left:4px}
 .pk-multi-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pk-multi-actions .primary{min-height:30px;padding:4px 12px;font-size:.78rem}
+.pk-multi-actions .primary{min-height:30px;padding:4px 12px;font-size:0.90rem}
 .pk-multi-list{display:flex;flex-wrap:wrap;gap:5px;max-height:92px;overflow:auto;padding:4px;border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-bg)}
-.pk-multi-empty{padding:4px 6px;color:var(--ui-muted);font-size:.76rem}
-.pk-multi-chip{display:inline-flex;align-items:center;gap:4px;max-width:160px;margin:0;padding:2px 6px 2px 3px;border:1px solid var(--ui-border);border-radius:6px;background:var(--ui-card);color:var(--ui-text);font-size:.72rem;font-weight:400;line-height:1.2}
+.pk-multi-empty{padding:4px 6px;color:var(--ui-muted);font-size:0.88rem}
+.pk-multi-chip{display:inline-flex;align-items:center;gap:4px;max-width:160px;margin:0;padding:2px 6px 2px 3px;border:1px solid var(--ui-border);border-radius:6px;background:var(--ui-card);color:var(--ui-text);font-size:0.84rem;font-weight:400;line-height:1.2}
 .pk-multi-chip:hover{border-color:var(--ui-danger-border);background:var(--ui-danger-soft);color:var(--ui-danger)}
 .pk-multi-chip-icon{width:20px;height:20px;flex:none;object-fit:cover;border-radius:3px}
 .pk-multi-chip span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

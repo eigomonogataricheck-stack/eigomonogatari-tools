@@ -110,7 +110,7 @@ main{padding:calc(var(--topbar-h) + 12px) 16px 16px}
 
 /* ===== ボタン(役割で見た目を決める) ===== */
 /* 補助: 図鑑の「すべて初期化」と同じ */
-:is(.reset-btn,.mini-reset,.detail-mode-btn,.swap,.temp-toggle){display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0;padding:6px 10px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-text-sub);font-size:.76rem;font-weight:500;line-height:1.25;text-align:center;box-shadow:none}
+:is(.reset-btn,.mini-reset,.detail-mode-btn,.swap,.temp-toggle){display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0;padding:6px 10px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-text-sub);font-size:.86rem;font-weight:500;line-height:1.25;text-align:center;box-shadow:none}
 .temp-toggle{margin-left:auto;padding:4px 10px;font-size:.74rem}
 :is(.reset-btn,.mini-reset,.detail-mode-btn,.swap,.temp-toggle):hover:not(:disabled){background:var(--ui-hover)}
 /* ON 状態: 図鑑のチェック済みチップと同じ */
@@ -130,7 +130,7 @@ main{padding:calc(var(--topbar-h) + 12px) 16px 16px}
 /* 閉じる(×) */
 .close-button{display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ui-faint);font-size:18px;font-weight:300;line-height:1;touch-action:manipulation}
 .close-button:hover{background:var(--ui-soft);color:var(--ui-text)}
-@media(max-width:800px){:is(.reset-btn,.mini-reset,.detail-mode-btn,.swap){padding:5px 8px;font-size:.72rem}}
+@media(max-width:800px){:is(.reset-btn,.mini-reset,.detail-mode-btn,.swap){padding:5px 8px;font-size:.82rem}}
 
 /* ===== 入力欄・選択欄 ===== */
 input[type=number],input[type=search],input[type=text],textarea{min-width:0;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-soft);color:var(--ui-text)}
@@ -150,7 +150,7 @@ input[type=number]:focus-visible,input[type=search]:focus-visible,input[type=tex
 /* 2択の切替スイッチ(図鑑の「含む/一致」と同じ形)。app.js の uiBuildSwitch が作る */
 .ui-switch-native{position:absolute;width:1px;max-width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(50%)}
 .ui-switch{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:2px;width:100%;min-height:44px;padding:3px;border-radius:10px;background:var(--ui-accent-soft)}
-.ui-switch button{display:grid;place-content:center;min-width:0;margin:0;padding:3px 2px;border:0;border-radius:8px;background:transparent;color:var(--ui-muted);font-size:.76rem;font-weight:500;line-height:1.15;text-align:center;box-shadow:none}
+.ui-switch button{display:grid;place-content:center;min-width:0;margin:0;padding:3px 2px;border:0;border-radius:8px;background:transparent;color:var(--ui-muted);font-size:.9rem;font-weight:500;line-height:1.15;text-align:center;box-shadow:none}
 .ui-switch button small{display:block;margin-top:1px;font-size:.82em;font-weight:500;opacity:.8}
 .ui-switch button:hover:not(.active){color:var(--ui-text)}
 .ui-switch button.active{background:var(--ui-card);color:var(--ui-accent);box-shadow:0 1px 5px rgba(16,24,40,.16)}
