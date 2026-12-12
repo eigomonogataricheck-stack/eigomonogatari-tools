@@ -26,23 +26,23 @@
 .fighter-title.is-stacked .fighter-actions{width:100%}
 .fighter-title.is-stacked .fighter-actions>button{flex:1 1 0}
 /* キャラを選ぶ枠: 高さ固定・名前は最大2行(攻守で画像の高さがそろう) */
-.pick{display:flex;align-items:center;gap:10px;width:100%;height:68px;margin:0;padding:10px 12px;border:0;border-radius:var(--ui-radius);background:var(--ui-soft);color:var(--ui-text);text-align:left}
-.pick::after{content:"変更";flex:none;margin-left:auto;color:var(--ui-vermilion);font-size:12px}
-.pick:hover{background:var(--ui-accent-soft)}
-.portrait{width:46px;height:46px;flex:none;border-radius:0;background:var(--ui-accent-soft) center/cover no-repeat}
+.pick{display:flex;align-items:center;gap:10px;width:100%;height:84px;margin:0;padding:10px 14px 10px 10px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-card);color:var(--ui-text);text-align:left}
+.pick::after{content:"変更";flex:none;margin-left:auto;color:var(--ui-vermilion);font-size:13px}
+.pick:hover{border-color:var(--ui-border-strong);background:var(--ui-soft)}
+.portrait{width:62px;height:62px;flex:none;border-radius:6px;background:var(--ui-accent-soft) center/cover no-repeat}
 .pick>span:last-child{min-width:0}
-.pick strong{display:-webkit-box;overflow:hidden;color:var(--ui-heading);font-size:.98rem;font-weight:500;line-height:1.25;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.pick small{display:block;overflow:hidden;color:var(--ui-muted);font-size:.8rem;white-space:nowrap;text-overflow:ellipsis}
+.pick strong{display:-webkit-box;overflow:hidden;color:var(--ui-heading);font-size:1.1rem;font-weight:500;line-height:1.3;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pick small{display:block;overflow:hidden;color:var(--ui-muted);font-size:.86rem;white-space:nowrap;text-overflow:ellipsis}
 @media(max-width:800px){.fighter,.fighter:first-child,.fighter:last-child{padding:0}.fighter+.fighter{padding-top:20px;border-top:1px solid var(--ui-line);border-left:0}}
 
 /* ===== 入力欄(3列・ラベルは下揃えで入力欄の高さをそろえる) ===== */
-.fields,.progressive-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:14px}
+.fields,.progressive-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:20px}
 .inline-progressive{display:contents}
 #extraHitFields{grid-column:1/-1;margin-top:0}
-.fields label,.progressive-fields label{display:grid;grid-template-rows:auto 40px;align-items:end;gap:4px;min-width:0;color:var(--ui-muted);font-size:12px;font-weight:400}
-.fields input,.progressive-fields input{width:100%;height:40px;padding:8px;font-size:.8rem;line-height:1.2}
+.fields label,.progressive-fields label{display:grid;grid-template-rows:auto 40px;align-items:end;gap:4px;min-width:0;color:var(--ui-muted);font-size:13px;font-weight:400}
+.fields input,.progressive-fields input{width:100%;height:40px;padding:8px 10px;color:var(--ui-heading);font-size:14px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
 .calculator-styled-select{display:flex;width:100%}
-.calculator-styled-select-button{height:40px;font-size:.76rem;white-space:normal}
+.calculator-styled-select-button{height:40px;color:var(--ui-heading);font-size:14px;font-weight:500;white-space:normal}
 .calculator-styled-select-menu{min-width:min(220px,calc(100vw - 16px))}
 .calculator-self-checkbox{position:relative}
 .detail-mode-target.detail-mode-hidden{display:none}
@@ -54,11 +54,11 @@
 }
 
 /* ===== スキル ===== */
-.skill,.borrowed-skills{margin-top:12px;padding:14px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-soft)}
+.skill,.borrowed-skills{margin-top:20px;padding:20px 0 0;border:0;border-top:1px solid var(--ui-line);border-radius:0;background:transparent}
 .skill{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .skill b,.borrowed-skills b{color:var(--ui-heading);font-weight:500}
-.skill p{margin:3px 0;color:var(--ui-text);font-size:.8rem}
-.skill small{color:var(--ui-success);font-size:.78rem}
+.skill p{margin:3px 0;color:var(--ui-text);font-size:.9rem}
+.skill small{color:var(--ui-success);font-size:.86rem}
 .skill>button{flex:none;white-space:nowrap}
 .borrowed-skills>div:first-child{display:flex;justify-content:space-between;gap:8px}
 .borrowed-buttons{display:flex;gap:8px;margin-top:8px}
@@ -70,15 +70,15 @@
 @media(max-width:800px){.borrowed-item{gap:5px}.borrowed-item .mini-reset{min-height:34px;padding:5px}}
 
 /* 自キャラ以外のスキル・リセット系ボタンの共通配置は .skill button(id 付き)で行う */
-.skill button,#attackerBorrowSkill,#defenderBorrowSkill{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:6px 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-text-sub);font-size:.78rem;font-weight:500;box-shadow:none}
+.skill button,#attackerBorrowSkill,#defenderBorrowSkill{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:6px 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-text-sub);font-size:.86rem;font-weight:500;box-shadow:none}
 .skill button:hover:not(:disabled),#attackerBorrowSkill:hover,#defenderBorrowSkill:hover{background:var(--ui-hover)}
 .skill button.active{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
 .skill button:disabled{opacity:.45}
 
 /* ===== 耐久値・幽霊攻撃 ===== */
-.durability,.ghost{margin-top:12px;padding:14px 16px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-soft)}
-.durability h2,.ghost h2{margin:0 0 6px;color:var(--ui-heading);font-size:.9rem;font-weight:500}
-.durability b{display:block;color:var(--ui-heading);font-size:1.15rem}
+.durability,.ghost{margin-top:20px;padding:20px 0 0;border:0;border-top:1px solid var(--ui-line);border-radius:0;background:transparent}
+.durability h2,.ghost h2{margin:0 0 6px;color:var(--ui-muted);font-size:.93rem;font-weight:400}
+.durability b{display:block;color:var(--ui-heading);font-size:1.6rem;font-weight:500;font-variant-numeric:tabular-nums}
 #ghostResult{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;white-space:nowrap}
 #ghostResult>div{padding:8px;border-radius:8px;background:var(--ui-card);text-align:center}
 @media(max-width:800px){#ghostResult{grid-template-columns:minmax(0,1fr);font-size:.86rem}}
@@ -86,20 +86,20 @@
 /* ===== 予想ダメージ(結果) ===== */
 .calculator-result-rail{min-width:0}
 .result{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px 28px;align-items:center;padding:22px 26px;border-radius:var(--ui-radius-card);background:var(--ui-band);color:var(--ui-band-text);text-align:left}
-.result .result-label{grid-column:1;grid-row:1;color:var(--ui-band-sub);font-size:12px;font-weight:400}
+.result .result-label{grid-column:1;grid-row:1;color:var(--ui-band-sub);font-size:13px;font-weight:400}
 /* 判定の色: calculator.js が data-state を付ける。帯の上では文字は白、状態は先頭の点で示す */
 .hp-bar{display:flex;grid-column:1/-1;height:14px;overflow:hidden;border:1px solid var(--ui-band-sub);border-radius:99px;background:var(--ui-hp-lost)}
 .hp-bar .hp-left{width:var(--left);background:var(--ui-hp-left)}
 .hp-bar .hp-range{width:var(--range);background:var(--ui-hp-range)}
-#killResult{display:flex;grid-column:2;grid-row:1/3;align-items:center;gap:10px;margin:0;padding:0;background:transparent;color:var(--ui-on-accent);font-size:1.15rem;font-weight:500;line-height:1.3}
+#killResult{display:flex;grid-column:2;grid-row:1;justify-content:flex-end;align-items:center;gap:10px;margin:0;padding:0;background:transparent;color:var(--ui-on-accent);font-size:1.15rem;font-weight:500;line-height:1.3}
 #killResult::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--ui-faint)}
 #killResult[data-state="kill"]::before{background:var(--ui-attack)}
 #killResult[data-state="chance"]::before{background:var(--ui-state)}
 #killResult[data-state="safe"]::before{background:var(--ui-guard)}
-#damageRange{grid-column:1;grid-row:2;color:var(--ui-on-accent);font-size:2rem;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2}
+#damageRange{grid-column:1/-1;grid-row:2;color:var(--ui-on-accent);font-size:2.7rem;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2}
 .multi-hit-result{grid-column:1;margin:4px 0 0;color:var(--ui-band-text);font-size:.95rem;font-weight:400;line-height:1.35}
 .multi-hit-result small{display:block;margin-top:3px;color:var(--ui-band-sub);font-size:.82rem;font-weight:400}
-.remaining-hp{grid-column:2;margin:0;color:var(--ui-band-text);font-weight:400;font-variant-numeric:tabular-nums}
+.remaining-hp{grid-column:1/-1;margin:0;color:var(--ui-band-text);font-weight:400;font-variant-numeric:tabular-nums}
 .calculation-warning{grid-column:1/-1;margin:6px 0 0;color:var(--ui-band-sub);font-size:.8rem;line-height:1.4}
 .multi-hit-result:empty,.remaining-hp:empty,.calculation-warning:empty{display:none}
 .calculator-result-actions{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:8px;margin-top:12px}
@@ -110,7 +110,7 @@
 @media(max-width:800px){
  .result{grid-template-columns:minmax(0,1fr);padding:18px}
  #killResult,.remaining-hp{grid-column:1;grid-row:auto}
- #damageRange{font-size:1.7rem}
+ #damageRange{grid-column:1;font-size:2rem}
 }
 
 /* 計算履歴 */
