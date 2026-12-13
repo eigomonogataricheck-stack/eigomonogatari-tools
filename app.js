@@ -154,7 +154,7 @@ const PAGE_HELP={
   '「味方デッキ」の上の操作欄で、「自力」(自力/他力)と「問題レベル」を実際のプレイに合わせます。全員の火力に掛かります。',
   '味方デッキを入れます。デッキは協力に参加する人ごとの5体で、1枠目が1層、2枠目が2層…と同じ番号の層を攻撃します。1つ入れると次のデッキ欄が出ます(最大5デッキ)。',
   '画面の下の「予想結果」に結果が出ます。確定撃破ならどの出撃順・狙い方でも全滅、ランダム撃破なら出撃順や狙う敵しだい、撃破不可なら全滅できません。「詳しく見る」で各層のダメージ・スキルや失敗例を確認できます。'],
-  tips:['ランダム撃破・撃破不可のときは、失敗する層が「撃破不可(何層目)」の形で表示されます。','味方の2〜5枠目に選べるのは、攻撃力アップ・連撃・全体攻撃・短縮のスキルを持つキャラだけです。キャラ選択の「ドロップキャラ」から、敵として入れたキャラも選べます。','各キャラの右上の×で、その枠のキャラを外せます。','キャラ画像はドラッグで動かせます(スマホは長押ししてから動かす)。敵どうし・味方どうしは入れ替わります。置けない枠は赤い点線になります。','各キャラの「スキル確認」で、その枠に掛かっているスキル(他の枠・他のデッキから受けているものを含む)を確認できます。','「デッキ1のみ自動入力」は、各層の真ん中の敵キャラをデッキ1の1〜5枠に入れます。','「詳細モード」をONにすると、敵の無凸HP・属性を手入力でき、味方のPowerを凸数で選べ(「手入力」で数値も入れられます)、「デッキ提案」(空いている枠を自動で探す機能)が使えます。提案デッキは計算が終わると「味方デッキ」の下に出ます。提案デッキのキャラを長押し(PCは右クリックでも)するとすぐ除外し、そのキャラを使わないデッキだけになります。「除外中」から戻せます。除外したキャラは次の提案でも使いません。提案デッキと枠別キャラ使用数は、次に「デッキ提案」を押すまで残ります(不要なら「表示を消す」)。','「記録」タブの「今の敵とデッキを記録」で、敵と入力中のデッキを記録データに残せます。各記録の「現在に反映」で呼び出すと、「味方デッキ」に戻ります。']},
+  tips:['ランダム撃破・撃破不可のときは、失敗する層が「撃破不可(何層目)」の形で表示されます。','味方の2〜5枠目に選べるのは、攻撃力アップ・連撃・全体攻撃・短縮のスキルを持つキャラだけです。キャラ選択の「ドロップキャラ」から、敵として入れたキャラも選べます。','各キャラの右上の×で、その枠のキャラを外せます。','キャラ画像はドラッグで動かせます(スマホは長押ししてから動かす)。敵どうし・味方どうしは入れ替わります。置けない枠は赤い点線になります。','各キャラの「スキル確認」で、その枠に掛かっているスキル(他の枠・他のデッキから受けているものを含む)を確認できます。','「デッキ1のみ自動入力」は、各層の真ん中の敵キャラをデッキ1の1〜5枠に入れます。','「詳細モード」をONにすると、敵の無凸HP・属性を手入力でき、味方のPowerを凸数で選べ(「手入力」で数値も入れられます)、「デッキ提案」(空いている枠を自動で探す機能)が使えます。「計算開始」を押すと「通常計算」か「通常ゆる限定モード」を選べます。提案デッキは計算が終わると「味方デッキ」の下に出ます。提案デッキのキャラを長押し(PCは右クリックでも)するとすぐ除外し、そのキャラを使わないデッキだけになります。「除外中」から戻せます。除外したキャラは次の提案でも使いません。提案デッキと枠別キャラ使用数は、次に「デッキ提案」を押すまで残ります(不要なら「表示を消す」)。','「記録」タブの「今の敵とデッキを記録」で、敵と入力中のデッキを記録データに残せます。各記録の「現在に反映」で呼び出すと、「味方デッキ」に戻ります。']},
  'coop-report':{title:'協力報告書作成の使い方',steps:[
   '「列」「行」の − ＋ で、マスの数を決めます(最初は3列5行、最大12列20行)。「数字の位置」ボタンで数値欄を画像の下側・右側で切り替え、「サイズ」バーで全体の大きさを5%ずつ(50%〜150%)調整できます。',
   '各マスの画像の部分を押してキャラを選び、数値欄に数値を入れます。',
@@ -251,7 +251,7 @@ function registerCharDrag(kind,handler){charDragKinds[kind]=handler}
     p.src.c=c;p.src.h=h;drag={src:p.src,target:null,x:p.x,y:p.y,ghost:document.createElement('div')};pending=null;
     drag.ghost.className='char-drag-ghost';applyCharIcon(drag.ghost,c,{decorative:true});
     document.body.append(drag.ghost);document.body.classList.add('char-dragging');p.src.el.classList.add('char-drag-source');
-    if(p.src.kind==='temp'&&innerWidth<=800)$('tempDrawer')?.classList.remove('open');
+    if(p.src.kind==='temp'){document.body.classList.add('char-dragging-temp');if(innerWidth<=800)$('tempDrawer')?.classList.remove('open')}
     navigator.vibrate?.(15);moveTo(p.x,p.y);autoScroll();
   }
   function moveTo(x,y){
@@ -269,7 +269,7 @@ function registerCharDrag(kind,handler){charDragKinds[kind]=handler}
   }
   function finish(cancel){
     if(pending){clearTimeout(pending.timer);pending=null}
-    if(!drag)return;const {src,target}=drag;clearTarget();drag.ghost.remove();src.el.classList.remove('char-drag-source');document.body.classList.remove('char-dragging');drag=null;
+    if(!drag)return;const {src,target}=drag;clearTarget();drag.ghost.remove();src.el.classList.remove('char-drag-source');document.body.classList.remove('char-dragging','char-dragging-temp');drag=null;
     suppressClick=true;setTimeout(()=>suppressClick=false,0);
     if(cancel||!target?.ok)return;const h=charDragKinds[target.kind];
     if(target.kind===src.kind)h.swap(src.id,target.id);else h.place(target.id,src.c);

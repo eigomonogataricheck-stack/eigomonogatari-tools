@@ -204,6 +204,7 @@ input[type=number]:focus-visible,input[type=search]:focus-visible,input[type=tex
    長押しで文字選択や画像メニューが出ないようにする。掴んだ画像は指の少し上に出し、置ける枠は青、置けない枠は赤の点線で示す */
 button[data-char-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .char-dragging,.char-dragging *{cursor:grabbing}
+body.char-dragging-temp .temp-drawer{opacity:0;pointer-events:none}
 .char-drag-ghost{position:fixed;z-index:1000;width:60px;height:60px;overflow:hidden;border:2px solid var(--ui-card);border-radius:0;background:var(--ui-soft) center/cover no-repeat;box-shadow:0 10px 24px rgba(16,24,40,.32);pointer-events:none;transform:translate(-50%,-75%)}
 .char-drag-ghost.has-frame{border:0;background:transparent}
 .char-drag-source{opacity:.4}
