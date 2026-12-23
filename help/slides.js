@@ -1,5 +1,5 @@
 /* docs/help撮影/capture.mjs が作る。直接直さない */
-const HELP_SLIDES_VERSION = '202612080511';
+const HELP_SLIDES_VERSION = '202612080507';
 const HELP_SLIDES = {
  "calculator": [
   {
@@ -137,7 +137,7 @@ const HELP_SLIDES = {
    "w": 750,
    "h": 840,
    "text": "①で、今の敵とデッキを残せる",
-   "note": "記録の「現在に反映」で、あとから呼び出せます"
+   "note": "記録の「呼び出す」で、あとから呼び出せます"
   }
  ],
  "coop-report": [

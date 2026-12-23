@@ -11,7 +11,6 @@ delete st.def;
 delete st.mode;
 
 const root = $('calcMulti');
-const esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 const charOf = key => key ? chars.find(c => characterKey(c) === key) || null : null;
 const attrOf = c => { const a = canon(c?.details?.attribute); return ATTRS.includes(a) ? a : '全'; };
 const nums = s => String(s).split(/[\s,、+]+/).map(raw).filter(Number.isFinite);
@@ -63,6 +62,9 @@ function zeroButton(side) {
   return `<button type="button" class="mini-reset cm-zero${on ? ' active' : ''}" data-side="${side}" data-act="zero" aria-pressed="${on}"${rows.length ? '' : ' disabled'}>ターン0スキル${on ? '解除' : '発動'}</button>`;
 }
 
+/* 目立つボタンは、次にすることの1つだけ: 攻撃キャラを選ぶ → 攻撃対象を選ぶ → 結果を保存 */
+const nextSide = () => !st.rows.length ? 'a' : !st.defs.length ? 'd' : '';
+
 function listSide(side) {
   const m = SIDES[side], list = st[m.list], closed = st.closed[side];
   const items = list.map((row, i) => {
@@ -83,7 +85,7 @@ function listSide(side) {
   }).join('');
   return `<article class="fighter ${side === 'a' ? 'attacker' : 'defender'}"><div class="fighter-title"><h2><span class="role-badge" aria-hidden="true">${m.badge}</span><span class="fighter-name">${m.title} ${list.length}体</span></h2>
     <div class="fighter-actions"><button type="button" class="mini-reset" data-side="${side}" data-act="fold" aria-expanded="${!closed}">${closed ? '開く' : '閉じる'}</button><button type="button" class="mini-reset danger" data-side="${side}" data-act="clear"${list.length ? '' : ' disabled'}>全削除</button></div></div>
-    <div class="cm-addrow"><button type="button" class="primary cm-add" data-side="${side}" data-act="add">キャラをまとめて選ぶ</button>${zeroButton(side)}</div>
+    <div class="cm-addrow"><button type="button" class="${side === nextSide() ? 'primary' : 'reset-btn'} cm-add" data-side="${side}" data-act="add">キャラをまとめて選ぶ</button>${zeroButton(side)}</div>
     <ul class="cm-list"${closed ? ' hidden' : ''}>${items}</ul></article>`;
 }
 
@@ -122,10 +124,10 @@ function writeHistory(list) {
 const names = rows => rows.map(r => charOf(r.key)?.name).filter(Boolean).join('、');
 function historyBox() {
   const list = readHistory();
-  return `<details class="calculator-history" id="cmHistory"${historyOpen ? ' open' : ''}><summary>保存した結果 <span>${list.length}件</span><span class="calculator-history-arrow" aria-hidden="true"></span></summary>
+  return `<details class="calculator-history" id="cmHistory"${historyOpen ? ' open' : ''}><summary>保存した記録 <span>${list.length}件</span><span class="calculator-history-arrow" aria-hidden="true"></span></summary>
     <div class="calculator-history-list">${list.map(item => `<div class="calculator-history-item"><div class="calculator-history-main"><strong>攻 ${item.rows.length}体 × 守 ${item.defs.length}体</strong><time>${new Date(item.savedAt).toLocaleString('ja-JP')}</time></div>
       <p class="calculator-history-result">攻: ${esc(names(item.rows))}<br>守: ${esc(names(item.defs))}</p>
-      <div class="calculator-history-actions"><button type="button" data-act="load" data-id="${item.id}">呼び出す</button><button type="button" class="calculator-history-delete" data-act="drop" data-id="${item.id}">削除</button></div></div>`).join('') || '<p class="calculator-history-empty">保存した結果はありません。</p>'}</div></details>`;
+      <div class="calculator-history-actions"><button type="button" class="mini-reset" data-act="load" data-id="${item.id}">呼び出す</button><button type="button" class="mini-reset danger" data-act="drop" data-id="${item.id}">削除</button></div></div>`).join('') || '<p class="calculator-history-empty">保存した記録はありません</p>'}</div></details>`;
 }
 function historyAction(act, id) {
   const list = readHistory();
@@ -133,7 +135,7 @@ function historyAction(act, id) {
     const item = { id: Date.now().toString(36), savedAt: new Date().toISOString() };
     SAVED.forEach(k => item[k] = JSON.parse(JSON.stringify(st[k])));
     if (writeHistory([item, ...list])) { showToast('保存しました'); render(); }
-  } else if (act === 'drop') {
+  } else if (act === 'drop' && confirm('この記録を削除しますか?')) {
     if (writeHistory(list.filter(x => x.id !== id))) render();
   } else {
     const item = list.find(x => x.id === id);
@@ -172,7 +174,6 @@ let width = 0;
 function render() {
   width = root.clientWidth;
   root.innerHTML = `
-    <div class="calculator-title page-head"><div class="page-head-text"><h1>ダメージ計算機</h1></div><div class="calculator-actions"><button class="help-btn" type="button" data-help="calculator" aria-label="計算機の使い方"><span class="help-btn-mark" aria-hidden="true">?</span>使い方</button><button class="primary" type="button" data-act="result">結果を表示</button><button class="swap" type="button" data-act="swap">⇄ 攻守を入れ替え</button><button class="reset-btn" type="button" data-act="reset">全リセット</button></div></div>
     <div class="cm-card cm-bulkcard"><h2>一括設定<button type="button" class="mini-reset" data-act="foldbulk" aria-expanded="${!st.closed.bulk}">${st.closed.bulk ? '開く' : '閉じる'}</button></h2><div class="cm-bulk"${st.closed.bulk ? ' hidden' : ''}>
       <label class="cm-wide">自力モード<select data-set="self" data-switch>${opts([['1', '自力（×1.2）'], ['0', '他力（×1.0）']], st.self ? '1' : '0')}</select></label>
       <label>解答結果<select data-set="answer">${opts([['1.2', 'Excellent（×1.2）'], ['1', 'Correct（×1.0）'], ['0.5', '2回目で正解（×0.5）']], st.answer)}</select></label>
@@ -311,7 +312,7 @@ function change(side, i) {
   }, `${SIDES[side].title}を選択`, false);
 }
 
-root.addEventListener('click', e => {
+for (const box of [root, $('cmHead')]) box.addEventListener('click', e => {
   const b = e.target.closest('button[data-act]');
   if (!b || b.disabled) return;
   const { side, act } = b.dataset, i = +b.dataset.i;
@@ -357,7 +358,7 @@ for (const m of Object.values(SIDES)) registerCharDrag(m.drag, {
 function showTab(tab) {
   st.tab = tab; save();
   $('page-calculator').classList.toggle('multi-on', tab === 'multi');
-  root.hidden = tab !== 'multi';
+  root.hidden = $('cmHead').hidden = tab !== 'multi';
   $('calcKind').querySelectorAll('button').forEach(b => { const on = b.dataset.kind === tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
   if (tab === 'multi' && chars.length) render();
 }

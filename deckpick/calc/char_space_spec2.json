@@ -1,0 +1,761 @@
+{
+ "source": "相性AI_条件指定.xlsx",
+ "base": {
+  "cost": {
+   "min": 1.0,
+   "max": 150.0,
+   "step": 1.0,
+   "n": 150,
+   "mode": "均等"
+  },
+  "hp": {
+   "min": 10.0,
+   "max": 19170.0,
+   "step": 10.0,
+   "n": 1917,
+   "mode": "境目重視"
+  },
+  "pw": {
+   "min": 0.0,
+   "max": 12780.0,
+   "step": 10.0,
+   "n": 1279,
+   "mode": "境目重視"
+  },
+  "count": {
+   "min": 0.0,
+   "max": 12.0,
+   "step": 1.0,
+   "n": 13,
+   "mode": "均等"
+  }
+ },
+ "attrs": {
+  "火": 297.0,
+  "水": 351.0,
+  "風": 294.0,
+  "火水": 125.0,
+  "水風": 121.0,
+  "風火": 121.0,
+  "火水風": 101.0
+ },
+ "skills": {
+  "なし": {
+   "key": "none",
+   "weight": 8.0,
+   "params": [],
+   "bands": []
+  },
+  "攻撃": {
+   "key": "atk_up",
+   "weight": 332.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "両方",
+   "continuous": false,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 5000.0,
+     "step": 1.0,
+     "n": 5000,
+     "mode": "均等",
+     "item": "攻撃力の増加",
+     "unit": "%"
+    },
+    {
+     "min": 1.0,
+     "max": 15.0,
+     "step": 1.0,
+     "n": 15,
+     "mode": "均等",
+     "item": "継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 1.0,
+     "to": 100.0
+    },
+    {
+     "from": 101.0,
+     "to": 200.0
+    },
+    {
+     "from": 201.0,
+     "to": 300.0
+    },
+    {
+     "from": 301.0,
+     "to": 500.0
+    },
+    {
+     "from": 501.0,
+     "to": 1000.0
+    },
+    {
+     "from": 1001.0,
+     "to": 5000.0,
+     "scopes": [
+      "self",
+      "leader"
+     ]
+    }
+   ]
+  },
+  "連続": {
+   "key": "multi_attack",
+   "weight": 141.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "なし",
+   "continuous": false,
+   "params": [
+    {
+     "min": 2.0,
+     "max": 60.0,
+     "step": 1.0,
+     "n": 59,
+     "mode": "均等",
+     "item": "攻撃回数",
+     "unit": "回"
+    },
+    {
+     "min": 1.0,
+     "max": 15.0,
+     "step": 1.0,
+     "n": 15,
+     "mode": "均等",
+     "item": "継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 2.0,
+     "to": 2.0
+    },
+    {
+     "from": 3.0,
+     "to": 3.0
+    },
+    {
+     "from": 4.0,
+     "to": 5.0
+    },
+    {
+     "from": 6.0,
+     "to": 10.0
+    },
+    {
+     "from": 11.0,
+     "to": 60.0
+    }
+   ]
+  },
+  "全体": {
+   "key": "all_attack",
+   "weight": 72.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "なし",
+   "continuous": false,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 8.0,
+     "step": 1.0,
+     "n": 8,
+     "mode": "均等",
+     "item": "継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": []
+  },
+  "防御": {
+   "key": "shield",
+   "weight": 164.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "両方",
+   "continuous": false,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 100.0,
+     "step": 1.0,
+     "n": 100,
+     "mode": "均等",
+     "item": "ダメージカット",
+     "unit": "%"
+    },
+    {
+     "min": 1.0,
+     "max": 15.0,
+     "step": 1.0,
+     "n": 15,
+     "mode": "均等",
+     "item": "継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 1.0,
+     "to": 50.0
+    },
+    {
+     "from": 51.0,
+     "to": 75.0
+    },
+    {
+     "from": 76.0,
+     "to": 90.0
+    },
+    {
+     "from": 91.0,
+     "to": 99.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     }
+    },
+    {
+     "from": 100.0,
+     "to": 100.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     },
+     "count": {
+      "min": 2.0,
+      "max": 12.0
+     }
+    }
+   ]
+  },
+  "回復": {
+   "key": "heal",
+   "weight": 115.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "なし",
+   "continuous": false,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 300.0,
+     "step": 1.0,
+     "n": 300,
+     "mode": "均等",
+     "item": "効果量",
+     "unit": "%"
+    },
+    {
+     "min": 1.0,
+     "max": 15.0,
+     "step": 1.0,
+     "n": 15,
+     "mode": "均等",
+     "item": "継続ターン(1=その場だけ)",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 1.0,
+     "to": 50.0
+    },
+    {
+     "from": 51.0,
+     "to": 100.0
+    },
+    {
+     "from": 101.0,
+     "to": 200.0
+    },
+    {
+     "from": 201.0,
+     "to": 300.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     },
+     "count": {
+      "min": 2.0,
+      "max": 12.0
+     }
+    }
+   ]
+  },
+  "蘇生": {
+   "key": "revive",
+   "weight": 116.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "なし",
+   "continuous": true,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 200.0,
+     "step": 1.0,
+     "n": 200,
+     "mode": "均等",
+     "item": "効果量",
+     "unit": "%"
+    },
+    {
+     "min": 1.0,
+     "max": 2.0,
+     "step": 1.0,
+     "n": 2,
+     "mode": "均等",
+     "item": "継続化したときの継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 1.0,
+     "to": 30.0
+    },
+    {
+     "from": 31.0,
+     "to": 60.0
+    },
+    {
+     "from": 61.0,
+     "to": 100.0
+    },
+    {
+     "from": 101.0,
+     "to": 300.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     },
+     "count": {
+      "min": 2.0,
+      "max": 12.0
+     }
+    }
+   ]
+  },
+  "変化": {
+   "key": "color_change",
+   "weight": 116.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "なし",
+   "continuous": false,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 15.0,
+     "step": 1.0,
+     "n": 15,
+     "mode": "均等",
+     "item": "継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": []
+  },
+  "短縮": {
+   "key": "shorten",
+   "weight": 86.0,
+   "scopes": [
+    "self",
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "なし",
+   "continuous": true,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 10.0,
+     "step": 1.0,
+     "n": 10,
+     "mode": "均等",
+     "item": "短縮量",
+     "unit": "ターン"
+    },
+    {
+     "min": 1.0,
+     "max": 5.0,
+     "step": 1.0,
+     "n": 5,
+     "mode": "均等",
+     "item": "継続化したときの継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 1.0,
+     "to": 1.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     }
+    },
+    {
+     "from": 2.0,
+     "to": 2.0,
+     "turns": {
+      "min": 1.0,
+      "max": 4.0
+     },
+     "count": {
+      "min": 1.0,
+      "max": 12.0
+     }
+    },
+    {
+     "from": 3.0,
+     "to": 3.0,
+     "turns": {
+      "min": 1.0,
+      "max": 3.0
+     },
+     "count": {
+      "min": 2.0,
+      "max": 12.0
+     }
+    },
+    {
+     "from": 4.0,
+     "to": 5.0,
+     "turns": {
+      "min": 1.0,
+      "max": 2.0
+     },
+     "count": {
+      "min": 3.0,
+      "max": 12.0
+     }
+    },
+    {
+     "from": 6.0,
+     "to": 10.0,
+     "turns": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "count": {
+      "min": 5.0,
+      "max": 12.0
+     }
+    }
+   ]
+  },
+  "遅延": {
+   "key": "delay",
+   "weight": 67.0,
+   "scopes": [
+    "team",
+    "team_attr",
+    "leader"
+   ],
+   "vs_attr": "なし",
+   "continuous": true,
+   "params": [
+    {
+     "min": 1.0,
+     "max": 10.0,
+     "step": 1.0,
+     "n": 10,
+     "mode": "均等",
+     "item": "遅延量",
+     "unit": "ターン"
+    },
+    {
+     "min": 1.0,
+     "max": 5.0,
+     "step": 1.0,
+     "n": 5,
+     "mode": "均等",
+     "item": "継続化したときの継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 1.0,
+     "to": 1.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     }
+    },
+    {
+     "from": 2.0,
+     "to": 2.0,
+     "turns": {
+      "min": 1.0,
+      "max": 4.0
+     },
+     "count": {
+      "min": 1.0,
+      "max": 12.0
+     }
+    },
+    {
+     "from": 3.0,
+     "to": 3.0,
+     "turns": {
+      "min": 1.0,
+      "max": 3.0
+     },
+     "count": {
+      "min": 2.0,
+      "max": 12.0
+     }
+    },
+    {
+     "from": 4.0,
+     "to": 5.0,
+     "turns": {
+      "min": 1.0,
+      "max": 2.0
+     },
+     "count": {
+      "min": 3.0,
+      "max": 12.0
+     }
+    },
+    {
+     "from": 6.0,
+     "to": 10.0,
+     "turns": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "count": {
+      "min": 5.0,
+      "max": 12.0
+     }
+    }
+   ]
+  },
+  "かばう": {
+   "key": "cover",
+   "weight": 157.0,
+   "scopes": [
+    "self"
+   ],
+   "vs_attr": "両方",
+   "continuous": false,
+   "params": [
+    {
+     "min": 0.0,
+     "max": 100.0,
+     "step": 1.0,
+     "n": 101,
+     "mode": "均等",
+     "item": "ダメージカット",
+     "unit": "%"
+    },
+    {
+     "min": 1.0,
+     "max": 15.0,
+     "step": 1.0,
+     "n": 15,
+     "mode": "均等",
+     "item": "継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 0.0,
+     "to": 50.0
+    },
+    {
+     "from": 51.0,
+     "to": 80.0
+    },
+    {
+     "from": 81.0,
+     "to": 95.0
+    },
+    {
+     "from": 96.0,
+     "to": 99.0
+    },
+    {
+     "from": 100.0,
+     "to": 100.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     },
+     "count": {
+      "min": 5.0,
+      "max": 12.0
+     }
+    }
+   ]
+  },
+  "かわす": {
+   "key": "cover_leader",
+   "weight": 36.0,
+   "scopes": [
+    "leader"
+   ],
+   "vs_attr": "両方",
+   "continuous": false,
+   "params": [
+    {
+     "min": 0.0,
+     "max": 100.0,
+     "step": 1.0,
+     "n": 101,
+     "mode": "均等",
+     "item": "ダメージカット",
+     "unit": "%"
+    },
+    {
+     "min": 1.0,
+     "max": 15.0,
+     "step": 1.0,
+     "n": 15,
+     "mode": "均等",
+     "item": "継続ターン",
+     "unit": "ターン"
+    }
+   ],
+   "bands": [
+    {
+     "from": 0.0,
+     "to": 50.0
+    },
+    {
+     "from": 51.0,
+     "to": 80.0
+    },
+    {
+     "from": 81.0,
+     "to": 95.0
+    },
+    {
+     "from": 96.0,
+     "to": 99.0
+    },
+    {
+     "from": 100.0,
+     "to": 100.0,
+     "turns": {
+      "min": 1.0,
+      "max": 5.0
+     },
+     "count": {
+      "min": 5.0,
+      "max": 12.0
+     }
+    }
+   ]
+  }
+ },
+ "slots": [
+  {
+   "slot": "枠1",
+   "cost_min": 0.0,
+   "cost_max": 150.0,
+   "only": [],
+   "except": []
+  },
+  {
+   "slot": "枠2",
+   "cost_min": 0.0,
+   "cost_max": 150.0,
+   "only": [],
+   "except": []
+  },
+  {
+   "slot": "枠3",
+   "cost_min": 0.0,
+   "cost_max": 150.0,
+   "only": [],
+   "except": []
+  },
+  {
+   "slot": "枠4",
+   "cost_min": 0.0,
+   "cost_max": 150.0,
+   "only": [],
+   "except": []
+  },
+  {
+   "slot": "枠5",
+   "cost_min": 0.0,
+   "cost_max": 150.0,
+   "only": [],
+   "except": []
+  }
+ ],
+ "caps": {
+  "hp": {
+   "base": 2000.0,
+   "per_cost": 300.0
+  },
+  "pw": {
+   "base": 2000.0,
+   "per_cost": 300.0
+  }
+ },
+ "estimate": {
+  "body": 367776450,
+  "attrs": 7,
+  "skill_variants": {
+   "なし": 13,
+   "攻撃": 10920000,
+   "連続": 69030,
+   "全体": 624,
+   "防御": 436560,
+   "回復": 267000,
+   "蘇生": 48600,
+   "変化": 8190,
+   "短縮": 1356,
+   "遅延": 1130,
+   "かばう": 78160,
+   "かわす": 78160
+  },
+  "total": 30658492526328450,
+  "cap_kept_ratio": 0.801615,
+  "roster_outside_caps": 0
+ }
+}

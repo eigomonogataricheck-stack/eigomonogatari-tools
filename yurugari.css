@@ -1,0 +1,40 @@
+/* ゆる狩デッキ(#page-yurugari)。クラスは yg- で始める。手順・キャラのタイル・デッキの行は tool-parts.css、ボタン・切り替え・入力欄は base.css の共通部品を使う */
+#yg-app{display:grid;gap:14px;font-size:.875rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#yg-app>*{min-width:0}
+.yg-card{padding:16px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card)}
+.yg-card h2{margin:0 0 12px;color:var(--ui-heading)}
+#yg-news{max-width:560px}
+.yg-label,.yg-note{color:var(--ui-muted);font-size:.75rem}
+.yg-note{margin:6px 0}
+.yg-note a{color:inherit}
+.yg-status{margin:10px 0 0;color:var(--ui-text)}
+.yg-status:empty{display:none}
+:is(.yg-row,.yg-field) select,.yg-field input[type=date]{min-height:36px;min-width:0;padding:7px 11px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-soft);color:var(--ui-text)}
+:is(.yg-row,.yg-field) select:focus-visible,.yg-field input[type=date]:focus-visible{border-color:var(--ui-accent);outline:3px solid var(--ui-accent-ring);outline-offset:0}
+.yg-field select{width:100%}
+.yg-gap{margin-top:12px}
+.yg-bar{display:block;width:100%;height:6px;margin-top:12px;accent-color:var(--ui-accent)}
+.yg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-bottom:12px}
+.yg-field{display:grid;align-content:start;gap:5px;min-width:0}
+.yg-field input{width:100%;min-height:36px;padding:7px 11px}
+.yg-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.yg-field .yg-row .reset-btn{min-width:52px;min-height:36px}
+.yg-grow{flex:1 1 160px;min-width:0}
+#yg-app input[type=search]{padding:7px 11px}
+.yg-check{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.yg-check input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--ui-accent)}
+.yg-card>details{margin-top:12px;border-top:1px solid var(--ui-line)}
+.yg-card>details[open]{padding-bottom:14px}
+.yg-card>details>summary{padding:11px 0;color:var(--ui-heading);cursor:pointer}
+.yg-card details .yg-row{margin:8px 0}
+.yg-run{padding-top:14px;border-top:1px solid var(--ui-line)}
+.yg-run :is(.primary,.reset-btn){min-width:132px;min-height:40px}
+.yg-name{color:var(--ui-heading)}
+/* 押した敵の説明。一覧が長いので、画面の下に張り付けておく */
+.yg-info:not([hidden]){position:sticky;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
+.yg-info .tp-tile{flex:none;width:52px;padding:0}
+@media(max-width:640px){
+ .yg-card{padding:12px}
+ .yg-fields{grid-template-columns:minmax(0,1fr)}
+ .yg-info:not([hidden]){bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 8px)}
+}

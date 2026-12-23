@@ -1,6 +1,5 @@
 /* 対戦の遊び方(完全再現版):
- * - 指定デッキの表示(ConfirmTGEventChallenge) → 対戦画面(ScreenTGEventBattle) を
- *   APK のプレハブ・画像・実機録画座標どおりに再現。
+ * - 指定デッキの表示 → 対戦画面 を、実機の録画の座標どおりに再現。
  * - 対戦の計算・スキル・かばう・蘇生・交代・おばけ・狙い抽選はすべて仮想対戦と同じ
  *   Rust WASM エンジン(EigoBattle.Battle)で解く。手書きの簡易計算は使わない。
  * - 自分の狙いはタップするまで未指定(線なし)。味方・敵の狙い線は回答中に順次表示する。
@@ -31,7 +30,7 @@ const QUIZ=[
  ['book','本','机','ペン','かばん',['desk','pen','bag']]
 ];
 
-/* APK metadata[6871] (TGEVENT_CHAT_A / 対戦中) 36個を A/B/C 各12個で表示 */
+/* 対戦中のチャット 36個を A/B/C 各12個で表示 */
 const CHAT_PAGES={
  A:['Help!','Let\'s go!','Eiigo!','Thanks!','It\'s OK!','Sorry!','Nice!','GoodJob!','Cool!','I love it!','Nice try!','All is well!'],
  B:['Skill!','Wait!','Target!','Faster','Slower','To','1','2','3','4','5','Please♡'],
@@ -171,9 +170,6 @@ function effIcon(kind,data){
  if(kind==='heal'||kind==='regen')return 'SkillHP';
  if(kind==='color_change')return 'hen_1';
  return null;
-}
-function skillWord(kind){
- return{atk_up:'攻撃',multi_attack:'連続',all_attack:'全体',shield:'防御',def_up:'防御',cover:'かばう',heal:'回復',revive:'蘇生',color_change:'変化',shorten:'短縮',delay:'遅延'}[kind]||'スキル';
 }
 function skillGrad(kind){
  if(kind==='multi_attack'||kind==='all_attack')return 'red';
@@ -336,7 +332,7 @@ function build(){
 }
 function fit(){const w=root.querySelector('.tg-stagewrap');if(!w)return;const s=w.clientWidth/720;w.style.height=1280*s+'px';stage.style.transform=`scale(${s})`}
 
-/* ---------- 指定デッキの表示 → 対戦開始(ConfirmTGEventChallenge) ---------- */
+/* ---------- 指定デッキの表示 → 対戦開始 ---------- */
 function miniIconHTML(cid,size=104){
  const c=BYID.get(cid);
  const ix=ATTR_IX[attrStrOf(c.attrs)]||1;
@@ -506,7 +502,7 @@ function talk(id,text,ms=1500){
  d._t=after(()=>{d.classList.remove('is-on');card.classList.remove('has-talk')},ms);
 }
 
-/* ---------- 説明枠(EffectTutorial) ---------- */
+/* ---------- 説明枠 ---------- */
 async function guide(text,o={}){
  recText(o.scene||(stage&&stage.dataset.chap)||'guide',text);
  const g=$('.tg-guide');
@@ -1376,7 +1372,7 @@ async function demoSurvive(){
  });
 }
 
-/* 第2部-5: チャット(APK PartTGEventComment の見た目・並び・TGEVENT_CHAT_A を再現) */
+/* 第2部-5: チャット(実機の見た目・並びを再現) */
 function renderChatModal(pageKey){
  const mod=$('.tg-modal');
  const list=CHAT_PAGES[pageKey]||CHAT_PAGES.B;

@@ -1,6 +1,6 @@
 /* 計算機の「まとめて計算」 */
 #calcKind{margin:0 0 14px}
-#page-calculator.multi-on .panel>:not(#calcKind):not(#calcMulti){display:none}
+#page-calculator.multi-on .panel>:not(#cmHead):not(#calcKind):not(#calcMulti){display:none}
 .cm-card{margin:0 0 12px;padding:14px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
 #cmResult{scroll-margin-top:70px}
 .cm-card h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--ui-heading);font-size:1rem;font-weight:500}

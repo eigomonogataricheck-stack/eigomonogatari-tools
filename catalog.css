@@ -95,7 +95,7 @@
 /* 一覧の右下に置く「絞り込み設定」。一覧が短くても下に寄せる */
 .char-filter-results{display:flex;flex-direction:column;min-height:55dvh}
 .char-filter-fab{position:sticky;bottom:16px;z-index:5;align-self:flex-end;width:auto;min-height:48px;margin:auto 0 0;padding:0 20px;box-shadow:var(--ui-shadow-card)}
-@media(max-width:640px){#page-zukan .char-filter-fab{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 12px)}}
+@media(max-width:640px){:is(#page-zukan,#page-assets) .char-filter-fab{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 12px)}}
 .zukan-filter-reset{margin:0;padding:9px 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-text-sub);font-weight:500}
 .zukan-filter-reset:hover{background:var(--ui-hover)}
 /* 条件の画面は一覧と同じく、下の帯(並び順と実行)を画面の下に寄せる */
@@ -202,7 +202,7 @@
  .char-filter-apply{flex:1 1 auto}
 }
 /* スマホは下のタブの上に止める(タブに「この条件でキャラを表示」が隠れないように) */
-@media(max-width:640px){#page-zukan .zukan-filter-footer{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 9px)}}
+@media(max-width:640px){:is(#page-zukan,#page-assets) .zukan-filter-footer{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 9px)}}
 @media(prefers-reduced-motion:no-preference){
  .char-filter:not([hidden]),.char-filter-results:not([hidden]){animation:ui-fade .22s ease-out both}
  .check-options span,.segmented-switch span,.skill-attribute-options span{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
@@ -266,6 +266,7 @@
  .picker-side .picker-title-row{padding:6px 8px}
 }
 .picker-title-row{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+.picker-title-row #pickerClear{margin:0 8px 0 auto}
 .picker-title-row h2{margin:0;color:var(--ui-heading);font-size:1rem;font-weight:500}
 .picker-layout{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
 .picker-content{flex:1 1 auto;min-width:0;min-height:0;padding:8px 12px 22px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -298,7 +299,6 @@
 .stats>div b{color:var(--accent)}
 .stats-limit{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ui-text-sub);font-weight:500}
 .stats-limit .coop-styled-select{width:9.5em;max-width:65%}
-.stats-note{margin:0;color:var(--ui-muted);font-size:0.90rem}
 .detail-zukan{margin-top:12px;display:flex;justify-content:center}
 /* 図鑑風画像の小窓(1枚表示・まとめて保存) */
 .zimg-bulk{margin:0 0 0 auto;font-size:0.84rem}
@@ -358,3 +358,16 @@
 .zk-card.is-marquee-hit{border-radius:8px;background:var(--ui-soft);box-shadow:inset 0 0 0 2px var(--ui-accent-hover)}
 .pk-marquee{position:fixed;z-index:200;pointer-events:none;border:2px solid var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 16%,transparent);border-radius:4px}
 body.pk-marquee-selecting,body.pk-marquee-selecting *{user-select:none}
+
+/* ===== キャラ資産(持っているキャラと凸。動きは assets.js) ===== */
+.assets-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.assets-bar .ui-switch{flex:0 1 280px;min-height:38px}
+.assets-bar .ui-switch button{font-size:.8rem}
+.asset-card{display:grid;align-content:start;gap:4px;min-width:0}
+.asset-pic{display:grid;justify-items:center;gap:3px;width:100%;min-width:0;margin:0;padding:0;border:0;background:transparent;color:var(--ui-text);text-align:center}
+.asset-pic .char-icon-frame{width:min(64px,100%);height:auto;aspect-ratio:1}
+.asset-pic small{display:-webkit-box;max-width:100%;overflow:hidden;min-height:2.5em;font-size:.72rem;line-height:1.25;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.asset-card:not(.is-on) .asset-pic{opacity:.45;filter:grayscale(.7)}
+.asset-card .mini-reset,.asset-card select{width:100%;min-width:0;min-height:30px;margin:0;padding:2px;font-size:.72rem}
+.asset-card select{border:1px solid var(--ui-line);border-radius:6px;background:var(--ui-soft);color:var(--ui-text)}
+.asset-card select:disabled{opacity:.5}

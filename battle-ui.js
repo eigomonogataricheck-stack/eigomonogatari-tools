@@ -134,7 +134,6 @@ function autoDecks(opt, setup, only) {
   }
   return short;
 }
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 const $ = (s) => document.querySelector(s);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const n1 = (x) => Number(x).toLocaleString("ja-JP", { maximumFractionDigits: 1 });
@@ -156,8 +155,8 @@ function frameOf(attrs) {   // 枠の色の種類(2色は 右上=先の属性・
 /* HPバー: 通常分(最大HPまで)と、最大HPを超えた分(回復で最大HPの2倍まで増える)の幅(%) */
 function hpW(hp, mx) { mx = mx || 1; return [Math.max(0, Math.min(100, (hp / mx) * 100)), Math.max(0, Math.min(100, ((hp - mx) / mx) * 100))]; }
 function hpBarHTML(hp, mx) { const [a, b] = hpW(hp, mx); return `<div class="hp" title="${n1(hp)} / ${n1(mx)}"><i style="width:${a}%"></i><b style="width:${b}%"></b></div>`; }
-/* 実機 BasePartAllyController.RecoverGage / DamageGage(iTween.ScaleTo、合計1.0秒): 回復は通常分 → 超えた分、ダメージは超えた分 → 通常分の順に、
-   HPの量に比例した時間で動かす(CalBaseHpHeelTime / CalExtraHpDamageTime) */
+/* HPバーの動き(合計1.0秒): 回復は通常分 → 超えた分、ダメージは超えた分 → 通常分の順に、
+   HPの量に比例した時間で動かす */
 function setHpBar(el, hp, mx, anim = true) {
   if (!el) return false;
   const i = el.querySelector("i"), b = el.querySelector("b"); if (!i || !b) return false;
@@ -165,7 +164,7 @@ function setHpBar(el, hp, mx, anim = true) {
   el.title = `${n1(hp)} / ${n1(mx)}`;
   const da = Math.abs(na - oa), db = Math.abs(nb - ob), tot = da + db; if (tot < 1e-6) return false;
   if (!anim) { i.style.transition = b.style.transition = "none"; i.style.width = na + "%"; b.style.width = nb + "%"; return true; }
-  const T = 1.0, ta = (T * da) / tot, tb = (T * db) / tot, up = na + nb > oa + ob, ez = "cubic-bezier(.19,1,.22,1)";   // iTween 既定の easeOutExpo
+  const T = 1.0, ta = (T * da) / tot, tb = (T * db) / tot, up = na + nb > oa + ob, ez = "cubic-bezier(.19,1,.22,1)";   // 終わりをゆっくりにする
   const [f, tf, g, tg] = up ? [i, ta, b, tb] : [b, tb, i, ta];
   f.style.transition = `width ${tf}s ${ez}`; g.style.transition = `width ${tg}s ${ez} ${tf}s`;
   i.style.width = na + "%"; b.style.width = nb + "%";
@@ -247,7 +246,6 @@ function load() {
 }
 /* 画像はIndexedDBに保存(読み込みは一度だけ) */
 const imgDB = () => new Promise((res, rej) => { try { const r = indexedDB.open("eigo-battle-img", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
-async function imgStore(files) { try { const db = await imgDB(), tx = db.transaction("img", "readwrite"); for (const [id, f] of files) tx.objectStore("img").put(f, id); } catch (e) {} }
 async function imgRestore() { try { const db = await imgDB(), q = db.transaction("img").objectStore("img"), keys = await new Promise((r) => { const x = q.getAllKeys(); x.onsuccess = () => r(x.result); }), vals = await new Promise((r) => { const x = q.getAll(); x.onsuccess = () => r(x.result); });
   keys.forEach((k, i) => S.imgs.set(Number(k), URL.createObjectURL(vals[i]))); if (keys.length) render(); } catch (e) {} }
 function toast(msg) { const t = $("#battleToast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 2200); }
@@ -343,28 +341,19 @@ async function autoRun() {
   S.autorun = false; render();
 }
 
-/* 攻撃演出(参考: CharactorBaseModel.AttackEach → EffectManager.Show → EffectAttackController.Set → 着弾で DamageEffect/死亡演出。
-   攻撃キャラの属性ごとのエフェクトが相手へ飛び、着弾でHPが減る。IsSkipBattleAnim で省略可能) */
-const FX_COL = { 火: "#e5484d", 水: "#2f7de1", 風: "#2fa866" };
+/* 攻撃演出。
+   攻撃キャラの属性ごとのエフェクトが相手へ飛び、着弾でHPが減る。設定で省略可能 */
 function fxOn() { try { return localStorage.getItem("eigo2-fx") !== "off"; } catch (e) { return true; } }
-// 着弾のダメージエフェクト: 実機では設定 AttackEffectSetting が ON だと表示しない(送られた録画はこの状態)。既定は OFF
+// 着弾のダメージエフェクト: 設定で表示しないようにできる
 function fxDmgOn() { try { return localStorage.getItem("eigo2-fxdmg") !== "off"; } catch (e) { return true; } }
-// 高速対戦: 実機の特別ルール「高速」(BattleInfo.IsSpeedyRule = イベント設定 speedy)→ CreateBattleRoomInfo.skillEffectSkip → skipSkillAnim。
+// 高速対戦: 実機の特別ルール「高速」。
 // 対戦で変わるのはスキル演出だけ(カットインなし・1人0.3秒)。既定は高速対戦。OFF にすると通常対戦(カットインあり)
 function speedyOn() { try { return localStorage.getItem("eigo2-speedy") !== "off"; } catch (e) { return true; } }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function skipAnim() { fxCleanup(); S.anim = null; render(); }
-function cardCenter(pid) { const el = document.querySelector(`#board .card[data-pid="${pid}"] .pt .tile`) || document.querySelector(`#board .card[data-pid="${pid}"] .pt`), bd = $("#board"); if (!el || !bd) return null; const r = el.getBoundingClientRect(), q = bd.getBoundingClientRect(); return { x: r.left + r.width / 2 - q.left, y: r.top + r.height / 2 - q.top, el }; }
-/* ---- 実機の対戦攻撃演出(libil2cpp.so / プレハブの値をそのまま使用) ----
-   ScreenTGEventBattleController.<AllyAttack> : 攻撃ごとに EffectManager.Show("EffectAttack", 攻撃側.effectAttacBeforeAnchor)
-     → EffectAttackController.SetTGEvent(属性, 相手, ダメージ, 番号k)
-   SetTGEvent: 0.15×k 秒待つ → "EffectElementCharge"+属性+"Ally" を attackBeforeAnchor に、"EffectBullet"+属性 を bulletAnchor に表示
-   チャージの EffectController.lifeTime=0.8秒 → AutoDelete → LunchBullet: 弾が相手の getTargetAnchor へ bulletTime=0.3秒で等速直線移動
-   0.3秒後 OnFinishAttack → 相手 OnDamage(iTween.ShakePosition x10 y10 1秒, 数値, EffectManager.ShowDamageEffect を damageAnchor へ) → EffectAttack 消去
-   ShowDamageEffect: "EffectDamage/EffectDamage"+属性+"_"+レベル(ダメージ <100,<500,<1500,<3000,<5000,<10000,<20000,<50000,<100000 → 1〜9、以上10)、lifeTime 1.5秒
-   撃破: OnDie → "EffectIconDie"(灰色の六芒星 → 0.5秒から星と粒子、1秒で消去)
-   座標(PartTGEventAlly、カード=120単位、左下原点): effectAttacBeforeAnchor (60,200) 縮尺0.5 / getTargetAnchor (60,60) / damageAnchor (60,0)
-   UI Root(2D) の縮尺 1/640 → ワールド1単位 = 640単位。パーティクルの大きさはワールド単位(スケーリングモード Shape) */
+/* ---- 実機の対戦攻撃演出に合わせた動き ----
+   攻撃ごとに0.15秒ずつずらして、ためる(0.8秒)→ 弾が相手へまっすぐ飛ぶ(0.3秒)→ 数字と揺れ(1秒)。ダメージの大きさで絵が10段階に変わる(1.5秒)。撃破は1秒で消える。
+   大きさは、カード=120単位、画面1単位=640単位で数える */
 const FXK = 1 / 640, FX_CHARGE = 0.8, FX_BULLET_T = 0.3, FX_GAP = 0.15, FX_DMG_LIFE = 1.5;
 async function playAnim(events, preAttrs, tk, log) {
   const bd = $("#board"); if (!bd) return;
@@ -385,26 +374,25 @@ async function playAnim(events, preAttrs, tk, log) {
       const cd = card(pid); if (!cd) continue;
       const tile = cd.querySelector(".pt .tile"), f = frameOf(c.attrs); if (tile) tile.className = tile.className.replace(/f-\S+/, "f-" + f);
       if (tile && c.hp > 0 && tile.classList.contains("dead")) tile.classList.remove("dead");   // 蘇生
-      if (setHpBar(cd.querySelector(".hp"), c.hp, c.max_hp)) tile?.classList.add("healfx");   // 回復(OnRecovery → RecoverGage)
+      if (setHpBar(cd.querySelector(".hp"), c.hp, c.max_hp)) tile?.classList.add("healfx");   // 回復
       const m = cd.querySelector(".skmark"); if (m && !m.classList.contains("used") && !m.classList.contains("gone")) { const old = m.textContent; m.textContent = c.count; m.classList.remove("wait", "rdy"); if (!m.classList.contains("on")) m.classList.add(c.count <= 0 ? "rdy" : "wait"); if (String(c.count) !== old) m.classList.add("cntfx"); }
     }
   };
-  /* ---- スキル演出(実機 libil2cpp.so の ScreenTGEventBattleController.ShowSkillEffect / ShowResultEffect / AllyAttack /
-     NotifySkillCountDown、EffectTagCharactorSkillController、EffectTagCountDownSkillController の処理と秒数そのまま) ----
+  /* ---- スキル演出(実機の順番と秒数に合わせる) ----
      出る場面: 短縮 = 押した時点(この画面ではターン実行の最初) → 回答後: 色変 → 遅延 → 攻撃前: 継続回復の反映 → 回復 → 攻撃UP → 連撃
        → 全体攻撃 → シールド → かばう → 攻撃 → 攻撃後: 蘇生
-     1人ずつ: キャラの上に「スキル名!」(ShowMessage) とカットイン(カード画像・説明)。場面の最初は1.0秒待ってから開く(skillEffect が未作成)。
-       最初の人(Open): 0.2秒で開き、0.8秒で効果を反映、1.4秒で次の人へ。2人目から(Next): 0.8秒で反映、1.2秒で次へ。場面の最後に0.2秒で閉じる。
+     1人ずつ: キャラの上に「スキル名!」とカットイン(カード画像・説明)。場面の最初は1.0秒待ってから開く。
+       最初の人: 0.2秒で開き、0.8秒で効果を反映、1.4秒で次の人へ。2人目から: 0.8秒で反映、1.2秒で次へ。場面の最後に0.2秒で閉じる。
        短縮は専用のカットイン(1人ごとに1.0秒待ち → 2.0秒で反映)。
-       反映(コールバック → ExecuteSkill)で、そのキャラのスキル使用マークを消し(NotifySkillRemove)、カウントを隠す(HideCount)。
-     高速対戦(特別ルール「高速」→ skipSkillAnim)のときは、カットインも1.0秒の待ちもなく、「種類名!」→ 0.3秒で反映、を1人ずつ。
-     種類名は実機の文字データ(OneEventSkillTypeExtend.GetName → LocalizeFacade.GetText)のとおり。 */
+       反映で、そのキャラのスキル使用マークを消し、カウントを隠す。
+     高速対戦(特別ルール「高速」)のときは、カットインも1.0秒の待ちもなく、「種類名!」→ 0.3秒で反映、を1人ずつ。
+     種類名は実機の表示のとおり。 */
   const SK = { lead: 1.0, open: 1.4, next: 1.2, hit: 0.8, close: 0.2, openT: 0.2, cd: 2.0, skip: 0.3 };
   const skip = speedyOn();
   const SK_NAME = { atk_up: "攻撃", multi_attack: "連続", all_attack: "全体", shield: "防御", def_up: "防御", heal: "回復", revive: "蘇生", color_change: "変化", shorten: "短縮", delay: "遅延", cover: "かばう" };
   const nextEv = (e) => events[events.indexOf(e) + 1] || {};
   const kindOf = (e) => { const n = nextEv(e); return n.kind === "effect" ? n.effect : n.kind; };   // そのスキルが発動した場面(直後の効果の記録)
-  const P2 = { heal: 0, atk_up: 1, multi_attack: 2, all_attack: 3, shield: 4, def_up: 4, cover: 5 };   // 実機 AllyAttack の表示順
+  const P2 = { heal: 0, atk_up: 1, multi_attack: 2, all_attack: 3, shield: 4, def_up: 4, cover: 5 };   // 実機の表示順
   const ph = [[], [], [], []];
   for (const e of events) if (e.kind === "skill_used" && e.pid) { const k = kindOf(e); ph[k === "shorten" ? 0 : k === "color_change" || k === "delay" ? 1 : k === "revive" ? 3 : 2].push(e); }
   ph[2].sort((a, b) => (P2[kindOf(a)] ?? 9) - (P2[kindOf(b)] ?? 9) || events.indexOf(a) - events.indexOf(b));
@@ -414,7 +402,7 @@ async function playAnim(events, preAttrs, tk, log) {
     const m = card(e.pid)?.querySelector(".pt .skmark"); if (m) { m.classList.add("gone"); m.style.visibility = "hidden"; }
   };
   const skl = () => { let l = document.getElementById("skfx"); if (!l) { l = document.createElement("div"); l.id = "skfx"; document.getElementById("page-battle").append(l); } return l; };
-  const msg = (e) => {   // キャラの上の「スキル名!」(AnimationMessage)
+  const msg = (e) => {   // キャラの上の「スキル名!」
     const pt = card(e.pid)?.querySelector(".pt"); if (!pt) return;
     const r = pt.getBoundingClientRect(), b = document.createElement("div"); b.className = "skmsg"; b.textContent = (SK_NAME[kindOf(e)] || EFF_NAME[kindOf(e)] || "スキル") + "!";
     b.style.left = r.left + r.width / 2 + "px"; b.style.top = r.top + r.height * 0.15 + "px"; skl().append(b);
@@ -423,12 +411,12 @@ async function playAnim(events, preAttrs, tk, log) {
   const cutBody = (e) => { const c = BYID.get(e.cid) || {}; return [tileHTML(e.cid, c.attrs || []), `<b>${esc(c.n || e.pid)}</b><span>${esc((c.sk && c.sk.name) || "")}</span>`]; };
   const panel = {
     el: null,
-    open(e) {   // Open → OpenCo: 背景を openTime(0.2秒)で縦に開く
+    open(e) {   // 開く: 背景を0.2秒で縦に開く
       const [tl, tx] = cutBody(e), el = document.createElement("div"); el.className = "skcut";
       el.innerHTML = `<div class="skc-card">${tl}</div><div class="skc-tx">${tx}</div>`; skl().append(el); this.el = el;
       el.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: SK.openT * 1000, fill: "forwards" });
     },
-    next(e) {   // Next → NextCo: 文字を0.1秒で縮め、次のカードを0.2秒で右から入れ、文字を差し替えて0.1秒で戻す
+    next(e) {   // 次の人へ: 文字を0.1秒で縮め、次のカードを0.2秒で右から入れ、文字を差し替えて0.1秒で戻す
       if (!this.el) return this.open(e);
       const [tl, tx] = cutBody(e), box = this.el.querySelector(".skc-card"), txt = this.el.querySelector(".skc-tx"), old = box.firstElementChild;
       box.insertAdjacentHTML("beforeend", tl); const nw = box.lastElementChild;
@@ -437,12 +425,12 @@ async function playAnim(events, preAttrs, tk, log) {
       txt.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }], { duration: 100, fill: "forwards" }).finished.then(() => {
         txt.innerHTML = tx; txt.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 100, fill: "forwards" }); }).catch(() => {});
     },
-    close() {   // Close: closeTime(0.2秒)で縦に閉じる → Finish で消す
+    close() {   // 閉じる: 0.2秒で縦に閉じて消す
       const el = this.el; this.el = null; if (!el) return;
       el.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }], { duration: SK.close * 1000, fill: "forwards" }).finished.then(() => el.remove()).catch(() => {});
     },
   };
-  const cdCut = (e) => {   // 短縮のカットイン(EffectTagCountDownSkill の cutinanim。2.0秒)
+  const cdCut = (e) => {   // 短縮のカットイン(2.0秒)
     const [tl, tx] = cutBody(e), el = document.createElement("div"); el.className = "skcut cd";
     el.innerHTML = `<div class="skc-card">${tl}</div><div class="skc-tx">${tx}</div>`; skl().append(el);
     el.animate([{ transform: "translateX(100vw)", opacity: 0 }, { transform: "translateX(0)", opacity: 1, offset: .12 }, { transform: "translateX(0)", opacity: 1, offset: .88 }, { transform: "translateX(-100vw)", opacity: 0 }], { duration: SK.cd * 1000, fill: "forwards" }).finished.then(() => el.remove()).catch(() => {});
@@ -466,7 +454,7 @@ async function playAnim(events, preAttrs, tk, log) {
     const m = card(e.pid)?.querySelector(".pt .skmark"); if (m && !m.classList.contains("gone")) { m.classList.remove("on"); m.classList.add("wait"); }
   }
   const rg = events.map((e, i) => (e.kind === "regen" ? i : -1)).filter((i) => i >= 0);
-  if (rg.length && log && log.regen_snap) { apply(log.regen_snap); lastIx = Math.max(lastIx, rg[rg.length - 1]); }   // 継続回復(ApplyContinuousHeel)は攻撃前のスキルより先
+  if (rg.length && log && log.regen_snap) { apply(log.regen_snap); lastIx = Math.max(lastIx, rg[rg.length - 1]); }   // 継続回復は攻撃前のスキルより先
   if (!(await runPhase(ph[2]))) return;         // 攻撃前: 回復 → 攻撃UP → 連撃 → 全体攻撃 → シールド → かばう
   const atks = events.filter((e) => e.kind === "attack");
   const geo = (pid) => {
@@ -483,20 +471,20 @@ async function playAnim(events, preAttrs, tk, log) {
     await sleep(t0 * 1000); if (!live()) return;
     if (efx) {
       const ppw = A.ppu / FXK, bx = A.x, by = A.y + A.dir * 140 * A.ppu, sc = FXK * 0.5;
-      const tx = T.x, ty = T.y; // getTargetAnchor = カード中心
+      const tx = T.x, ty = T.y; // カードの中心
       EFX.play("EffectElementCharge" + nm + "Ally", bx, by, ppw, sc, { life: FX_CHARGE });
       EFX.play("EffectBullet" + nm, bx, by, ppw, sc, { life: FX_CHARGE + FX_BULLET_T, path: (s) => {
         const u = Math.max(0, Math.min(1, (s - FX_CHARGE) / FX_BULLET_T)); return { x: bx + (tx - bx) * u, y: by + (ty - by) * u }; } });
     }
     await sleep((FX_CHARGE + FX_BULLET_T) * 1000); if (!live()) return;
-    // 着弾: OnDamage
+    // 着弾
     fxShake(T.el, 10 * T.ppu, 1000);
     if (efx && fxDmgOn()) EFX.play("EffectDamage" + nm + "_" + fxLevel(e.damage), T.x, T.y - T.dir * 60 * T.ppu, T.ppu / FXK, FXK, { life: FX_DMG_LIFE });
     const mult = e.calc?.attr ?? 1, num = document.createElement("div"); num.className = "fxnum";
     num.style.cssText = `left:${T.x}px;top:${T.y}px;font-size:${Math.max(14, 34 * T.ppu)}px`;
     num.textContent = Math.round(e.damage).toLocaleString(); if (mult !== 1) num.title = mult > 1 ? "弱点" : "耐性"; fxNums().append(num);
     num.animate([{ transform: "translate(-50%,-50%) scale(1.4)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .12 }, { transform: "translate(-50%,-80%)", opacity: 1, offset: .8 }, { transform: "translate(-50%,-90%)", opacity: 0 }], { duration: 1000, fill: "forwards" }).finished.then(() => num.remove()).catch(() => {});
-    setHpBar(document.querySelector(`#board .card[data-pid="${tpid}"] .hp`), e.calc.hp_after, e.calc?.max_hp || 1);   // OnDamage → DamageGage
+    setHpBar(document.querySelector(`#board .card[data-pid="${tpid}"] .hp`), e.calc.hp_after, e.calc?.max_hp || 1);   // ダメージでHPバーを減らす
     if (e.killed) {
       T.el.classList.add("dead");
       if (efx) EFX.play("EffectIconDie", T.x, T.y, T.ppu / FXK, FXK, { life: 1.0, anim: fxIconDieAnim });
@@ -505,17 +493,17 @@ async function playAnim(events, preAttrs, tk, log) {
   })());
   await Promise.all(jobs);
   if (!live()) return;
-  if (!(await runPhase(ph[3]))) return;         // 攻撃後: 蘇生(FireSkillAfterEnemyAttack)
+  if (!(await runPhase(ph[3]))) return;         // 攻撃後: 蘇生
   if (live()) { fxCleanup(); S.anim = null; render(); }
 }
-// EffectIconDie のアニメーション(IconDeath クリップ: IconDie α 1→0 (0.5〜1秒)、DeathStar 0.5秒から表示し0.667〜1秒で消える、粒子は0.5〜1秒)
+// 撃破の動き(絵は0.5〜1秒で薄くなり、星と粒子は0.5秒から1秒まで)
 function fxIconDieAnim(I, t) {
   const n1 = EFX.node(I, "IconDie"), n2 = EFX.node(I, "DeathStar"), n3 = EFX.node(I, "Particle System");
   if (n1) n1.alpha = t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) / 0.5);
   if (n2) { n2.active = t >= 0.5; n2.alpha = t < 0.667 ? 1 : Math.max(0, 1 - (t - 0.667) / 0.333); }
   if (n3) { const on = t >= 0.5 && t < 1; if (on && !n3.active) { n3.active = true; n3.playing = true; n3.emitting = true; n3.t = 0; n3.started = false; n3.done = false; } if (!on) n3.active = false; }
 }
-// iTween.ShakePosition(x, y, time, islocal): 振幅は時間とともに0へ
+// 揺れ: 振幅は時間とともに0へ
 function fxShake(el, amp, ms) {
   const k = [], n = 20; for (let i = 0; i <= n; i++) { const a = amp * (1 - i / n); k.push({ transform: `translate(${((Math.random() * 2 - 1) * a).toFixed(1)}px,${((Math.random() * 2 - 1) * a).toFixed(1)}px)` }); }
   k[n] = { transform: "translate(0,0)" };
@@ -528,7 +516,6 @@ function fxAttrName(a) {
   return s.has("水") ? "Water" : s.has("風") ? "Wind" : "Fire";
 }
 function fxLevel(d) { const th = [100, 500, 1500, 3000, 5000, 10000, 20000, 50000, 100000]; for (let i = 0; i < th.length; i++) if (d < th[i]) return i + 1; return 10; }
-function fxUnit(w) { return Math.max(40, w * 1.7); } // 1ユニット=キャラ画像幅の1.7倍(実機録画のカード幅と爆発の大きさの比から)
 function fxNums() { let n = document.getElementById("fxnums"); if (!n) { n = document.createElement("div"); n.id = "fxnums"; document.getElementById("page-battle").append(n); } return n; }
 function fxVeil(on) { let v = document.getElementById("fxveil"); if (!v) { v = document.createElement("div"); v.id = "fxveil"; document.body.append(v); } requestAnimationFrame(() => { v.style.opacity = on ? 1 : 0; }); }
 function fxCleanup() { try { window.EFX && EFX.clear(); } catch (e) {} document.body.classList.remove("fxon"); for (const id of ["fxveil", "fxnums", "skfx"]) document.getElementById(id)?.remove(); }
@@ -543,19 +530,19 @@ function renderSelect() {
           <div class="tg"><label title="補正"><input type="checkbox" data-c="theme" ${c.theme ? "checked" : ""}>補正${c.theme ? "ON" : "OFF"}</label></div></div>`
         : `<div class="slotwrap" data-ci="${ci}"><button class="tile empty" data-act="addc" aria-label="キャラを追加" ${dr}>＋</button></div>`; }).join("")}</div>
         <div class="popts"><label class="field">レベル <select data-f="level">${LEVELS.map((l) => `<option ${p.level === l ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-          <label class="field"><input type="checkbox" data-f="self_mode" ${p.self_mode ? "checked" : ""}> 自力×1.2</label>
+          <span class="bt-self"><input type="checkbox" data-f="self_mode" data-switch="自力（×1.2）/他力（×1.0）" aria-label="自力" ${p.self_mode ? "checked" : ""}></span>
           <button class="mini-reset" data-act="autoone">自動生成</button></div></div></div>`).join("")}
   </section>`;
   const au = S.auto;
+  const ready = [...S.setup.A, ...S.setup.B].every((p) => p.deck.some(Boolean));   // 目立つボタンは、次にすることの1つだけ
   const bandCap = (BANDS.find((x) => x[0] === au.band) || BANDS[2])[1];
-  const envOn = GEN.usesEnv(Math.max(0, SHIBARI.findIndex((x) => x[0] === au.shibari)), Math.max(0, BANDS.findIndex((x) => x[0] === au.band)));
   const autoPanel = `<section class="bt-card"><div class="row"><h2>キャラ生成</h2></div>
-    <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛り</span><div class="chips lg">${chips(SHIBARI.map((x) => x[0]), au.shibari, "shibari")}</div></div>
-    <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛りコスト</span><div class="chips lg">${BANDS.map(([n, , r]) => `<button class="chip ${n === au.band ? "on" : ""}" data-act="band" data-v="${n}">${n}<span style="font-weight:400">(${r})</span></button>`).join("")}</div></div>
-    <div class="row" style="margin-top:8px"><button class="primary" data-act="autoall">キャラ生成</button>
+    <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛り</span><div class="chips" role="group" aria-label="縛り">${SHIBARI.map(([n], i) => `<button type="button" class="reset-btn tp-attr" data-act="shibari" data-v="${n}" aria-label="${i ? [...n].join("と") : "なし"}" aria-pressed="${n === au.shibari}">${i ? `<img src="chara/ui/attr${i}.png" alt="" width="28" height="28">` : "なし"}</button>`).join("")}</div></div>
+    <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛りコスト</span><div class="chips" role="group" aria-label="縛りコスト">${BANDS.map(([n, , r]) => `<button type="button" class="reset-btn" data-act="band" data-v="${n}" aria-pressed="${n === au.band}">${n}(${r})</button>`).join("")}</div></div>
+    <div class="row" style="margin-top:8px"><button class="${ready ? "reset-btn" : "primary"}" data-act="autoall">キャラ生成</button>
       <span class="muted">どのデッキも、合計コストは ${bandCap} 以下です。押すたびに別のデッキになります。各プレイヤーの「自動生成」で1人分だけ作り直せます。</span></div></section>`;
   return `${autoPanel}<div class="cols">${team("A")}${team("B")}</div>
-  <section class="bt-card"><div class="row"><button class="primary" data-act="start">この編成で対戦を始める</button>
+  <section class="bt-card"><div class="row"><button class="${ready ? "primary" : "reset-btn"}" data-act="start">この編成で対戦を始める</button>
     <span class="muted">リーダーは各チームの先頭(A1/B1)です。</span></div></section>`;
 }
 
@@ -885,12 +872,6 @@ document.getElementById("pickerDeck")?.addEventListener("click", (ev) => {
   pk.sel = pk.sel === i ? null : i; renderPickerDeck();
 });
 /* ---------- 入出力 ---------- */
-function ioHTML() {
-  return `<div class="overlay"><div class="modal" role="dialog" aria-label="編成のJSON"><div class="mh"><div class="row"><h2>編成のJSON</h2><span class="grow"></span><button class="mini-reset" data-act="closeio">閉じる</button></div>
-    <div class="muted">コピーして保存できます。貼り付けて「読み込む」と編成を置き換えます。</div></div>
-    <div class="mb"><textarea id="iotext" spellcheck="false">${esc(S.io)}</textarea>
-      <div class="row" style="margin-top:8px"><button class="reset-btn" data-act="iocopy">コピー</button><button class="primary" data-act="ioload">読み込む</button></div></div></div></div>`;
-}
 
 /* ---------- 描画 ---------- */
 let rendering = false, again = false;
@@ -907,7 +888,9 @@ function renderNow() {
     `<button type="button" class="${S.tab === k ? "active" : ""}" role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${l}</button>`).join("");
   $("#battleApp").innerHTML = S.tab === "select" ? renderSelect() : S.tab === "battle" ? renderBattle() : renderHistory();
   $("#battleModal").innerHTML = S.fx && S.battle ? fxHTML() : S.skc && S.battle ? skcHTML() : "";
-    window.scrollTo(0, keep);
+  $("#battleApp").querySelectorAll("select").forEach(calculatorSyncStyledSelect);
+  $("#battleApp").querySelectorAll("input[data-switch]").forEach(uiBuildSwitch);
+  window.scrollTo(0, keep);
   if (S.tab === "battle") requestAnimationFrame(drawTargets);
   save();
 }
