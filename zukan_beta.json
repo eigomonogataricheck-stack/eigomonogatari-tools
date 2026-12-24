@@ -1,6 +1,6 @@
 {
   "schemaVersion": 5,
-  "generatedAt": "2026-12-24T08:29:54.241Z",
+  "generatedAt": "2026-12-24T10:18:58.876Z",
   "categoryOrder": [
     [
       "特殊ゆる",
@@ -16157,16 +16157,16 @@
         "limitHp": 2896,
         "limitPower": 23,
         "skillTurn": 2,
-        "skill": "1ターンの間､味方全員の攻撃力を100％増加させる。",
+        "skill": "1ターンの間､味方全員の攻撃力を120％増加させる。",
         "rare": "MZR",
         "skillEffects": [
           {
             "effect": "攻撃力アップ",
-            "value": 1,
+            "value": 1.2,
             "duration": 1,
             "applier": "全員",
             "applierAttribute": "全",
-            "sourceText": "1ターンの間､味方全員の攻撃力を100％増加させる。",
+            "sourceText": "1ターンの間､味方全員の攻撃力を120％増加させる。",
             "needsReview": false
           }
         ]
