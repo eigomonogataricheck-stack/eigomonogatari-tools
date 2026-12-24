@@ -1,6 +1,6 @@
 {
   "schemaVersion": 5,
-  "generatedAt": "2026-12-10T01:52:28.700Z",
+  "generatedAt": "2026-12-24T08:29:54.241Z",
   "categoryOrder": [
     [
       "特殊ゆる",
@@ -445,6 +445,12 @@
       "対戦",
       "国内",
       "大阪"
+    ],
+    [
+      "特殊ゆる",
+      "対戦",
+      "国内",
+      "静岡"
     ],
     [
       "特殊ゆる",
@@ -11454,6 +11460,42 @@
       }
     },
     {
+      "id": 2330,
+      "name": "詐術師アナンシ",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2330.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "対戦",
+      "smallCategory": "国外",
+      "heading": "西アフリカ",
+      "details": {
+        "id": 2330,
+        "name": "詐術師アナンシ",
+        "attribute": "風",
+        "cost": 55,
+        "hp": 3080,
+        "power": 3080,
+        "limitBreak": 7,
+        "limitHp": 5248,
+        "limitPower": 5248,
+        "skillTurn": 5,
+        "skill": "3ターンの間、味方全員に水属性の敵からのダメージを77%軽減するシールドを与える。",
+        "rare": "MZR",
+        "skillEffects": [
+          {
+            "effect": "シールド",
+            "value": 0.77,
+            "duration": 3,
+            "applier": "全員",
+            "target": "水",
+            "applierAttribute": "全",
+            "targetAttribute": "水",
+            "sourceText": "3ターンの間、味方全員に水属性の敵からのダメージを77%軽減するシールドを与える。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
       "id": 2303,
       "name": "ペチェール先輩",
       "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2303.png",
@@ -13346,6 +13388,73 @@
       }
     },
     {
+      "id": 2328,
+      "name": "魔女さまは富士",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2328.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "対戦",
+      "smallCategory": "国内",
+      "heading": "静岡",
+      "details": {
+        "id": 2328,
+        "name": "魔女さまは富士",
+        "attribute": "水",
+        "cost": 56,
+        "hp": 3500,
+        "power": 3000,
+        "limitBreak": 7,
+        "limitHp": 5964,
+        "limitPower": 5112,
+        "skillTurn": 4,
+        "skill": "死亡している水属性の味方全員を40％のHPで蘇らせる。",
+        "rare": "MZR",
+        "skillEffects": [
+          {
+            "effect": "蘇生",
+            "value": 0.4,
+            "applier": "水",
+            "applierAttribute": "水",
+            "sourceText": "死亡している水属性の味方全員を40％のHPで蘇らせる。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 2329,
+      "name": "松原美保",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2329.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "対戦",
+      "smallCategory": "国内",
+      "heading": "静岡",
+      "details": {
+        "id": 2329,
+        "name": "松原美保",
+        "attribute": "風",
+        "cost": 41,
+        "hp": 2200,
+        "power": 2450,
+        "limitBreak": 7,
+        "limitHp": 3748,
+        "limitPower": 4175,
+        "skillTurn": 2,
+        "skill": "1ターンの間、風属性の味方全員にダメージを60%軽減するシールドを与える。",
+        "rare": "ZR",
+        "skillEffects": [
+          {
+            "effect": "シールド",
+            "value": 0.6,
+            "duration": 1,
+            "applier": "風",
+            "applierAttribute": "風",
+            "sourceText": "1ターンの間、風属性の味方全員にダメージを60%軽減するシールドを与える。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
       "id": 1869,
       "name": "突撃ジャンヌさん",
       "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon1869.png",
@@ -14236,6 +14345,72 @@
             "target": "敵全員",
             "targetAttribute": "全",
             "sourceText": "1ターンの間、攻撃をリーダーに集中させる（80%カット）。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 2333,
+      "name": "ロドネッサのたまご",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2333.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "伝",
+      "smallCategory": "ゆる狩り",
+      "details": {
+        "id": 2333,
+        "name": "ロドネッサのたまご",
+        "attribute": "風",
+        "cost": 100,
+        "hp": 1,
+        "power": 1,
+        "limitBreak": 7,
+        "limitHp": 1,
+        "limitPower": 1,
+        "skillTurn": 20,
+        "skill": "死亡している味方全員を200%のHPで蘇らせる。",
+        "rare": "MZR",
+        "skillEffects": [
+          {
+            "effect": "蘇生",
+            "value": 2,
+            "applier": "全員",
+            "applierAttribute": "全",
+            "sourceText": "死亡している味方全員を200%のHPで蘇らせる。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 2332,
+      "name": "荊棘のバライロガモ",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2332.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "伝",
+      "smallCategory": "ゆる狩り",
+      "details": {
+        "id": 2332,
+        "name": "荊棘のバライロガモ",
+        "attribute": "風",
+        "cost": 75,
+        "hp": 4300,
+        "power": 2700,
+        "limitBreak": 7,
+        "limitHp": 7327,
+        "limitPower": 4601,
+        "skillTurn": 1,
+        "skill": "1ターンの間、攻撃を自身に集中させる。(60%カット)",
+        "rare": "伝",
+        "skillEffects": [
+          {
+            "effect": "かばう",
+            "value": 0.6,
+            "duration": 1,
+            "applier": "自身",
+            "target": "敵全員",
+            "targetAttribute": "全",
+            "sourceText": "1ターンの間、攻撃を自身に集中させる。(60%カット)",
             "needsReview": false
           }
         ]
@@ -15925,6 +16100,73 @@
             "applier": "全員",
             "applierAttribute": "全",
             "sourceText": "死亡している味方全員を22%のHPで蘇らせる。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 2334,
+      "name": "羊年ぴよ子",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2334.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "EXTRA",
+      "smallCategory": "その他",
+      "heading": "レアな奴ら",
+      "details": {
+        "id": 2334,
+        "name": "羊年ぴよ子",
+        "attribute": "全",
+        "cost": 70,
+        "hp": 4054,
+        "power": 2027,
+        "limitBreak": 7,
+        "limitHp": 6908,
+        "limitPower": 3454,
+        "skillTurn": 5,
+        "skill": "2ターンの間、自身の攻撃が13回連続攻撃になる。",
+        "rare": "MZR",
+        "skillEffects": [
+          {
+            "effect": "連撃",
+            "value": 13,
+            "duration": 2,
+            "applier": "自身",
+            "sourceText": "2ターンの間、自身の攻撃が13回連続攻撃になる。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 2335,
+      "name": "米倉兄弟(留学中)",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2335.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "EXTRA",
+      "smallCategory": "その他",
+      "heading": "レアな奴ら",
+      "details": {
+        "id": 2335,
+        "name": "米倉兄弟(留学中)",
+        "attribute": "全",
+        "cost": 17,
+        "hp": 1700,
+        "power": 14,
+        "limitBreak": 7,
+        "limitHp": 2896,
+        "limitPower": 23,
+        "skillTurn": 2,
+        "skill": "1ターンの間､味方全員の攻撃力を100％増加させる。",
+        "rare": "MZR",
+        "skillEffects": [
+          {
+            "effect": "攻撃力アップ",
+            "value": 1,
+            "duration": 1,
+            "applier": "全員",
+            "applierAttribute": "全",
+            "sourceText": "1ターンの間､味方全員の攻撃力を100％増加させる。",
             "needsReview": false
           }
         ]
@@ -24246,6 +24488,7 @@
       "details": {
         "id": 1765,
         "name": "ウサポワン海人",
+        "attribute": "全",
         "cost": 20,
         "hp": 900,
         "power": 1530,
@@ -27223,6 +27466,40 @@
             "target": "火",
             "targetAttribute": "火",
             "sourceText": "2ターンの間、火属性の攻撃を自身に集中させる（95%カット）。",
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 2331,
+      "name": "ゴロミャンカ大王",
+      "imageUrl": "https://englishstoryserver.com/Icon/Icon/Icon2331.png",
+      "largeCategory": "特殊ゆる",
+      "middleCategory": "ゆる狩り",
+      "smallCategory": "その他",
+      "details": {
+        "id": 2331,
+        "name": "ゴロミャンカ大王",
+        "attribute": "火",
+        "cost": 60,
+        "hp": 2550,
+        "power": 3400,
+        "limitBreak": 7,
+        "limitHp": 4345,
+        "limitPower": 5793,
+        "skillTurn": 5,
+        "skill": "2ターンの間、火属性の攻撃を自身に集中させる。(95%カット)",
+        "rare": "MZR",
+        "skillEffects": [
+          {
+            "effect": "かばう",
+            "value": 0.95,
+            "duration": 2,
+            "applier": "自身",
+            "target": "火",
+            "targetAttribute": "火",
+            "sourceText": "2ターンの間、火属性の攻撃を自身に集中させる。(95%カット)",
             "needsReview": false
           }
         ]
@@ -77898,6 +78175,7 @@
       "details": {
         "id": 936,
         "name": "いびるん",
+        "attribute": "全",
         "cost": 6,
         "hp": 500,
         "power": 600,
