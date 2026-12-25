@@ -1,47 +1,48 @@
 /* ゆる狩デッキと対戦のデッキ選びで共通の部品: 番号つきの手順、見出し、キャラのタイル、デッキの行。
    動きは tool-parts.js。クラスは tp- で始め、見た目はここだけで決める(各ページの css で上書きしない) */
-.tp-steps{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:4px;padding:6px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card);scroll-margin-top:70px}
-.tp-steps button{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;margin:0;padding:6px 10px;border:0;border-radius:var(--ui-radius);background:transparent;color:var(--ui-text);text-align:left}
+.tp-steps{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:2px;padding:3px;border-radius:999px;background:var(--ui-soft);scroll-margin-top:70px}
+.tp-steps button{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;margin:0;padding:5px 14px;border:0;border-radius:999px;background:transparent;color:var(--ui-muted);text-align:left}
 .tp-steps button:hover{background:var(--ui-hover)}
-.tp-steps button[aria-current]{background:var(--ui-accent-soft);color:var(--ui-heading)}
-.tp-step-n{display:grid;flex:none;place-items:center;width:26px;height:26px;border:1px solid var(--ui-border-strong);border-radius:50%;font-size:.8rem;font-weight:500}
+.tp-steps button[aria-current]{background:var(--ui-card);box-shadow:var(--ui-shadow-card);color:var(--ui-heading)}
+.tp-step-n{display:grid;flex:none;place-items:center;width:26px;height:26px;border:1px solid var(--ui-border-strong);border-radius:50%;font-size:max(12px,.8rem);font-weight:500}
 .tp-done .tp-step-n{background:var(--ui-accent-soft)}
 [aria-current] .tp-step-n{border-color:var(--ui-accent);background:var(--ui-accent);color:var(--ui-on-accent)}
-.tp-step-t{display:grid;min-width:0;font-size:.875rem;font-weight:500;line-height:1.3}
-.tp-step-t small{overflow:hidden;color:var(--ui-muted);font-size:.72rem;font-weight:400;text-overflow:ellipsis;white-space:nowrap}
+.tp-step-t{display:grid;min-width:0;font-size:max(12px,.875rem);font-weight:500;line-height:1.3}
+.tp-step-t small{overflow:hidden;color:var(--ui-muted);font-size:max(12px,.72rem);font-weight:400;text-overflow:ellipsis;white-space:nowrap}
 .tp-step-t small:empty{display:none}
 /* 設定の手順の「次へ」。中身が長くても見えるように、画面の下に張り付ける */
-.tp-next{position:sticky;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-card);box-shadow:var(--ui-shadow-card)}
-.tp-next button{min-width:132px;min-height:40px}
-.tp-next p{flex:1 1 160px;margin:0;color:var(--ui-muted);font-size:.75rem}
+.tp-next{position:sticky;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--ui-line);background:var(--ui-card)}
+.tp-next button{min-width:132px;min-height:max(40px,var(--ui-tap))}
+.tp-next p{flex:1 1 160px;margin:0;color:var(--ui-muted);font-size:max(12px,.75rem)}
 .tp-next p:empty{display:none}
 .tp-panel{display:grid;gap:14px}
 .tp-panel>*{min-width:0}
 .tp-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tp-empty{margin:0;grid-column:1/-1;padding:18px 12px;border:1px dashed var(--ui-border);border-radius:var(--ui-radius);color:var(--ui-muted);font-size:.8rem;text-align:center}
+.tp-empty{margin:0;grid-column:1/-1;padding:18px 12px;border:1px dashed var(--ui-border);border-radius:var(--ui-radius);color:var(--ui-muted);font-size:max(12px,.8rem);text-align:center}
 
 /* キャラのタイル(絵 + 下に小さい名前) */
 .tp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));align-items:start;gap:10px 6px;margin:0;padding:0;list-style:none}
 .tp-tile{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;width:100%;min-width:0;margin:0;padding:3px;border:1px solid transparent;border-radius:var(--ui-radius);background:transparent;color:var(--ui-text);text-align:center}
 .tp-pic{position:relative;display:block;width:100%;max-width:64px}
-.tp-name{display:-webkit-box;max-width:100%;overflow:hidden;font-size:.72rem;line-height:1.25;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tp-sub{color:var(--ui-muted);font-size:.7rem;line-height:1.25}
+.tp-name{display:-webkit-box;max-width:100%;overflow:hidden;font-size:max(12px,.72rem);line-height:1.25;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tp-sub{color:var(--ui-muted);font-size:max(12px,.7rem);line-height:1.25}
 button.tp-tile:hover{background:var(--ui-hover)}
 .tp-tile.tp-on{border-color:var(--ui-accent);background:var(--ui-accent-soft)}
 .tp-tile.tp-guess .tp-pic{opacity:.6}
 .tp-tile.tp-guess{border:1px dashed var(--ui-border-strong)}
 .tp-tile.tp-guess.tp-on{border-style:solid;border-color:var(--ui-accent)}
-.tp-badge{position:absolute;left:0;top:0;z-index:1;padding:0 5px;border-radius:0 0 6px 0;background:var(--ui-band);color:var(--ui-on-accent);font-size:.68rem;line-height:16px}
-.tp-x{position:absolute;top:-4px;right:-4px;z-index:2;display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0;padding:0;border:1px solid var(--ui-line);border-radius:50%;background:var(--ui-card);color:var(--ui-heading);font-size:.9rem;line-height:1}
+.tp-badge{position:absolute;left:0;top:0;z-index:1;padding:0 5px;border-radius:0 0 6px 0;background:var(--ui-band);color:var(--ui-on-accent);font-size:max(12px,.68rem);line-height:16px}
+.tp-x::after{content:"";position:absolute;inset:-9px -9px -7px -7px}
+.tp-x{position:absolute;top:-4px;right:-4px;z-index:2;display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0;padding:0;border:1px solid var(--ui-line);border-radius:50%;background:var(--ui-card);color:var(--ui-heading);font-size:max(12px,.9rem);line-height:1}
 .tp-x:hover{background:var(--ui-accent-soft)}
-.tp-tile :is(select,.mini-reset){width:100%;min-width:0;min-height:28px;margin:0;padding:2px 4px;font-size:.72rem}
+.tp-tile :is(select,.mini-reset){width:100%;min-width:0;min-height:28px;margin:0;padding:2px 4px;font-size:max(12px,.72rem)}
 .tp-tile select{border:1px solid var(--ui-line);border-radius:6px;background:var(--ui-soft);color:var(--ui-text)}
-.tp-group{display:flex;align-items:center;gap:10px;margin:16px 0 8px;color:var(--ui-heading);font-size:.8rem;font-weight:500}
+.tp-group{display:flex;align-items:center;gap:10px;margin:16px 0 8px;color:var(--ui-heading);font-size:max(12px,.8rem);font-weight:500}
 .tp-group::after{flex:1;height:1px;background:var(--ui-line);content:""}
 
 /* デッキの行: 順位 | 5体 | 大きい数と棒 */
-.tp-decks{display:grid;gap:8px}
-.tp-deck{border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-card)}
+.tp-decks{display:grid}
+.tp-deck{border-top:1px solid var(--ui-line);background:var(--ui-card)}
 .tp-deck-main{display:grid;grid-template-columns:44px minmax(0,1fr) 170px;align-items:center;gap:10px;padding:10px 12px}
 .tp-rank{color:var(--ui-heading);font-size:1.3rem;text-align:center}
 .tp-five{display:grid;grid-template-columns:repeat(5,minmax(0,84px));gap:6px;margin:0;padding:0;list-style:none}
@@ -49,18 +50,18 @@ button.tp-tile:hover{background:var(--ui-hover)}
 .tp-five .tp-pic{max-width:72px}
 .tp-score{display:grid;gap:4px;min-width:0;text-align:right}
 .tp-score b{color:var(--ui-heading);font-size:1.45rem;font-weight:400;letter-spacing:-.02em;line-height:1.15}
-.tp-score small{color:var(--ui-muted);font-size:.72rem}
+.tp-score small{color:var(--ui-muted);font-size:max(12px,.72rem)}
 .tp-meter{height:6px;overflow:hidden;border-radius:999px;background:var(--ui-accent-soft)}
 .tp-meter i{display:block;height:100%;border-radius:999px;background:var(--ui-accent)}
 .tp-deck details{margin:0;border-top:1px solid var(--ui-line)}
-.tp-deck summary{padding:8px 12px;color:var(--ui-muted);font-size:.75rem;cursor:pointer}
-.tp-more{padding:0 12px 12px;font-size:.8rem}
+.tp-deck summary{padding:8px 12px;color:var(--ui-muted);font-size:max(12px,.75rem);cursor:pointer}
+.tp-more{padding:0 12px 12px;font-size:max(12px,.8rem)}
 .tp-more ul{margin:0;padding-left:20px}
 .tp-more ol{margin:0 0 8px;padding-left:20px;color:var(--ui-muted)}
 @media(max-width:640px){
  .tp-steps{padding:4px;gap:2px}
  .tp-steps button{flex-direction:column;justify-content:flex-start;gap:4px;padding:6px 2px;text-align:center}
- .tp-step-t{width:100%;font-size:.75rem}
+ .tp-step-t{width:100%;font-size:max(12px,.75rem)}
  .tp-next{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 8px)}
  .tp-next button{flex:1 1 100%}
 }
@@ -73,3 +74,8 @@ button.tp-tile:hover{background:var(--ui-hover)}
 /* 属性を絵で選ぶボタン(ゆる狩のシーズン設定・対戦のイベント設定) */
 .tp-attr{display:inline-grid;place-items:center;min-width:46px;padding:5px 8px}
 .tp-attr img{display:block;width:28px;height:28px}
+/* コスト上限(数値とバー。部品は char-filter.js の capInputHTML、バーは図鑑の絞り込みと同じ .range-bar) */
+.cap-in{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:420px}
+.cap-in>input{width:100%;min-height:max(40px,var(--ui-tap));padding:7px 11px;text-align:center}
+.cap-in .range-bar{--from:0;--to:inherit;grid-column:auto}
+.cap-in .range-bar input{pointer-events:auto}

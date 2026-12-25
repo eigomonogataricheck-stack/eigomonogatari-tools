@@ -40,26 +40,26 @@ window.CharaAssets = (function () {
   const view = { nav, inPicker: false, card: assetCard, select(a, m, s) { nav.large = a; nav.middle = m; nav.small = s || ''; $('assetsCategorySheet').hidden = true; draw(); toTop() }, ids: { large: 'assetsLargeTabs', middle: 'assetsMiddleChips', small: 'assetsSmallChips', sheet: 'assetsCategorySheet', sheetBody: 'assetsCategorySheetBody', box: 'assetsBox', path: 'assetsCurrentPath', count: 'assetsCurrentCount' } };
   let filter = null, ready = false, show = 'all';
   const shown = (x) => show === 'all' || own.has(x.c.id) === (show === 'on');
-  const toTop = () => requestAnimationFrame(() => window.scrollTo(0, Math.max(0, $('page-assets').offsetTop - 44)));
+  const toTop = () => requestAnimationFrame(() => window.scrollTo(0, Math.min(scrollY, Math.max(0, $('page-assets').offsetTop - 44))));
 
-  function assetCard(c, label) {
-    const id = c.id, n = maxOf(c), box = document.createElement('div'), pic = document.createElement('button'), name = document.createElement('small'), b = document.createElement('button');
+  // 絵そのものがボタン(色つき = 持ってる、灰色 = 持ってない)。凸は絵の角の数字を押して選ぶ
+  function assetCard(c) {
+    const id = c.id, n = maxOf(c), box = document.createElement('div'), pic = document.createElement('button');
     box.className = 'asset-card'; box.dataset.asset = id;
-    pic.type = b.type = 'button'; pic.className = 'asset-pic'; pic.tabIndex = -1; pic.title = c.name || ''; name.textContent = label ?? c.name ?? ''; pic.append(createCharIcon(c, { lazy: true, decorative: true }), name);
-    b.className = 'mini-reset'; b.setAttribute('aria-label', `${c.name}を持っている`);
-    pic.onclick = b.onclick = () => { set(id, own.has(id) ? null : undefined); sync(box) };
-    box.append(pic, b);
+    pic.type = 'button'; pic.className = 'asset-pic'; pic.title = c.name || ''; pic.setAttribute('aria-label', `${c.name}を持っている`); pic.append(createCharIcon(c, { lazy: true, decorative: true }));
+    pic.onclick = () => { set(id, own.has(id) ? null : undefined); sync(box) };
+    box.append(pic);
     if (n) {
-      const s = document.createElement('select'); s.setAttribute('aria-label', `${c.name}の凸数`);
+      const l = document.createElement('label'), num = document.createElement('b'), s = document.createElement('select'); l.className = 'asset-lb'; s.setAttribute('aria-label', `${c.name}の凸数`);
       for (let k = n; k >= 0; k--) s.add(new Option(lbName(k, n), k));
-      s.onchange = () => { set(id, Number(s.value)); sync(box) }; box.append(s);
+      s.onchange = () => { set(id, Number(s.value)); sync(box) }; l.append(num, s); box.append(l);
     }
     sync(box); return box;
   }
   function sync(box) {
-    const id = Number(box.dataset.asset), on = own.has(id), [pic, b, s] = box.children;
-    box.classList.toggle('is-on', on); b.textContent = on ? '持ってる' : '持ってない'; b.setAttribute('aria-pressed', String(on));
-    if (s) { s.disabled = !on; s.value = on ? own.get(id) : maxOf(byId.get(id)) }
+    const id = Number(box.dataset.asset), on = own.has(id), [pic, l] = box.children;
+    box.classList.toggle('is-on', on); pic.setAttribute('aria-pressed', String(on));
+    if (l) { const n = maxOf(byId.get(id)), k = on ? own.get(id) : n; l.hidden = !on; l.firstChild.textContent = k >= n ? '完' : k; l.classList.toggle('less', k < n); l.lastChild.value = k }
   }
   function drawCount() {
     let less = 0; for (const [id, k] of own) if (k < maxOf(byId.get(id))) less++;
@@ -77,7 +77,7 @@ window.CharaAssets = (function () {
     drawCount();
   }
   // 今の条件に当てはまる全員(絞り込みは、まだ下まで描いていない分も含む)
-  const visible = () => (nav.mode === 'filter' ? (filter.view === 'form' ? [] : filter.filtered().map((x) => x.c.id)) : [...$('assetsBox').querySelectorAll('[data-asset]')].map((x) => Number(x.dataset.asset)));
+  const visible = () => (nav.mode === 'filter' ? filter.filtered().map((x) => x.c.id) : [...$('assetsBox').querySelectorAll('[data-asset]')].map((x) => Number(x.dataset.asset)));
   const syncAll = () => $('page-assets').querySelectorAll('[data-asset]').forEach(sync);
   function open() {
     if (!byId.size) return;

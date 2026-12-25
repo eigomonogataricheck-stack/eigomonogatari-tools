@@ -1,0 +1,43 @@
+/* 対戦の練習場(#page-dojo)。クラスは dj- で始める。手順・キャラのタイルは tool-parts.css、ボタンは base.css、試合の画面は battle.css を使う */
+#dj-app{display:grid;gap:14px;font-size:max(12px,.875rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#dj-app>*,#dj-out>*,#dj-decks>*{min-width:0}
+#dj-out,#dj-decks{display:grid;gap:14px}
+.dj-card{padding:16px 0;border-top:1px solid var(--ui-line)}
+.dj-card h2{margin:0 0 12px;color:var(--ui-heading)}
+.dj-card h3{margin:14px 0 6px;color:var(--ui-heading);font-size:max(12px,.8rem);font-weight:500}
+.dj-card .dj-h2{margin-top:18px}
+.dj-note{margin:4px 0 0;color:var(--ui-muted);font-size:max(12px,.75rem)}
+.dj-pick{display:flex;flex-wrap:wrap;gap:6px}
+.dj-msg{margin-left:10px;color:var(--ui-attack)}
+.dj-side .dj-msg{margin-left:0}
+.dj-seat{display:grid;grid-template-columns:36px minmax(0,1fr) 108px;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ui-line)}
+:is(h2,h3)+.dj-seat{border-top:0}
+.dj-seat>b{color:var(--ui-heading);font-weight:500}
+.dj-side{color:var(--ui-muted);font-size:max(12px,.75rem);text-align:right}
+.dj-empty{width:100%;max-width:72px;aspect-ratio:1;min-height:0;margin:0;padding:0;border:1px dashed var(--ui-border-strong);border-radius:var(--ui-radius);background:var(--ui-soft);color:var(--ui-muted);font-size:1.3rem}
+.dj-pk{position:relative}
+.dj-band{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:16px 20px;border-radius:var(--ui-radius-card);background:var(--ui-band);color:var(--ui-on-accent)}
+.dj-band b{font-size:1.9rem;font-weight:400}
+.dj-band small{margin-left:auto}
+.dj-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;color:var(--ui-heading)}
+.dj-score b{font-size:2.4rem;font-weight:400;letter-spacing:-.03em;line-height:1.15}
+.dj-score small{margin-left:10px;color:var(--ui-muted)}
+.dj-score em{margin-left:6px;padding:3px 10px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);font-size:max(12px,.8rem);font-style:normal}
+/* 試合の間、仮想対戦の画面を練習場の下に出すとき */
+#page-battle.bt-dojo .page-head{display:none}
+#page-battle.bt-dojo .card.me{border-radius:var(--ui-radius);outline:2px solid var(--ui-on-accent);outline-offset:2px}
+@media(max-width:640px){
+ .dj-card{padding:12px 0}
+ .dj-seat{grid-template-columns:28px minmax(0,1fr);gap:8px}
+ .dj-side{grid-column:1/-1}
+ .dj-side:empty{display:none}
+}
+/* 仮想対戦の「手入力」と「練習」の切り替え(#page-battle と #page-dojo の題の横) */
+.bt-mode{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--ui-soft)}
+.bt-mode button{white-space:nowrap;min-height:max(36px,var(--ui-tap));margin:0;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--ui-muted);font-size:max(12px,.875rem);font-weight:500}
+.bt-mode button.active{background:var(--ui-card);color:var(--ui-heading);box-shadow:var(--ui-shadow-card)}
+/* 題のすぐ右に置き、右のボタンの数や高さが違っても動かないようにする */
+.page-head:has(>.bt-mode){display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:8px 14px}
+.page-head:has(>.bt-mode)>.page-head-text{flex:none;display:flex;align-items:center;min-height:max(42px,calc(var(--ui-tap) + 6px))}
+.page-head:has(>.bt-mode)>:is(.page-actions,.coop-title-actions){flex:1 1 auto;width:auto;margin:0;min-height:42px;align-items:center;justify-content:flex-end}
+@media(max-width:640px){.bt-mode button{padding:0 12px}.page-head:has(>.bt-mode)>:is(.page-actions,.coop-title-actions){flex-basis:100%}}

@@ -108,11 +108,11 @@ async function ensureEngine(){
   ROSTER=window.zukanToRoster({characters:srcChars});
   BYID=new Map(ROSTER.map(c=>[c.id,c]));
   if(!window.EigoBattle){
-   if(typeof loadBattleWasm==='function')await loadBattleWasm('20261127-wasm1');
+   if(typeof loadBattleWasm==='function')await loadBattleWasm('20261224-w31');
    else{
-    await new Promise((ok,ng)=>{const s=document.createElement('script');s.src='wasm/bridge.js?v=20261127-wasm1';s.onload=ok;s.onerror=ng;document.head.append(s)});
-    const wm=await import('./wasm/rsim_wasm.js?v=20261127-wasm1');
-    const res=await fetch(new URL('wasm/rsim_wasm_bg.wasm?v=20261127-wasm1',location.href));
+    await new Promise((ok,ng)=>{const s=document.createElement('script');s.src='wasm/bridge.js?v=20261224-w31';s.onload=ok;s.onerror=ng;document.head.append(s)});
+    const wm=await import('./wasm/rsim_wasm.js?v=20261224-w31');
+    const res=await fetch(new URL('wasm/rsim_wasm_bg.wasm?v=20261224-w31',location.href));
     await wm.default({module_or_path:res});
     wm.warm_policy();
     const br=window.EigoWasmBridge.createBridge(wm);
@@ -128,7 +128,7 @@ function fx(){
   try{
    if(typeof loadScriptOnce==='function'){
     await loadScriptOnce('battle-fxdata.js?v=20261121-ai8');
-    await loadScriptOnce('battle-fx.js?v=20261128-tg6');
+    await loadScriptOnce('battle-fx.js?v=20261224-tg7');
    }
   }catch(e){}
   return !!(window.EFX&&EFX.ok());
@@ -1198,7 +1198,7 @@ async function demoTarget(){
  });
 }
 
-/* 第2部-2: スキルの種類(実演するキャラは本人がそのスキルを持つ) */
+/* 第2部-2: スキルの種類 */
 async function demoOneSkill(cfg){
  const id=runId;
  prepareSkillDemoBattle(cfg.cid,cfg.seed,cfg.tag);

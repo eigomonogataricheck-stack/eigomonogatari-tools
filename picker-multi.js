@@ -34,7 +34,7 @@ function renderMultiPickerDeck(){
  }
  box.querySelector('#pkMultiSelectVisible').onclick=()=>{
   const filterMode=pickerNav.mode==='filter';
-  if(filterMode&&pickerFilter.view==='form')return;
+
   const list=filterMode?pickerFilter.filtered().map(x=>x.c):[...$('pickerContent').querySelectorAll('.zk-card[data-char-index]')].filter(b=>b.offsetParent).map(b=>chars[Number(b.dataset.charIndex)]);
   for(const c of list)if(c)pickerMultiMode.selected.set(characterKey(c),c);
   syncMultiPickerCards();renderMultiPickerDeck();

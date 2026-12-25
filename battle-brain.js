@@ -10,7 +10,7 @@
  *   - スキルの使う/温存(第7版): 味方の他のスキルと合わせた「今打った場合の上積み」と、次のターンの見積もり(後ろから出るキャラ・
  *     使えるようになるスキル・倒される/倒せる見込み)を含む75個の判断材料から、打つ方が良いときだけ打つ(decideSkills・P.use7・P.hold7)
  *   - 狙い・攻撃順(第7版): かばう崩し・撃破数が増える付け替え・次のターンまで見た付け替えと攻撃順の移動(assign)
- *   - 短縮(第7版・APK): 押した時点で味方のカウントが減るので、0以下になった味方も同じターンに使うか決める
+ *   - 短縮(第7版): 押した時点で味方のカウントが減るので、0以下になった味方も同じターンに使うか決める
  *   - 相手の操作は「相手の立場で同じルールを当てはめて」予測する(相手がスキルを使うか・誰を狙うか・シールドやかばうを張るか)
  *     opt.level = 2 なら、相手も「こちらの操作を予測して」決めるとみなして予測する(画面のAIはこれを使う)
  *   - 見えない控え(自分以外の次のキャラ)は、環境(使用者数・枠・同時採用率)から予想する
@@ -526,7 +526,7 @@ function skillFeatures(ctx, p, c, base) {
     const hp = mine.reduce((s, x) => s + ctx.preHp(x), 0) + 1;
     f[11] = clamp((d1 - d0) / hp, -2, 2);
   } else if (t === "shorten") {
-    // APK: 短縮は押した時点で味方のカウントが減る。カウント1〜量 の味方は「このターンに」使えるようになり、
+    // 短縮は押した時点で味方のカウントが減る。カウント1〜量 の味方は「このターンに」使えるようになり、
     //   (量+1) は次のターン、(量+2) は2ターン後に早まる。もともと使える(0以下)味方には得がない
     let now = 0, next = 0, later = 0; const amt = Number(e.amount || 1);
     for (const x of mine) {
@@ -536,7 +536,7 @@ function skillFeatures(ctx, p, c, base) {
     }
     f[11] = (now + 0.5 * next + 0.2 * later) / 3;
   } else if (t === "delay") {
-    // APK: 遅延は 短縮・色変 の後に発動するので、それらと相手の遅延は止められない。遅延できる相手がいなければ発動せず消費もしない
+    // 遅延は 短縮・色変 の後に発動するので、それらと相手の遅延は止められない。遅延できる相手がいなければ発動せず消費もしない
     const amt = Number(e.amount || 1);
     let cancel = 0, near = 0;
     const pred = ctx.pred;
@@ -749,7 +749,7 @@ const F_USE7 = F_USE.concat(["撃破数の上積み(味方の他のスキル込�
   "遅延で止まるスキルの危険度(全体・蘇生・連撃などが高い)", "遅延で止めた相手が次のターンまでに倒れそう(先送りで消える)", "遅延の量/止まる相手の発動ターン数"]);
 const OFF3T = new Set(["atk_up", "multi_attack", "all_attack"]);
 /* 遅延で止まる相手: 範囲・属性が合い、未使用のスキルを持ち、このターンまだ遅延されておらず、遅延後のカウントが1以上になる出場中キャラ。
-   短縮・色変・遅延は遅延より先に処理されるか遅延を受けても発動する(APK)ので止まらない */
+   短縮・色変・遅延は遅延より先に処理されるか遅延を受けても発動するので止まらない */
 function delayHits(ctx, c) {
   const b = ctx.b, e = mainEff(c), amt = Number(e.amount || 1), out = [];
   for (const q of ctx.en.players) {
@@ -1116,7 +1116,7 @@ function decideSkills6(ctx, P, base, out) {
     else out.held.push({ pid: p.id, t, f, z, need });
   };
   for (const p of ctx.my.players) { const c = front(p); if (c && isReady(b, c)) decideOne(p, c); }
-  // APK: 短縮は押した時点で味方のカウントが減る → 0以下になった味方も同じターンに使うか決める(短縮の連鎖も)
+  // 短縮は押した時点で味方のカウントが減る → 0以下になった味方も同じターンに使うか決める(短縮の連鎖も)
   ctx.cnt = new Map();
   const doneSh = new Set();
   for (let again = true; again;) {
@@ -1679,7 +1679,7 @@ function merge(b, outA, outB, rnd) {
   return { players, skill_order: so };
 }
 
-/* 結果のランク点(APK確定: 完勝=勝利かつ味方プレイヤー全員生存 / 完敗=敗北かつ撃破数0) */
+/* 結果のランク点(完勝=勝利かつ味方プレイヤー全員生存 / 完敗=敗北かつ撃破数0) */
 function rankPoint(b, side) {
   if (!b.finished) return 0;
   const w = b.result.winner, os = side === "A" ? "B" : "A";

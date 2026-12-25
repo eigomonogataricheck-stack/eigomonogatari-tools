@@ -321,7 +321,7 @@ for (const box of [root, $('cmHead')]) box.addEventListener('click', e => {
   if (act === 'foldbulk') { st.closed.bulk = !st.closed.bulk; return update(); }
   if (act === 'damage') return showDamage(+b.dataset.a, +b.dataset.d);
   if (act === 'swap') { [st.rows, st.defs] = [st.defs, st.rows]; return update(); }
-  if (act === 'reset') { Object.assign(st, fresh()); return update(); }
+  if (act === 'reset') { const old = { ...st }; Object.assign(st, fresh()); offerUndo(() => { Object.assign(st, old); update(); }); return update(); }
   const m = SIDES[side], list = st[m.list];
   if (act === 'add') return addMany(side);
   if (act === 'change') return change(side, i);
@@ -356,16 +356,23 @@ for (const m of Object.values(SIDES)) registerCharDrag(m.drag, {
 });
 
 function showTab(tab) {
-  st.tab = tab; save();
-  $('page-calculator').classList.toggle('multi-on', tab === 'multi');
-  root.hidden = $('cmHead').hidden = tab !== 'multi';
-  $('calcKind').querySelectorAll('button').forEach(b => { const on = b.dataset.kind === tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
-  if (tab === 'multi' && chars.length) render();
+  st.tab = tab; save(); const page = $('page-calculator');
+  page.classList.toggle('multi-on', tab === 'multi'); page.classList.toggle('all-on', tab === 'all');
+  root.hidden = $('cmHead').hidden = tab !== 'multi'; $('calcAll').hidden = tab !== 'all';
+  $('calcKind').querySelectorAll('[data-kind=multi],[data-kind=all]').forEach(b => { const on = b.dataset.kind === tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  syncDetailMode();
+  if (!chars.length) return;
+  if (tab === 'multi') render();
+  Wall.calc(tab === 'all' ? st.one : null);
 }
+/* 1体対全員: 選んだ1体を倒せるキャラ/に倒されるキャラ(中身は wall.js) */
+const pickOne = () => openBattlePicker(c => { st.one = c.details?.id ?? c.id; save(); Wall.calc(st.one); }, 'キャラを選ぶ');
+$('calcAllPick').addEventListener('click', pickOne);
+window.CalcTabs = { show: showTab, pickOne, one: () => (st.tab === 'all' ? st.one : null) };
 $('calcKind').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (b) showTab(b.dataset.kind); });
 showTab(st.tab);
 (async () => {
   for (let i = 0; i < 200 && !chars.length; i++) await new Promise(r => setTimeout(r, 100));
-  if (chars.length) render();
+  if (chars.length) { render(); showTab(st.tab); }
 })();
 })();

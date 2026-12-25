@@ -12,128 +12,12 @@ const LEVELS = Object.keys(DEFAULT_RULES.level_mult);
 const MODES = [["fast", "Excellent回答"], ["normal", "Correct回答"], ["late", "半誤答"], ["wrong", "完全誤答"]];
 const MODE_LABEL = { ...Object.fromEntries(MODES), timeout: "完全誤答" };   // 以前の保存データの「時間切れ」は完全誤答と同じ
 const PRIO = [["normal", "通常"], ["priority", "優先"], ["delay", "劣後"]];
-const DECK_DEFAULT = 5;
 const HAS_AI = !!window.EigoBrain;   // AIの操作(brain.js)が入っているときだけ、AIのボタンを出す
 /* ランク点(ゲームの勝敗のルール。AIとは無関係): 完勝2/勝利1/引分0/敗北-1/完敗-2 */
 const rankPointOf = (b, side) => { if (!b.finished) return 0; const w = b.result.winner, os = side === "A" ? "B" : "A"; if (w === "draw") return 0; if (w === side) return b.teams[side].players.every((p) => !p.ghost) ? 2 : 1; return b.teams[os].players.some((p) => p.ghost) ? -1 : -2; };
 const RANK_NAME = { 2: "完勝", 1: "勝利", 0: "引き分け", "-1": "敗北", "-2": "完敗" };
-const SHIBARI = [["全", null], ["火", ["火"]], ["水", ["水"]], ["風", ["風"]], ["火水", ["火", "水"]], ["水風", ["水", "風"]], ["火風", ["火", "風"]]];
 const BANDS = [["低", 150, "〜150"], ["中", 220, "151〜220"], ["高", 350, "221〜350"], ["超高", 500, "351〜"]];
-function mulberry(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-/* ---------- キャラ生成(縛りごとの実際の対戦記録に基づく) ----------
-   データは web/decks.json だけ(英語物語 対戦tier の「○○入力」シート: 試合縛り入力・デッキ情報入力・デッキキャラ入力・補正入力)。補正(そのイベントで補正が付くキャラ)の枠は、使用率・組み合わせ・枠の傾向に数えない。
-   縛り(全/火/水/風/…)と縛りコスト(低〜150・中〜220・高〜350・超高〜500。数字は上限)を選んで、全員のデッキを作る。どのデッキも、合計コストが縛りコストの上限を超えない。
-   1体ずつ(枠1から)、その枠の使用率の中から選ぶ。候補 = その枠で実際に使われたキャラだけ(1枠でしか使われていないキャラは、他の枠には入らない)。
-   重み = その枠での、その縛り・コスト帯の使用数(コスト帯が近い試合ほど重く) × exp(同じデッキの他のキャラとの組み合わせの強さ)。
-   組み合わせの強さ = Σ log((同じデッキに入った回数 + m) ÷ (偶然の期待回数 + m))。人気キャラ同士は偶然でも一緒に出るので、その分を引く。
-   上限を超えないのは、残りの枠を最も安いキャラで埋めても収まる候補だけを選ぶことで保証する(最後に合計を確かめ、超える場合は作り直す)。
-   合計コストは、そのコスト帯の実際の試合のデッキ(上限のすぐ下まで使う)の分布に合うよう、最後の1体と、候補のデッキの選び方で整える。
-   各値(h=20・α=1・m=0.5・β=1)は、学習に使っていない試合で「次のキャラ」を当てる確率が最も高くなる組み合わせ。 */
-const GEN = (() => {
-  const DK = window.DECKS, H = 20, ALPHA = 0, SYN_M = 0.5, SYN_BETA = 1.0, KS = 40, TB = 10, NT = 70;
-  const N = DK.d.length, NA = new Map(), PN = new Map(), NK = [0, 1, 2, 3, 4].map(() => new Map()), decksOf = DK.sh.map(() => []), NS = DK.sh.map(() => 0);   // NK[k] = 枠kでのキャラ別の使用数(全体)
-  const bandOf = (cap) => (cap <= BANDS[0][1] ? 0 : cap <= BANDS[1][1] ? 1 : cap <= BANDS[2][1] ? 2 : 3);
-  const range = (b) => [b ? BANDS[b - 1][1] + 1 : 0, b < 3 ? BANDS[b][1] : 999];   // そのコスト帯に入る試合のコスト上限の範囲
-  const realT = BANDS.map(() => new Array(NT).fill(0)), realN = BANDS.map(() => 0);
-  const key = (a, b) => a * 4096 + b, tbin = (t) => Math.min(NT - 1, Math.max(0, Math.floor(t / TB)));
-  for (const [mi, ids, xs] of DK.d) {
-    const si = DK.m[mi][0], cap = DK.m[mi][1], bx = xs || [], keep = ids.filter((_, i) => !bx.includes(i)), u = [...new Set(keep)];   // 補正のキャラは数えない
-    const at = []; ids.forEach((id, k) => { if (!bx.includes(k) && k < 5) at.push([k, id]); });   // 補正でない枠だけ: [枠, キャラ]
-    decksOf[si].push([mi, keep, at]); NS[si]++;
-    for (const id of u) NA.set(id, (NA.get(id) || 0) + 1);
-    for (const [k, id] of at) NK[k].set(id, (NK[k].get(id) || 0) + 1);
-    for (const a of u) for (const b of u) if (a !== b) PN.set(key(a, b), (PN.get(key(a, b)) || 0) + 1);
-    if (ids.length === 5) { const b = bandOf(cap); realT[b][tbin(ids.reduce((a, id) => a + (BYID.get(id)?.cost || 0), 0))]++; realN[b]++; }   // 合計コストは、補正のキャラも含めた実際のデッキで見る
-  }
-  const syn = new Map();
-  const synLog = (a, b) => { const k = key(a, b); let v = syn.get(k); if (v === undefined) { v = Math.log(((PN.get(k) || 0) + SYN_M) / ((NA.get(a) || 0) * (NA.get(b) || 0) / N + SYN_M)); syn.set(k, v); } return v; };
-  const realP = (b, t) => (realT[b][tbin(t)] + 0.5) / (realN[b] + 0.5 * NT);
-  const cache = new Map();
-  function setFor(si, b) {
-    const k = si * 4 + b; let e = cache.get(k); if (e) return e;
-    const allow = SHIBARI[si][1], [lo, hi] = range(b), u = [0, 1, 2, 3, 4].map(() => new Map());   // u[k] = 枠kの使用数(その縛り・コスト帯)
-    for (const [mi, , at] of decksOf[si]) {
-      const c2 = DK.m[mi][1], d = c2 < lo ? lo - c2 : c2 > hi ? c2 - hi : 0, w = Math.exp(-d / H);
-      for (const [k, id] of at) u[k].set(id, (u[k].get(id) || 0) + w);
-    }
-    for (let k = 0; k < 5; k++) for (const [id, n] of NK[k]) u[k].set(id, (u[k].get(id) || 0) + ALPHA * n / N * NS[si]);
-    // 枠kの候補 = 実際に枠kで使われたことのあるキャラだけ(他の枠でしか使われていないキャラは、その枠には入らない)
-    const cands = u.map((m) => ROSTER.filter((c) => c.cost > 0 && (m.get(c.id) || 0) > 0 && (!allow || c.attrs.some((a) => allow.includes(a)))));
-    const mn = cands.map((cs) => cs.length ? Math.min(...cs.map((c) => c.cost)) : 1e9), rest = [0, 1, 2, 3, 4].map((k) => { let s = 0; for (let j = k + 1; j < 5; j++) s += mn[j]; return s; });   // rest[k] = 後ろの枠を最も安いキャラで埋めた合計
-    e = { u, cands, rest }; cache.set(k, e); return e;
-  }
-  const pickW = (arr, w, rnd) => { let r = rnd() * w.reduce((a, b) => a + b, 0), i = 0; for (; i < arr.length - 1; i++) { r -= w[i]; if (r < 0) break; } return arr[i]; };
-  function one(si, b, rnd, size) {
-    const { u, cands, rest } = setFor(si, b), cap = BANDS[b][1], ids = []; let left = cap, legend = false;
-    for (let k = 0; k < size; k++) {
-      const ok = [], w = [];
-      for (const c of cands[k]) {
-        if (ids.includes(c.id) || (legend && c.r === "伝") || c.cost + rest[k] > left) continue;   // 後ろの枠を最も安いキャラで埋めても、上限に収まる候補だけ
-        let x = u[k].get(c.id);   // 枠kでの使用数が重み
-        if (ids.length) { let s = 0; for (const id of ids) s += synLog(id, c.id); x *= Math.exp(Math.max(-8, Math.min(8, SYN_BETA * s))); }
-        if (k === size - 1) x *= realP(b, cap - left + c.cost);
-        ok.push(c); w.push(x);
-      }
-      if (!ok.length) break;
-      const pick = pickW(ok, w, rnd); ids.push(pick.id); left -= pick.cost; if (pick.r === "伝") legend = true;
-    }
-    return ids;
-  }
-  const total = (ids) => ids.reduce((a, id) => a + BYID.get(id).cost, 0);
-  // 環境再現のデッキ(縛り×コスト帯ごと)。今の図鑑に無いキャラを含むデッキと、上限・縛りに合わないデッキは除く
-  // 比率(その試合の9デッキ:使用率)ごとの結果があり、常に band5(強いデッキ)を使う
-  const envCache = new Map();
-  function ENVD(si, b) {
-    const vs = (window.ENV_DECKS && window.ENV_DECKS.variants) || [], v = vs.find((x) => x.id === "band5") || vs[0], vid = v ? v.id : "";
-    const k = `${vid}|${si},${b}`; if (envCache.has(k)) return envCache.get(k);
-    const list = (v && v.envs[`${si},${b}`]) || [], allow = SHIBARI[si][1], decks = [], w = [];
-    for (const [ids, share] of list) {
-      if (ids.length !== 5 || new Set(ids).size !== 5 || !ids.every((id) => BYID.has(id))) continue;
-      if (total(ids) > BANDS[b][1] || ids.filter((id) => BYID.get(id).r === "伝").length > 1 || (allow && !ids.every((id) => BYID.get(id).attrs.some((a) => allow.includes(a))))) continue;
-      decks.push(ids); w.push(share);
-    }
-    const e = decks.length ? { decks, w } : null; envCache.set(k, e); return e;
-  }
-  return {
-    usesEnv: (si, b) => !!ENVD(si, b),
-    /* n 人分を、使用率の累積に等間隔の点を当てて選ぶ(使用率10%なら10人中ちょうど1人。乱数だけだと同じデッキが重なる)。順番は混ぜる */
-    decks(si, b, rnd, n) {
-      const env = ENVD(si, b); if (!env || !n) return null;
-      const tot = env.w.reduce((a, x) => a + x, 0), out = []; let off = rnd(), acc = 0, i = 0;
-      for (let k = 0; k < n; k++) { const t = ((k + off) / n) * tot; while (i < env.decks.length - 1 && acc + env.w[i] <= t) { acc += env.w[i]; i++; } out.push(env.decks[i].slice()); }
-      for (let k = out.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [out[k], out[j]] = [out[j], out[k]]; }
-      return out;
-    },
-    /* デッキ内の組み合わせの強さの平均(確認用) */
-    strength(ids) { let s = 0, n = 0; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { s += synLog(ids[i], ids[j]); n++; } return n ? s / n : 0; },
-    /* 1人分のデッキ。合計コストは、必ず縛りコスト(BANDS[b][1])以下。
-       環境再現(相性AI。web/env_decks.json)があれば、その縛り・コスト帯の「デッキの使用率」でデッキごと選ぶ(キャラごとに数えて組むと、おかしなデッキになるため)。無ければ下の作り方 */
-    deck(si, b, rnd, size) {
-      const env = ENVD(si, b);
-      if (env && size === 5) return pickW(env.decks, env.w, rnd).slice();
-      const cap = BANDS[b][1], cs = [];
-      for (let i = 0; i < KS; i++) { const d = one(si, b, rnd, size); if (d.length === size && total(d) <= cap) cs.push(d); }
-      if (!cs.length) { const d = one(si, b, rnd, size); return total(d) <= cap ? d : []; }
-      const sl = cs.map(total), g = new Array(NT).fill(0.5);
-      for (const t of sl) g[tbin(t)]++;
-      const gt = cs.length + 0.5 * NT, d = pickW(cs, sl.map((t) => realP(b, t) / (g[tbin(t)] / gt)), rnd);
-      return total(d) <= cap ? d : cs[0];
-    },
-  };
-})();
-function autoDecks(opt, setup, only) {
-  const rnd = mulberry(Number(opt.seed) || 1), si = Math.max(0, SHIBARI.findIndex((x) => x[0] === opt.shibari)), b = Math.max(0, BANDS.findIndex((x) => x[0] === opt.band));
-  let short = 0;
-  const targets = []; for (const t of ["A", "B"]) for (const p of setup[t]) if (!only || only(t, p)) targets.push(p);
-  const pre = GEN.decks(si, b, rnd, targets.length);   // 環境の使用率どおりに等間隔で選ぶ(ばらつき・偏りを減らす)
-  for (const p of targets) {
-    const ids = pre ? pre.pop() : GEN.deck(si, b, rnd, DECK_DEFAULT);   // 合計コストは必ず縛りコスト(BANDS[b][1])以下
-    if (ids.length < DECK_DEFAULT) short++;
-    if (ids.length) p.deck = ids.map(specOf);
-    padDeck(p);
-  }
-  return short;
-}
+const capBand = (cap) => { const i = BANDS.findIndex((x) => cap <= x[1]); return i < 0 ? 3 : i; };   // 上限の数字 → コスト帯
 const $ = (s) => document.querySelector(s);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const n1 = (x) => Number(x).toLocaleString("ja-JP", { maximumFractionDigits: 1 });
@@ -141,7 +25,7 @@ const n2 = (x) => Number(x).toLocaleString("ja-JP", { maximumFractionDigits: 3 }
 
 const S = {
   tab: "select", setup: null, rules: { count_step: 1, damage_rand: [0.9, 1.1], damage_rounding: "none", max_turns: 40, seed: 1 },
-  auto: { shibari: "全", band: "高", seed: 1, env: "" },
+  auto: { shibari: "全", band: "高", cap: 350, seed: 1, env: "" },
   closed: new Set(), inputs: [], battle: null, draft: {}, picker: null, io: null, imgs: new Map(), openTurns: new Set(),
 };
 
@@ -187,47 +71,9 @@ function specOf(id) {
     skill: c.sk ?? null, limit_break: true, theme: false };
 }
 const padDeck = (p) => { p.deck = (p.deck || []).slice(0, 5); while (p.deck.length < 5) p.deck.push(null); return p; };
-/* 1人分の自動生成(相性AI): 周りの9デッキ(5体そろった人だけ)に対して、相性表の点数が一番高いデッキを図鑑の全キャラから探す(web/compat_ai.js)。
-   周りの9人が全員そろっていれば、2段目で「全体を読む形」(web/compat_set.js。線 s1)が実際の並び(味方・敵・リーダー)の50体を読んで探し直す。
-   計算は全部で最大 30 秒(2026-11-21 ユーザー)。縛り・縛りコストは「キャラ生成」で選んだもの。周りにデッキが無ければ false(従来の作り方に任せる) */
-const COMPAT_MS = 5000;
-let compatBusy = false;
-const fullDeck = (d) => !!d && d.length === 5 && d.every((c) => c && BYID.has(c.id));   // 5枠すべて入っていて、図鑑にいる(サイトの枠は null の穴があり得る)
-function compatOne(p) {
-  const others = ["A", "B"].flatMap((t) => S.setup[t]).filter((q) => q !== p && fullDeck(q.deck)).map((q) => q.deck.map((c) => ({ r: BYID.get(c.id), theme: !!c.theme })));
-  if (!others.length) return false;
-  if (compatBusy) { toast("相性AIの計算中です"); return true; }
-  const si = Math.max(0, SHIBARI.findIndex((x) => x[0] === S.auto.shibari)), b = Math.max(0, BANDS.findIndex((x) => x[0] === S.auto.band));
-  const tm = ["A", "B"].find((t) => S.setup[t].includes(p)), en = tm === "A" ? "B" : "A", me = S.setup[tm].indexOf(p);
-  const setOk = window.CompatSet && others.length === 9;
-  toast(setOk ? `相性AIで計算中(最大 ${COMPAT_MS / 1000} 秒。計算中は画面が止まりがちです)` : "相性AIで計算中(全キャラの全組み合わせから。20秒ほどかかります)");
-  compatBusy = true;
-  setTimeout(async () => {   // 表示を出してから計算する
-    try {
-      const t0 = performance.now(), r = CompatAI.best(ROSTER, BANDS[b][1], SHIBARI[si][1], others, fullDeck(p.deck) ? p.deck.map((c) => c.id) : null, setOk ? 10 : 1);
-      if (!r) { toast("この縛り・縛りコストでは組めるデッキがありません"); return; }
-      let ids = r.ids, msg = `相性AI(${CompatAI.tag}): 周りの${others.length}デッキに対する点数 ${r.score >= 0 ? "+" : ""}${r.score.toFixed(2)}` + (r.current != null ? `(前のデッキ ${r.current >= 0 ? "+" : ""}${r.current.toFixed(2)})` : "");
-      if (setOk) {
-        const X = (c) => CompatAI.featOf(BYID.get(c.id), !!c.theme);
-        const fixed = [...S.setup[tm].map((q) => (q === p ? null : q.deck.map(X))), ...S.setup[en].map((q) => q.deck.map(X))];
-        const cands = r.ok.map((c) => ({ id: c.id, x: CompatAI.featOf(c, false), cost: c.cost, leg: c.r === "伝" ? 1 : 0 }));
-        const init = r.list.map((x) => x.ids); if (fullDeck(p.deck)) init.push(p.deck.map((c) => c.id));
-        const left = Math.max(1000, COMPAT_MS - (performance.now() - t0));
-        const q = await CompatSet.search({ layouts: [{ w: 1, fixed, me }], cands, cap: BANDS[b][1], init, quick: r.quick, ms: left, progress: (m) => toast(m) });
-        if (q) {
-          const curS = fullDeck(p.deck) ? q.evalD(p.deck.map((c) => c.id)) : null;
-          ids = q.ids; msg = `相性AI(全体を読む形 ${CompatSet.tag}): このデッキの予想ランク点 ${q.score >= 0 ? "+" : ""}${q.score.toFixed(2)}` + (curS != null ? `(前のデッキ ${curS >= 0 ? "+" : ""}${curS.toFixed(2)})` : "") + `・${q.n} 個を採点`;
-        }
-      }
-      p.deck = ids.map(specOf); S.battle = null; render();
-      toast(msg + `(${((performance.now() - t0) / 1000).toFixed(0)}秒)`);
-    } finally { compatBusy = false; }
-  }, 60);
-  return true;
-}
 function emptyTeam(t) { return [1, 2, 3, 4, 5].map((n) => ({ id: `${t}${n}`, name: `${t}${n}`, level: "難関大学", self_mode: true, cpu: false, deck: [null, null, null, null, null] })); }
-function sampleSetup() { const su = { A: emptyTeam("A"), B: emptyTeam("B") }; autoDecks(S.auto, su); return su; }
 function save() {
+  if (S.dojo) return;   // 練習場の対戦は、仮想対戦の保存に混ぜない
   try { localStorage.setItem("eigo2-battle", JSON.stringify({ ver: 4, setup: S.setup, rules: S.rules, auto: S.auto, tab: S.tab, view: S.view || 0, autoAns: S.autoAns || "random", aiSkill3: S.aiSkill || "v7",
     battle: !!S.battle, inputs: S.inputs, draft: S.draft })); } catch (e) {}
 }
@@ -235,14 +81,14 @@ function load() {
   try {
     const j = JSON.parse(localStorage.getItem("eigo2-battle") || "null");
     if (j && j.setup && !j.ver) for (const t of ["A", "B"]) for (const p of j.setup[t] || []) for (const c of p.deck || []) if (c) c.limit_break = true;   // 完凸を既定に(旧データの移行)
-    if (j && j.setup) { S.setup = j.setup; for (const t of ["A", "B"]) for (const p of S.setup[t] || []) { p.cpu = false; for (const c of p.deck || []) if (c) c.limit_break = true; padDeck(p); } Object.assign(S.rules, j.rules || {}); Object.assign(S.auto, j.auto || {}); S.view = j.view || 0; S.autoAns = j.autoAns || "random"; S.aiSkill = j.aiSkill3 || "v7";
+    if (j && j.setup) { S.setup = j.setup; for (const t of ["A", "B"]) for (const p of S.setup[t] || []) { p.cpu = false; for (const c of p.deck || []) if (c) c.limit_break = true; padDeck(p); } Object.assign(S.rules, j.rules || {}); Object.assign(S.auto, j.auto || {}); if (j.auto && !j.auto.cap) S.auto.cap = (BANDS.find((x) => x[0] === S.auto.band) || BANDS[2])[1]; S.view = j.view || 0; S.autoAns = j.autoAns || "random"; S.aiSkill = j.aiSkill3 || "v7";
       if (j.battle && startBattle()) {
         S.inputs = Array.isArray(j.inputs) ? j.inputs : []; try { replay(S.inputs.length); } catch (e) { startBattle(); }
         for (const k in (j.draft || {})) if (S.draft[k]) Object.assign(S.draft[k], j.draft[k]);
         S.tab = j.tab || "battle";
       } else if (j.tab === "history") S.tab = "select"; else if (j.tab) S.tab = j.tab === "battle" ? "select" : j.tab; }
   } catch (e) {}
-  if (!S.setup) S.setup = sampleSetup();
+  if (!S.setup) S.setup = { A: emptyTeam("A"), B: emptyTeam("B") };
 }
 /* 画像はIndexedDBに保存(読み込みは一度だけ) */
 const imgDB = () => new Promise((res, rej) => { try { const r = indexedDB.open("eigo-battle-img", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
@@ -278,7 +124,17 @@ function resetDraft() {
     const c = p.ghost ? null : p.deck[p.active];
     S.draft[p.id] = { mode: "fast", rank: null, target: "", use: false, order: null, priority: "normal" };   // スキルは、押したキャラだけ使う(既定はどれも使わない)   // 攻撃順・スキル順は、既定では全員未設定(席順で実行)
   });
+  dojoPlan();
 }
+/* 練習(dojo-ui.js)から使うとき: 味方5人を自分で操作し、敵5人は AI が決める。
+   AI の操作はターンの初めに決めて S.plan に置く。敵は狙いの帯だけ見せ(本物の録画と同じ)、順番と使う予定はターン実行のときに合わせる(dojoMerge)。味方の狙いは AI の案から始める */
+const isMine = (pid) => !S.dojo || pid[0] === S.dojo.mine[0];   // 自分で操作できる人か
+function dojoPlan() {
+  if (!S.dojo || !S.battle || S.battle.finished) return;
+  const blank = clone(S.draft); aiDraft(); S.plan = S.draft; S.draft = {};
+  for (const id in S.plan) S.draft[id] = { ...clone(blank[id]), ...(detailOn() && isMine(id) ? clone(S.plan[id]) : { target: S.plan[id].target }) };
+}
+function dojoMerge() { for (const id in S.plan) if (!isMine(id)) S.draft[id] = clone(S.plan[id]); }
 /* 陣営内の順番(1〜5/未指定=null)→エンジン用の通し順。A1,B1,A2,B2…と交互。未指定は席順で最後。 */
 function gseq(p, v) { const seat = S.battle.all_players.filter((q) => q.team === p.team).indexOf(p); return v == null ? 100 + (p.team === "B" ? 0.5 : 0) + seat : Number(v) * 2 + (p.team === "B" ? 0.5 : 0); }
 function toEngineInput() {
@@ -295,10 +151,11 @@ function toEngineInput() {
 function runTurn() {
   if (S.anim) { skipAnim(); return Promise.resolve(); }
   if (!S.battle || S.battle.finished) return Promise.resolve();
+  if (S.dojo) dojoMerge();
   const inp = toEngineInput(), fx = fxOn() && S.tab === "battle" && $("#board");
   const preHTML = fx ? renderBattle() : null, preAttrs = {};
   if (fx) for (const p of S.battle.all_players) { const c = p.ghost ? null : p.deck[p.active]; if (c) preAttrs[p.id] = S.battle.effective_attrs ? S.battle.effective_attrs(c) : c.attrs; }
-  let log;
+  S.animDraft = S.draft; let log;
   try { log = S.battle.step(inp); S.inputs.push(inp); } catch (e) { toast(String(e.message || e)); stopAuto(); return Promise.resolve(); }
   resetDraft();
   if (fx && log && log.events.some((e) => e.kind === "attack" || e.kind === "skill_used")) { $("#battleApp").innerHTML = preHTML; const tk = (S.anim = { token: {} }).token; return playAnim(log.events, preAttrs, tk, log).then(() => { if (S.anim && S.anim.token === tk) { S.anim = null; render(); } }); }
@@ -311,10 +168,11 @@ function runTurn() {
    スキル: 既定は学習した重みどおり。「必要な場面だけ」にすると、種類ごとの使う条件(brain.js skillNeeded)を満たさないスキルは温存する */
 function aiDraft() {
   const b = S.battle; if (!b || b.finished || !window.EigoBrain) return;
-  const band = (S.auto && S.auto.band) || "高";
+  const band = S.dojo ? S.auto.band : BANDS[capBand(Math.max(...["A", "B"].flatMap((t) => S.setup[t]).map((p) => p.deck.reduce((a, c) => a + (c?.cost || 0), 0))))][0], shibari = S.dojo ? S.auto.shibari : "全";
   S.aiInfo = {};
+  if (EigoBrain.teire) EigoBrain.teire(true);   // 明らかに損な手(押し忘れ・倒せるのに別の相手を狙う)を替える決まりを足す
   for (const side of ["A", "B"]) {
-    const mode = S.aiSkill || "v7", d = EigoBrain.decide(b, side, { band, shibari: (S.auto && S.auto.shibari) || "全", level: 2, noHidden: true, policy: mode === "v6" ? "v6" : undefined });   // 相手予測は2段(相手も、こちらを予測して動くとみなす)
+    const mode = S.aiSkill || "v7", d = EigoBrain.decide(b, side, { band, shibari, level: 2, noHidden: true, policy: mode === "v6" ? "v6" : undefined });   // 相手予測は2段(相手も、こちらを予測して動くとみなす)
     S.aiInfo[side] = { wrong: d.wrong || [], held: (d.held || []).map((h) => `${h.pid}(${EFF_NAME[h.t] || h.t})`), predUse: d.pred ? d.pred.skill_order : [], predTgt: d.pred ? d.pred.order.map((pid) => [pid, d.pred.players[pid].target]) : [] };
     const so = d.skill_order;
     for (const p of b.all_players.filter((q) => q.team === side)) {
@@ -330,17 +188,24 @@ function stopAuto() { if (S.autorun) { S.autorun = false; render(); } }
 async function autoRun() {
   if (S.autorun) { stopAuto(); return; }
   if (!S.battle || S.battle.finished) return;
-  S.autorun = true; render();
-  while (S.autorun && S.battle && !S.battle.finished) {
-    await sleep(20); aiDraft(); render();
+  S.autorun = true; const tk = (S.autoTk = {}), on = () => S.autorun && S.autoTk === tk; render();
+  while (on() && S.battle && !S.battle.finished) {
+    await sleep(20); if (!on()) break; if (!S.dojo) aiDraft(); else for (const id in S.plan) if (isMine(id)) S.draft[id] = clone(S.plan[id]); render();
     await sleep(fxOn() ? 350 : 30);
-    if (!S.autorun) break;
+    if (!on()) break;
     await runTurn();
     await sleep(fxOn() ? 450 : 10);
   }
-  S.autorun = false; render();
+  if (S.autoTk === tk) { S.autorun = false; render(); }
 }
 
+/* 詳細モード: ふだん(オフ)は、キャラの下の小さいボタンを出さない。スキル = キャラを押した順、攻撃 = 解答ボタンを押した順。押さなければスキルは使わず、攻撃は最後 */
+function detailOn() { try { return localStorage.getItem("eigo2-detail") === "on"; } catch (e) { return false; } }
+/* 押した順の番号を付ける・もう1度押すと外して詰める(k: "rank" = 攻撃、"order" = スキル) */
+function pushOrder(pid, k, on) {
+  const d = S.draft[pid], L = S.battle.all_players.filter((q) => q.team === pid[0] && q.id !== pid && S.draft[q.id][k] != null && (k === "rank" || S.draft[q.id].use)).map((q) => S.draft[q.id]).sort((a, b) => a[k] - b[k]);
+  L.forEach((x, i) => (x[k] = i + 1)); d[k] = on ? L.length + 1 : null;
+}
 /* 攻撃演出。
    攻撃キャラの属性ごとのエフェクトが相手へ飛び、着弾でHPが減る。設定で省略可能 */
 function fxOn() { try { return localStorage.getItem("eigo2-fx") !== "off"; } catch (e) { return true; } }
@@ -350,6 +215,16 @@ function fxDmgOn() { try { return localStorage.getItem("eigo2-fxdmg") !== "off";
 // 対戦で変わるのはスキル演出だけ(カットインなし・1人0.3秒)。既定は高速対戦。OFF にすると通常対戦(カットインあり)
 function speedyOn() { try { return localStorage.getItem("eigo2-speedy") !== "off"; } catch (e) { return true; } }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* 短縮は押した時点で効く(本物と同じ)。「短縮!」を出し、減った味方のカウントを動かす */
+function pressFx(pid) {
+  const b = S.battle, p = b.players[pid], c = p.ghost ? null : p.deck[p.active], bd = $("#board"), pt = bd?.querySelector(`.pt[data-pid="${pid}"]`);
+  if (!pt || !S.draft[pid].use || !(c.skill.effects || []).some((e) => e.type === "shorten")) return;
+  for (const q of b.all_players) if (q.team === p.team && shownCount(q) !== countOf(q)) bd.querySelector(`.pt[data-pid="${q.id}"] .skmark`)?.classList.add("cntfx");
+  if (!fxOn()) return;
+  const l = document.createElement("div"), m = document.createElement("div"), o = bd.getBoundingClientRect(), r = pt.getBoundingClientRect(); l.id = "skfx"; m.className = "skmsg"; m.textContent = "短縮!";
+  m.style.cssText = `left:${r.left - o.left + r.width * .14}px;top:${r.top - o.top + r.width * .22}px;width:${r.width * .95}px;height:${r.width * .5}px;font-size:${r.width * .165}px;transform-origin:50% 100%`; l.append(m); bd.append(l);
+  m.animate([[.55, 0], [1.9, .06], [1.9, .09], [1, .15], [1, 1]].map(([k, offset]) => ({ transform: `translate(-50%,-100%) scale(${k})`, offset })), { duration: 1500, fill: "forwards" }).finished.then(() => l.remove()).catch(() => {});
+}
 function skipAnim() { fxCleanup(); S.anim = null; render(); }
 /* ---- 実機の対戦攻撃演出に合わせた動き ----
    攻撃ごとに0.15秒ずつずらして、ためる(0.8秒)→ 弾が相手へまっすぐ飛ぶ(0.3秒)→ 数字と揺れ(1秒)。ダメージの大きさで絵が10段階に変わる(1.5秒)。撃破は1秒で消える。
@@ -357,25 +232,36 @@ function skipAnim() { fxCleanup(); S.anim = null; render(); }
 const FXK = 1 / 640, FX_CHARGE = 0.8, FX_BULLET_T = 0.3, FX_GAP = 0.15, FX_DMG_LIFE = 1.5;
 async function playAnim(events, preAttrs, tk, log) {
   const bd = $("#board"); if (!bd) return;
-  const layer = document.createElement("div"); layer.id = "fxl"; bd.append(layer); drawTargets();
+  const layer = document.createElement("div"); layer.id = "fxl"; bd.append(layer); S.animDone = null; drawTargets();
   fxCleanup();
   const live = () => S.anim && S.anim.token === tk && document.body.contains(layer);
   const efx = !!(window.EFX && EFX.ok());
-  document.body.classList.add("fxon"); fxVeil(true);
+  document.body.classList.add("fxon");
   const card = (pid) => document.querySelector(`#board .card[data-pid="${pid}"]`);
+  const now = { ...preAttrs };   // 今の属性(ターンの途中)
+  /* スキルの印の光り方: 光っている人は必ず発動する。発動しないのに光るのは、自分で押して条件を満たさなかった味方だけ。
+     敵(奥の列)は、このターンに発動しないなら光らせない。遅延で止められた人は、止められるまで光る */
+  const fires = new Set(events.filter((e) => e.pid && (e.kind === "skill_used" || e.kind === "skill_cancelled")).map((e) => e.pid));
+  bd.querySelectorAll(".far .skmark.on").forEach((m) => { if (!fires.has(m.closest(".pt").dataset.pid)) { m.classList.remove("on"); m.classList.add("rdy"); } });
+  /* 使ったスキルの効果の絵を、かかったカードにその場で足す */
+  const addBuff = (e) => {
+    const team = e.pid[0], snap = e.snap; if (!snap) return;
+    const put = (pid, b) => { const t = card(pid)?.querySelector(".pt .tile"); if (!t || t.classList.contains("dead")) return; t.querySelectorAll(".buff").forEach((x) => { if (x.classList.contains(b.k) && x.classList.contains("a-" + b.a)) x.remove(); else x.hidden = true; }); t.insertAdjacentHTML("beforeend", buffHTML([b], true)); t.classList.remove("fxhit"); void t.offsetWidth; t.classList.add("fxhit"); setTimeout(() => t.querySelectorAll(".buff.pop").forEach((x) => x.classList.remove("pop")), 500); };
+    for (const f of BYID.get(e.cid)?.sk?.effects || []) {
+      if (!BUFF[f.type]) continue; const n = f.turns ?? 1;
+      if (f.type === "color_change") { for (const [pid, c] of Object.entries(snap.chars)) if ((now[pid] || []).join("") !== c.attrs.join("")) put(pid, buffOf(f.type, { to: c.attrs }, n)); continue; }
+      for (const [pid, c] of Object.entries(snap.chars)) if (pid[0] === team && c.hp > 0 && (f.type === "cover" || f.scope === "self" ? pid === e.pid : f.scope === "leader" ? pid === team + "1" : !f.attr || c.attrs.includes(f.attr))) put(pid, buffOf(f.type, f, n));
+    }
+    for (const [pid, c] of Object.entries(snap.chars)) now[pid] = c.attrs;
+  };
   const apply = (snap) => {   // スキルの効果が出たあとの状態(継続効果・属性の色・カウント・HP・蘇生)
     if (!snap) return;
-    for (const t of Object.keys(snap.teams)) {
-      const lab = [...document.querySelectorAll("#board .tlabel")].find((l) => l.querySelector(".teamtag")?.textContent === t); if (!lab) continue;
-      lab.querySelectorAll(".pill").forEach((x) => x.remove());
-      for (const e of snap.teams[t]) { const sp = document.createElement("span"); sp.className = "pill"; sp.textContent = `${EFF_NAME[e.kind] || e.kind}・残${e.remaining}`; lab.append(sp); }
-    }
     for (const [pid, c] of Object.entries(snap.chars)) {
       const cd = card(pid); if (!cd) continue;
-      const tile = cd.querySelector(".pt .tile"), f = frameOf(c.attrs); if (tile) tile.className = tile.className.replace(/f-\S+/, "f-" + f);
+      const tile = cd.querySelector(".pt .tile"), f = frameOf(c.attrs); if (tile) { tile.className = tile.className.replace(/f-\S+/, "f-" + f); const ix = charAttrIndex(c.attrs); for (const k of ["miniback", "miniwaku"]) { const im = tile.querySelector(k === "miniback" ? ".ci-bg" : ".ci-waku"), u = `tg/${k}${ix}.webp`; if (ix && im && im.getAttribute("src") !== u) { im.loading = "eager"; im.src = u; } } }
       if (tile && c.hp > 0 && tile.classList.contains("dead")) tile.classList.remove("dead");   // 蘇生
       if (setHpBar(cd.querySelector(".hp"), c.hp, c.max_hp)) tile?.classList.add("healfx");   // 回復
-      const m = cd.querySelector(".skmark"); if (m && !m.classList.contains("used") && !m.classList.contains("gone")) { const old = m.textContent; m.textContent = c.count; m.classList.remove("wait", "rdy"); if (!m.classList.contains("on")) m.classList.add(c.count <= 0 ? "rdy" : "wait"); if (String(c.count) !== old) m.classList.add("cntfx"); }
+      const m = cd.querySelector(".skmark"); if (m && !m.classList.contains("used") && !m.classList.contains("gone")) { const n = m.querySelector("i"), old = n.textContent; n.textContent = c.count; n.style.backgroundImage = cntBg(c.count); m.classList.remove("wait", "rdy"); if (!m.classList.contains("on")) m.classList.add(c.count > 0 ? "wait" : fires.has(pid) ? "on" : "rdy"); if (String(c.count) !== old) m.classList.add("cntfx"); }
     }
   };
   /* ---- スキル演出(実機の順番と秒数に合わせる) ----
@@ -398,27 +284,32 @@ async function playAnim(events, preAttrs, tk, log) {
   ph[2].sort((a, b) => (P2[kindOf(a)] ?? 9) - (P2[kindOf(b)] ?? 9) || events.indexOf(a) - events.indexOf(b));
   let lastIx = -1;
   const hit = (e) => {   // 効果を反映し、使ったキャラのスキル使用マークとカウントを消す
-    const i = events.indexOf(e); if (i > lastIx) { lastIx = i; apply(e.snap); }   // 表示順が記録順と違う(シールドとかばう)ときは、新しい方の状態だけ使う
+    const i = events.indexOf(e); if (i > lastIx) { lastIx = i; apply(e.snap); } addBuff(e);   // 表示順が記録順と違う(シールドとかばう)ときは、新しい方の状態だけ使う
     const m = card(e.pid)?.querySelector(".pt .skmark"); if (m) { m.classList.add("gone"); m.style.visibility = "hidden"; }
   };
-  const skl = () => { let l = document.getElementById("skfx"); if (!l) { l = document.createElement("div"); l.id = "skfx"; document.getElementById("page-battle").append(l); } return l; };
+  const skl = () => { let l = document.getElementById("skfx"); if (!l) { l = document.createElement("div"); l.id = "skfx"; bd.append(l); } return l; };
   const msg = (e) => {   // キャラの上の「スキル名!」
     const pt = card(e.pid)?.querySelector(".pt"); if (!pt) return;
     const r = pt.getBoundingClientRect(), b = document.createElement("div"); b.className = "skmsg"; b.textContent = (SK_NAME[kindOf(e)] || EFF_NAME[kindOf(e)] || "スキル") + "!";
-    b.style.left = r.left + r.width / 2 + "px"; b.style.top = r.top + r.height * 0.15 + "px"; skl().append(b);
-    b.animate([{ opacity: 0, transform: "translate(-50%,-60%) scale(.6)" }, { opacity: 1, transform: "translate(-50%,-100%) scale(1.15)", offset: .15 }, { opacity: 1, transform: "translate(-50%,-100%) scale(1)", offset: .3 }, { opacity: 1, transform: "translate(-50%,-120%) scale(1)", offset: .8 }, { opacity: 0, transform: "translate(-50%,-130%) scale(1)" }], { duration: 1200, fill: "forwards" }).finished.then(() => b.remove()).catch(() => {});
+    const o = bd.getBoundingClientRect(); b.style.cssText = `left:${r.left - o.left + r.width * .14}px;top:${r.top - o.top + r.width * .22}px;width:${r.width * .95}px;height:${r.width * .5}px;font-size:${r.width * .165}px`; skl().prepend(b);   // 大きさ・位置は録画から(カットインの後ろ)
+    const at = (k) => `translate(-50%,-100%) scale(${k})`;   // 録画: 小さく出て0.13秒で1.9倍、0.33秒で元の大きさ。2.2秒で消える
+    b.style.transformOrigin = "50% 100%"; b.animate([{ transform: at(.55), offset: 0 }, { transform: at(1.9), offset: .06 }, { transform: at(1.9), offset: .09 }, { transform: at(1), offset: .15 }, { transform: at(1), offset: 1 }], { duration: 2200, fill: "forwards" }).finished.then(() => b.remove()).catch(() => {});
   };
-  const cutBody = (e) => { const c = BYID.get(e.cid) || {}; return [tileHTML(e.cid, c.attrs || []), `<b>${esc(c.n || e.pid)}</b><span>${esc((c.sk && c.sk.name) || "")}</span>`]; };
+  const cutBody = (e) => { const c = BYID.get(e.cid) || {}; return [`<img class="skc-img" src="chara/card/${e.cid}.webp" alt="" draggable="false">`, `<b>${esc(c.n || e.pid)}</b><span>${esc((c.sk && c.sk.name) || "")}</span>`]; };
+  /* カットインの地の色。本物の録画: 味方全員=黄、自分だけ=紫、水属性の味方=青。火・風は、素材の帯の色(赤・緑)から当てた。遅延など敵にかける技は録画に無いので元の色 */
+  const cutTone = (e) => { const f = (BYID.get(e.cid)?.sk?.effects || [])[0]; if (!f || f.type === "delay") return ""; return f.type === "cover" || f.scope === "self" ? "own" : f.attr ? { 火: "fire", 水: "water", 風: "wind" }[f.attr] || "" : "team"; };
+  /* 位置: 本物と同じく、背景の絵の幅で、絵の上の端から手前の列のすぐ上まで */
+  const place = (el) => { const g = fxStage(); if (!g) return; const top = Math.max(0, g.y), bot = g.near - 18, h = Math.max(150, Math.min(g.W * .76, bot - top)); el.style.width = "100%"; el.style.top = Math.max(0, bot - h) + "px"; el.style.height = h + "px"; el.style.setProperty("--gw", g.W + "px"); };
   const panel = {
     el: null,
     open(e) {   // 開く: 背景を0.2秒で縦に開く
-      const [tl, tx] = cutBody(e), el = document.createElement("div"); el.className = "skcut";
-      el.innerHTML = `<div class="skc-card">${tl}</div><div class="skc-tx">${tx}</div>`; skl().append(el); this.el = el;
+      const [tl, tx] = cutBody(e), el = document.createElement("div"); el.className = "skcut wide " + cutTone(e);
+      el.innerHTML = `<div class="skc-card">${tl}</div><div class="skc-tx">${tx}</div>`; skl().append(el); this.el = el; place(el);
       el.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: SK.openT * 1000, fill: "forwards" });
     },
     next(e) {   // 次の人へ: 文字を0.1秒で縮め、次のカードを0.2秒で右から入れ、文字を差し替えて0.1秒で戻す
       if (!this.el) return this.open(e);
-      const [tl, tx] = cutBody(e), box = this.el.querySelector(".skc-card"), txt = this.el.querySelector(".skc-tx"), old = box.firstElementChild;
+      const [tl, tx] = cutBody(e), box = (this.el.className = "skcut wide " + cutTone(e), this.el.querySelector(".skc-card")), txt = this.el.querySelector(".skc-tx"), old = box.firstElementChild;
       box.insertAdjacentHTML("beforeend", tl); const nw = box.lastElementChild;
       old?.animate([{ transform: "translateX(0)" }, { transform: "translateX(-130%)" }], { duration: 200, fill: "forwards" }).finished.then(() => old.remove()).catch(() => {});
       nw.animate([{ transform: "translateX(130%)" }, { transform: "translateX(0)" }], { duration: 200, fill: "forwards" });
@@ -437,6 +328,7 @@ async function playAnim(events, preAttrs, tk, log) {
   };
   const wait = async (sec) => { await sleep(sec * 1000); return live(); };
   const runPhase = async (list, countDown) => {
+    if (countDown) { for (const e of list) if (isMine(e.pid)) hit(e); list = list.filter((e) => !isMine(e.pid)); }   // 自分で押した短縮は、押したときに出し終えている(pressFx)
     if (!list.length) return true;
     if (skip) { for (const e of list) { msg(e); if (!(await wait(SK.skip))) return false; hit(e); } return true; }
     if (countDown) { for (const e of list) { if (!(await wait(SK.lead))) return false; msg(e); cdCut(e); if (!(await wait(SK.cd))) return false; hit(e); } return true; }
@@ -451,7 +343,7 @@ async function playAnim(events, preAttrs, tk, log) {
   if (!(await runPhase(ph[0], true))) return;   // 短縮
   if (!(await runPhase(ph[1]))) return;         // 回答後: 色変 → 遅延
   for (const e of events) if (e.kind === "skill_cancelled" && e.pid) {   // 遅延で不発になったスキルは、押した印を外す
-    const m = card(e.pid)?.querySelector(".pt .skmark"); if (m && !m.classList.contains("gone")) { m.classList.remove("on"); m.classList.add("wait"); }
+    const m = card(e.pid)?.querySelector(".pt .skmark"); if (m && !m.classList.contains("gone")) { m.classList.remove("on"); m.classList.add("wait"); } fires.delete(e.pid);
   }
   const rg = events.map((e, i) => (e.kind === "regen" ? i : -1)).filter((i) => i >= 0);
   if (rg.length && log && log.regen_snap) { apply(log.regen_snap); lastIx = Math.max(lastIx, rg[rg.length - 1]); }   // 継続回復は攻撃前のスキルより先
@@ -464,7 +356,8 @@ async function playAnim(events, preAttrs, tk, log) {
     // 相手側の向き: 手前の列は上、奥の列は下。座標はページ基準(スクロールしてもずれない)
     return { el, x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY, ppu, dir: far ? 1 : -1 };
   };
-  const start = performance.now();
+  const start = performance.now(), lastOf = new Map(atks.map((e, k) => [e.attacker, k]));   // その人の最後の攻撃が当たったら、狙いの線を消す
+  S.animDone = new Set(S.battle.all_players.map((p) => p.id).filter((id) => atks.length && !lastOf.has(id))); drawTargets();
   const jobs = atks.map((e, k) => (async () => {
     const tpid = String(e.target).split("-")[0], A = geo(e.attacker), T = geo(tpid); if (!A || !T) return;
     const nm = fxAttrName(preAttrs[e.attacker] || []), t0 = FX_GAP * k;
@@ -472,22 +365,26 @@ async function playAnim(events, preAttrs, tk, log) {
     if (efx) {
       const ppw = A.ppu / FXK, bx = A.x, by = A.y + A.dir * 140 * A.ppu, sc = FXK * 0.5;
       const tx = T.x, ty = T.y; // カードの中心
-      EFX.play("EffectElementCharge" + nm + "Ally", bx, by, ppw, sc, { life: FX_CHARGE });
-      EFX.play("EffectBullet" + nm, bx, by, ppw, sc, { life: FX_CHARGE + FX_BULLET_T, path: (s) => {
+      EFX.play("EffectElementCharge" + nm + "Ally", bx, by, ppw, sc, { clip: bd, life: FX_CHARGE });
+      EFX.play("EffectBullet" + nm, bx, by, ppw, sc, { clip: bd, life: FX_CHARGE + FX_BULLET_T, path: (s) => {
         const u = Math.max(0, Math.min(1, (s - FX_CHARGE) / FX_BULLET_T)); return { x: bx + (tx - bx) * u, y: by + (ty - by) * u }; } });
     }
     await sleep((FX_CHARGE + FX_BULLET_T) * 1000); if (!live()) return;
     // 着弾
+    if (lastOf.get(e.attacker) === k) { S.animDone.add(e.attacker); drawTargets(); }
     fxShake(T.el, 10 * T.ppu, 1000);
-    if (efx && fxDmgOn()) EFX.play("EffectDamage" + nm + "_" + fxLevel(e.damage), T.x, T.y - T.dir * 60 * T.ppu, T.ppu / FXK, FXK, { life: FX_DMG_LIFE });
+    if (efx && fxDmgOn()) EFX.play("EffectDamage" + nm + "_" + fxLevel(e.damage), T.x, T.y - T.dir * 60 * T.ppu, T.ppu / FXK, FXK, { clip: bd, life: FX_DMG_LIFE });
     const mult = e.calc?.attr ?? 1, num = document.createElement("div"); num.className = "fxnum";
-    num.style.cssText = `left:${T.x}px;top:${T.y}px;font-size:${Math.max(14, 34 * T.ppu)}px`;
-    num.textContent = Math.round(e.damage).toLocaleString(); if (mult !== 1) num.title = mult > 1 ? "弱点" : "耐性"; fxNums().append(num);
-    num.animate([{ transform: "translate(-50%,-50%) scale(1.4)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .12 }, { transform: "translate(-50%,-80%)", opacity: 1, offset: .8 }, { transform: "translate(-50%,-90%)", opacity: 0 }], { duration: 1000, fill: "forwards" }).finished.then(() => num.remove()).catch(() => {});
+    const layerN = fxNums(), o = bd.getBoundingClientRect(), fs = Math.max(14, 34 * T.ppu), H = 120 * T.ppu, cy = T.y - scrollY - o.top; num.style.cssText = `left:${T.x - scrollX - o.left}px;top:${cy}px;font-size:${fs}px`;
+    const lane = [...layerN.children].filter((x) => x.dataset.to === tpid).reduce((m, x) => Math.max(m, +x.dataset.lane + 1), 0) % 6, end = Math.min(H * .5, Math.max(-1.3 * H, fs * .6 - cy) + lane * fs * .95);   // 続けて当たった数字は、前の数字の1段下で止める
+    num.dataset.to = tpid; num.dataset.lane = lane;
+    num.textContent = String(Math.round(e.damage)); if (mult !== 1) num.title = mult > 1 ? "弱点" : "耐性"; layerN.append(num);
+    const at = (y, opacity, offset) => ({ transform: `translate(-50%,-50%) translateY(${y}px)`, opacity, offset }), s0 = H * .5;   // 本物: カードの下の端から出て、だんだんゆっくり上がる
+    num.animate([at(s0, 1, 0), ...[[.125, .28], [.25, .52], [.375, .69], [.5, .83], [.625, .93], [.75, 1]].map(([t, u]) => at(s0 + (end - s0) * u, 1, t)), at(end, 1, .9), at(end, 0, 1)], { duration: 1000, fill: "forwards" }).finished.then(() => num.remove()).catch(() => {});
     setHpBar(document.querySelector(`#board .card[data-pid="${tpid}"] .hp`), e.calc.hp_after, e.calc?.max_hp || 1);   // ダメージでHPバーを減らす
     if (e.killed) {
-      T.el.classList.add("dead");
-      if (efx) EFX.play("EffectIconDie", T.x, T.y, T.ppu / FXK, FXK, { life: 1.0, anim: fxIconDieAnim });
+      T.el.classList.add("dead"); const lf = T.el.closest(".pt")?.querySelector(".left"); if (lf) lf.textContent = lf.textContent.replace(/\d+/, (n) => Math.max(0, n - 1));
+      if (efx) EFX.play("EffectIconDie", T.x, T.y, T.ppu / FXK, FXK, { clip: bd, life: 1.0, anim: fxIconDieAnim });
     }
     await sleep(FX_DMG_LIFE * 1000);
   })());
@@ -516,9 +413,16 @@ function fxAttrName(a) {
   return s.has("水") ? "Water" : s.has("風") ? "Wind" : "Fire";
 }
 function fxLevel(d) { const th = [100, 500, 1500, 3000, 5000, 10000, 20000, 50000, 100000]; for (let i = 0; i < th.length; i++) if (d < th[i]) return i + 1; return 10; }
-function fxNums() { let n = document.getElementById("fxnums"); if (!n) { n = document.createElement("div"); n.id = "fxnums"; document.getElementById("page-battle").append(n); } return n; }
-function fxVeil(on) { let v = document.getElementById("fxveil"); if (!v) { v = document.createElement("div"); v.id = "fxveil"; document.body.append(v); } requestAnimationFrame(() => { v.style.opacity = on ? 1 : 0; }); }
-function fxCleanup() { try { window.EFX && EFX.clear(); } catch (e) {} document.body.classList.remove("fxon"); for (const id of ["fxveil", "fxnums", "skfx"]) document.getElementById(id)?.remove(); }
+function fxNums() { let n = document.getElementById("fxnums"); if (!n) { n = document.createElement("div"); n.id = "fxnums"; document.body.append(n); } const o = document.getElementById("board").getBoundingClientRect(); n.style.cssText = `left:${o.left + scrollX}px;top:${o.top + scrollY}px;width:${o.width}px;height:${o.height}px`; return n; }   // 攻撃の絵(battle-fx.js の canvas)より手前に置く
+/* 盤面の背景(本物の録画の寸法): 絵の幅 = カードの列の幅 ÷ 0.824、絵の上の端 = 上下の列のまん中から 幅×0.578 上。盤面の枠の中だけに出す */
+function fxStage() {
+  const bd = document.getElementById("board"), pt = bd ? [...bd.querySelectorAll(".tside.far .pt")] : [], q = bd?.querySelector(".tside.near .pt"); if (!pt.length || !q) return null;
+  const o = bd.getBoundingClientRect(), a = pt[0].getBoundingClientRect(), z = pt[pt.length - 1].getBoundingClientRect(), b = q.getBoundingClientRect(), w = Math.max((z.right - a.left) / 0.824, o.width); if (!o.width) return null;
+  return { y: (a.bottom + b.top) / 2 - o.top - w * 0.578, w, near: b.top - o.top, W: o.width };
+}
+function fxPlace() { const g = fxStage(), bd = document.getElementById("board"); if (g) { bd.style.setProperty("--sw", g.w + "px"); bd.style.setProperty("--sy", g.y + "px"); } }
+addEventListener("resize", fxPlace);
+function fxCleanup() { try { window.EFX && EFX.clear(); } catch (e) {} document.body.classList.remove("fxon"); for (const id of ["fxnums", "skfx"]) document.getElementById(id)?.remove(); }
 
 /* ---------- キャラ選択画面 ---------- */
 function renderSelect() {
@@ -530,24 +434,15 @@ function renderSelect() {
           <div class="tg"><label title="補正"><input type="checkbox" data-c="theme" ${c.theme ? "checked" : ""}>補正${c.theme ? "ON" : "OFF"}</label></div></div>`
         : `<div class="slotwrap" data-ci="${ci}"><button class="tile empty" data-act="addc" aria-label="キャラを追加" ${dr}>＋</button></div>`; }).join("")}</div>
         <div class="popts"><label class="field">レベル <select data-f="level">${LEVELS.map((l) => `<option ${p.level === l ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-          <span class="bt-self"><input type="checkbox" data-f="self_mode" data-switch="自力（×1.2）/他力（×1.0）" aria-label="自力" ${p.self_mode ? "checked" : ""}></span>
-          <button class="mini-reset" data-act="autoone">自動生成</button></div></div></div>`).join("")}
+          <span class="bt-self"><input type="checkbox" data-f="self_mode" data-switch="自力（×1.2）/他力（×1.0）" aria-label="自力" ${p.self_mode ? "checked" : ""}></span></div></div></div>`).join("")}
   </section>`;
-  const au = S.auto;
-  const ready = [...S.setup.A, ...S.setup.B].every((p) => p.deck.some(Boolean));   // 目立つボタンは、次にすることの1つだけ
-  const bandCap = (BANDS.find((x) => x[0] === au.band) || BANDS[2])[1];
-  const autoPanel = `<section class="bt-card"><div class="row"><h2>キャラ生成</h2></div>
-    <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛り</span><div class="chips" role="group" aria-label="縛り">${SHIBARI.map(([n], i) => `<button type="button" class="reset-btn tp-attr" data-act="shibari" data-v="${n}" aria-label="${i ? [...n].join("と") : "なし"}" aria-pressed="${n === au.shibari}">${i ? `<img src="chara/ui/attr${i}.png" alt="" width="28" height="28">` : "なし"}</button>`).join("")}</div></div>
-    <div class="row" style="margin-top:8px;gap:8px"><span class="muted">縛りコスト</span><div class="chips" role="group" aria-label="縛りコスト">${BANDS.map(([n, , r]) => `<button type="button" class="reset-btn" data-act="band" data-v="${n}" aria-pressed="${n === au.band}">${n}(${r})</button>`).join("")}</div></div>
-    <div class="row" style="margin-top:8px"><button class="${ready ? "reset-btn" : "primary"}" data-act="autoall">キャラ生成</button>
-      <span class="muted">どのデッキも、合計コストは ${bandCap} 以下です。押すたびに別のデッキになります。各プレイヤーの「自動生成」で1人分だけ作り直せます。</span></div></section>`;
-  return `${autoPanel}<div class="cols">${team("A")}${team("B")}</div>
-  <section class="bt-card"><div class="row"><button class="${ready ? "primary" : "reset-btn"}" data-act="start">この編成で対戦を始める</button>
+  const ready = [...S.setup.A, ...S.setup.B].every((p) => p.deck.some(Boolean));
+  return `<div class="cols">${team("A")}${team("B")}</div>
+  <section class="bt-card"><div class="row"><button class="primary" data-act="start" ${ready ? "" : "disabled"}>この編成で対戦を始める</button>
     <span class="muted">リーダーは各チームの先頭(A1/B1)です。</span></div></section>`;
 }
 
 /* ---------- 戦闘画面 ---------- */
-/* 短縮は即時ではない: スキルカウントは、ターンを実行するまで変わらない(短縮で減るのは、ターンの処理のとき。同じターンに味方が使えるようにはならない) */
 function countOf(p) { const c = p.ghost ? null : p.deck[p.active]; return c ? c.count : 0; }
 /* 押した時点の状態(実機・エンジンと同じ): スキルは押した時点でカウント0以下か確かめ、短縮は押した時点で味方のカウントをすぐ減らす。
    短縮で0以下になった味方は、同じターンにスキルを押せる。押したい人を順に見て、押せる人がいれば押し、短縮が出たら最初から見直す */
@@ -673,11 +568,28 @@ function charState(c) {
   return { eff, base, changed, uses: c.uses, revived: c.revived_used, delayed: c.delayed_now, noskill: !c.skill };
 }
 const attrDots = (a) => a.map((x) => `<i class="${x}"></i>`).join("");
+/* カードの左下の効果の絵と残りターン(本物の対戦の画面に合わせる)。剣=攻撃UP・盾=シールドは相手の属性の色。何種類もかかっているときは順番に入れ替わる。
+   絵はゲームの素材。全体攻撃・継続回復は録画に写っていないので、素材の名前から当てた */
+const BUFF = { atk_up: "sword", shield: "guard", def_up: "guard", cover: "cover", multi_attack: "multi", all_attack: "all", color_change: "color", regen: "heal" };
+const buffOf = (kind, d, n) => ({ k: BUFF[kind], a: kind === "color_change" ? (d.to || []).join("") : d.vs_attr || "", n });
+/* 絵はゲームの素材(tg/)。剣・盾・漢は相手の属性の色、変は変わった後の属性の色 */
+const buffImg = (b) => { const ix = b.a ? charAttrIndex(b.a) : 0, at = ix >= 1 && ix <= 3 ? ix : 0;
+  return { sword: "SkillAttackUp" + (at || "All"), guard: "SkillDefenseUp" + (at || "All"), cover: ["SkillProtect", "tate_red", "tate_blue", "tate_green"][at], multi: "SkillAttackSerial", all: "SkillAttackToAll", heal: "SkillHP", color: "hen_" + (ix || 7) }[b.k]; };
+function buffsOf(p, c, changed) {
+  const L = S.battle.teams[p.team].effects.filter((e) => BUFF[e.kind] && e.kind !== "color_change" && S.battle._applies(e, c)).map((e) => buffOf(e.kind, e.data, e.remaining));
+  if (changed) { const all = ["A", "B"].flatMap((t) => S.battle.teams[t].effects).filter((e) => e.kind === "color_change" && [].concat(e.data.to || []).join("") === charState(c).eff.join("")); L.unshift(buffOf("color_change", { to: charState(c).eff }, all.length ? Math.max(...all.map((e) => e.remaining)) : "")); }
+  return L;
+}
+function buffHTML(L, pop) {
+  const seen = new Map(); for (const b of L) { const k = b.k + b.a, o = seen.get(k); if (!o || o.n < b.n) seen.set(k, b); }
+  return [...seen.values()].map((b, i) => `<span class="buff ${b.k} a-${b.a}${pop ? " pop" : ""}" data-n="${b.n}" ${i ? "hidden" : ""} aria-hidden="true"><img src="tg/${buffImg(b)}.webp" alt="" draggable="false">${b.n > 0 ? `<img class="n" src="tg/SkillTime${b.n > 9 ? "9plus" : b.n}.webp" alt="" draggable="false">` : ""}</span>`).join("");
+}
+setInterval(() => { for (const t of document.querySelectorAll("#board .pt .tile")) { const L = [...t.querySelectorAll(".buff")]; if (L.length < 2) continue; const i = L.findIndex((x) => !x.hidden); L[i].hidden = true; L[(i + 1) % L.length].hidden = false; } }, 2000);
 function stateOverlay(c) {
   const st = charState(c);
   let o = "";
   if (c.skill) o += `<span class="pips" aria-hidden="true">${[0, 1].map((i) => `<i class="${i < st.uses ? "on" : ""}"></i>`).join("")}</span>`;
-  if (st.changed) o += `<span class="stag cc" title="色変: ${st.base.join("")}→${st.eff.join("")}">色${attrDots(st.eff)}</span>`;
+  const p = S.battle.all_players.find((x) => !x.ghost && x.deck[x.active] === c); if (p && c.alive) o += buffHTML(buffsOf(p, c, st.changed));
   if (st.revived) o += `<span class="stag rv" title="蘇生済み(このキャラはもう蘇生されない)">蘇</span>`;
   else if (st.delayed) o += `<span class="stag dl" title="このターンに遅延を受けた">遅延</span>`;
   return o;
@@ -690,66 +602,73 @@ function stateLine(c) {
   if (st.delayed) out.push(`<span class="s-dl">遅延を受けた</span>`);
   return out.length ? `<div class="stl">${out.join("")}</div>` : "";
 }
+/* スキルカウントの数字の絵(ゲームの素材。1以上=赤、0以下=青) */
+const cntBg = (k) => `url(tg/cnt_${k > 9 ? "9p" : k >= 0 ? k : "m" + Math.min(6, -k)}.webp)`;
 function cardHTML(p) {
-  const c = p.ghost ? null : p.deck[p.active], d = S.draft[p.id], ready = readyOf(p), on = ready && d.use, cpu = p.cpu;
+  const c = p.ghost ? null : p.deck[p.active], d = S.draft[p.id], ready = readyOf(p), on = ready && d.use, cpu = p.cpu, me = S.dojo && p.id === S.dojo.mine, foe = !isMine(p.id), det = detailOn();
   const mcls = d.mode === "fast" ? "m-fast" : ["wrong", "timeout"].includes(d.mode) ? "m-ng" : "m-ok";
-  const pic = c ? tileHTML(c.cid, S.battle.effective_attrs(c), stateOverlay(c), c.alive ? "" : "dead", "span") : `<span class="tile empty">${p.ghost ? "幽" : "—"}</span>`;
+  const pic = c ? tileHTML(c.cid, S.battle.effective_attrs(c), stateOverlay(c), c.alive ? "" : "dead", "span") : `<span class="tile empty">${p.ghost ? `<img class="obake" src="tg/Obake.webp" alt="" draggable="false">` : "—"}</span>`;
   const rk = (v) => (v == null ? "未設定" : v);
   const left = p.ghost ? 0 : p.deck.filter((x) => x.alive).length;   // 残りのキャラ数(最初は5。出場中を含む)
   let badge = ""; const k0 = c ? countOf(p) : 0, k = c ? shownCount(p) : 0;
-  if (c && c.skill) badge = c.uses >= 2 ? `<span class="skmark used" aria-hidden="true">×</span>` : on ? `<span class="skmark on" aria-hidden="true">${k}</span>` : k <= 0 ? `<span class="skmark rdy" aria-hidden="true">${k}</span>` : `<span class="skmark wait ${k !== k0 ? "cntfx" : ""}" aria-hidden="true">${k}</span>`;
+  if (c && c.skill) badge = c.uses >= 2 ? `<span class="skmark used" aria-hidden="true">×</span>` : `<span class="skmark ${on ? "on" : k <= 0 ? "rdy" : `wait ${k !== k0 ? "cntfx" : ""}`}" aria-hidden="true"><b></b><i style="background-image:${cntBg(k)}">${k}</i></span>`;
   let ct = ""; if (c && c.skill) ct = c.uses >= 2 ? `<div class="ct used">使用済(2/2)</div>` : k <= 0 ? `<div class="ct go">発動可(${c.uses}/2)</div>` : `<div class="ct">あと${k}T(${c.uses}/2)</div>`;
   else if (c) ct = `<div class="ct used">スキルなし</div>`;
-  return `<article class="card ${p.ghost ? "ghost" : ""}" data-pid="${p.id}">
+  return `<article class="card ${p.ghost ? "ghost" : ""} ${me ? "me" : ""}" data-pid="${p.id}">
     <button class="pt ${ready ? "ready" : ""}" data-act="skilltoggle" data-pid="${p.id}" data-team="${p.team}" aria-pressed="${on}" ${cpu ? "disabled" : ""}
-      aria-label="${p.id} スキル切替。画像からはみ出して相手へドラッグで狙いを指定" title="${p.id}　クリック:スキル切替 / はみ出して相手へドラッグ:狙い指定">${pic}<span class="left" aria-hidden="true">あと${left}</span>${badge}</button>
+      aria-label="${p.id} スキル切替。画像からはみ出して相手へドラッグで狙いを指定" title="${p.id}　クリック:スキル切替 / はみ出して相手へドラッグ:狙い指定">${pic}<span class="left" aria-hidden="true">あと${left}${!det && on && d.order != null ? `<b>${"①②③④⑤"[d.order - 1] || ""}</b>` : ""}</span>${badge}</button>
     ${c ? hpBarHTML(c.hp, c.max_hp) : `<div class="hp"><i></i><b></b></div>`}
-    <button class="cb fxb" data-act="fx" data-pid="${p.id}" aria-label="${p.id} 付与されている効果">効果${fxCount(p)}</button>
-    <button class="cb sk ${d.order == null ? "unset" : "set"}" data-act="srank" data-pid="${p.id}" ${cpu || !ready ? "disabled" : ""} aria-label="${p.id} スキルを使う順番:${rk(d.order)}" title="スキルを使う順番。タップするたびに 1番目→2番目→…→未設定(スキルを使えるキャラだけ)">${d.order == null ? "スキル順 ―" : `スキル ${d.order}番目`}</button>
+    ${!det ? (cpu || foe ? "" : `<button class="cb at ${d.rank == null ? "unset" : "set"}" data-act="ans" data-pid="${p.id}" aria-label="${p.id} 解答" aria-pressed="${d.rank != null}">${d.rank == null ? "解答" : `解答 ${d.rank}`}</button>`) : `<button class="cb fxb" data-act="fx" data-pid="${p.id}" aria-label="${p.id} 付与されている効果">効果${fxCount(p)}</button>
+    ${foe ? "" : `<button class="cb sk ${d.order == null ? "unset" : "set"}" data-act="srank" data-pid="${p.id}" ${cpu || !ready ? "disabled" : ""} aria-label="${p.id} スキルを使う順番:${rk(d.order)}" title="スキルを使う順番。タップするたびに 1番目→2番目→…→未設定(スキルを使えるキャラだけ)">${d.order == null ? "スキル順 ―" : `スキル ${d.order}番目`}</button>
     <button class="cb at ${d.rank == null ? "unset" : "set"}" data-act="rank" data-pid="${p.id}" ${cpu ? "disabled" : ""} aria-label="${p.id} 攻撃する順番:${rk(d.rank)}" title="攻撃する順番。タップするたびに 1番目→2番目→…→未設定">${d.rank == null ? "攻撃順 ―" : `攻撃 ${d.rank}番目`}</button>
-    <button class="cb ${mcls}" data-act="ans" data-pid="${p.id}" ${cpu ? "disabled" : ""} aria-label="${p.id} 正誤判定">${MODE_LABEL[d.mode]}</button></article>`;
+    <button class="cb ${mcls}" data-act="ans" data-pid="${p.id}" ${cpu ? "disabled" : ""} aria-label="${p.id} 正誤判定">${MODE_LABEL[d.mode]}</button>`}`}</article>`;
 }
 // 操作のしかた(初めての人向け)。閉じた状態はこのブラウザだけに覚える
 function renderBattle() {
   if (!S.battle) return `<section class="bt-card"><p>まだ対戦が始まっていません。</p><button class="primary" data-act="start">現在の編成で開始</button></section>`;
   const b = S.battle, st = b.state(), fin = b.finished, view = S.view || 0;
-  const side = (t, near) => `<section class="tside ${near ? "near" : "far"}"><div class="tlabel"><span class="teamtag ${t}">${t}</span><b>チーム${t}</b><span>${near ? "手前" : "奥"}</span>
-    ${st.teams[t].effects.map((e) => `<span class="pill">${esc(EFF_NAME[e.kind] || e.kind)}・残${e.remaining}</span>`).join("")}</div>
-    <div class="trow">${b.all_players.filter((p) => p.team === t).map(cardHTML).join("")}</div></section>`;
+  const side = (t, near) => `<section class="tside ${near ? "near" : "far"}"><div class="trow">${b.all_players.filter((p) => p.team === t).map(cardHTML).join("")}</div></section>`;
   const T = ["A", "B"], nearT = T[view], farT = T[1 - view];
   const rk = (t) => { const pt = rankPointOf(b, t); return `${t}: ${RANK_NAME[pt]}(ランク点${pt > 0 ? "+" : ""}${pt})`; };
-  const banner = fin ? `<div class="banner">${b.result.winner === "draw" ? "引き分け" : `チーム${b.result.winner}の勝利`}(${b.result.turns}ターン)<span style="font-size:13px;font-weight:500;margin-left:10px">${rk("A")} ／ ${rk("B")}</span></div>` : "";
-  const decks = ["A", "B"].map((t) => b.all_players.filter((p) => p.team === t).map((p) => {
+  const banner = fin && S.dojo ? `<div class="banner">${RANK_NAME[rankPointOf(b, S.dojo.mine[0])]}</div>` : fin ? `<div class="banner">${b.result.winner === "draw" ? "引き分け" : `チーム${b.result.winner}の勝利`}(${b.result.turns}ターン)<span style="font-size:13px;font-weight:500;margin-left:10px">${rk("A")} ／ ${rk("B")}</span></div>` : "";
+  const decks = ["A", "B"].map((t) => b.all_players.filter((p) => p.team === t && isMine(p.id)).map((p) => {   // 練習では、敵の控えを見せない
     const slots = p.deck.map((x, i) => { const cur = i === p.active && !p.ghost;
       return `<div class="dslot ${cur ? "cur" : ""}">${tileHTML(x.cid, b.effective_attrs(x), stateOverlay(x), x.alive ? "" : "dead")}${hpBarHTML(x.hp, x.max_hp)}</div>`; }).join("");
     return `<section class="deckrow ${t} ${p.ghost ? "ghost" : ""}"><div class="dhead" style="cursor:default"><h3>${p.id}</h3>${p.cpu ? `<span class="pill">CPU</span>` : ""}${p.ghost ? `<span class="pill">幽霊</span>` : ""}</div><div class="dbody"><div class="dslots">${slots}</div></div></section>`; }).join(""));
   return `${banner}<section class="bt-card"><div class="row"><h2>ターン${fin ? b.turn : b.turn + 1}</h2><span class="grow"></span>
-      <button class="mini-reset" data-act="fxtoggle" aria-pressed="${fxOn()}">演出 ${fxOn() ? "ON" : "OFF"}</button><button class="mini-reset" data-act="fxdmg" aria-pressed="${fxDmgOn()}" title="実機の設定「AttackEffectSetting」に相当。ONで着弾時のダメージエフェクト(EffectDamage)を表示">着弾エフェクト ${fxDmgOn() ? "ON" : "OFF"}</button><button class="mini-reset" data-act="speedy" aria-pressed="${speedyOn()}" title="実機の特別ルール「高速」。ONはスキル演出がカットインなしで1人0.3秒。OFFは通常対戦(カットインあり)">高速対戦 ${speedyOn() ? "ON" : "OFF"}</button><button class="mini-reset" data-act="skc">スキル確認</button><button class="mini-reset" data-act="view">視点切替</button><button class="mini-reset" data-act="rankreset">攻撃順リセット</button><button class="mini-reset" data-act="srankreset">スキル順リセット</button></div>
-    <div class="board" id="board">${side(farT, false)}${side(nearT, true)}<svg id="tgsvg" aria-hidden="true"></svg></div>
-    <div class="row" style="justify-content:center;margin-top:6px">
+      <button class="mini-reset" data-act="detail" aria-pressed="${detailOn()}">詳細モード</button><button class="mini-reset" data-act="fxtoggle" aria-pressed="${fxOn()}">演出 ${fxOn() ? "ON" : "OFF"}</button><button class="mini-reset" data-act="fxdmg" aria-pressed="${fxDmgOn()}" title="実機の設定「AttackEffectSetting」に相当。ONで着弾時のダメージエフェクト(EffectDamage)を表示">着弾エフェクト ${fxDmgOn() ? "ON" : "OFF"}</button><button class="mini-reset" data-act="speedy" aria-pressed="${speedyOn()}" title="実機の特別ルール「高速」。ONはスキル演出がカットインなしで1人0.3秒。OFFは通常対戦(カットインあり)">高速対戦 ${speedyOn() ? "ON" : "OFF"}</button><button class="mini-reset" data-act="skc">スキル確認</button><button class="mini-reset" data-act="view" ${S.dojo ? "hidden" : ""}>視点切替</button>${S.dojo || !detailOn() ? "" : `<button class="mini-reset" data-act="rankreset">攻撃順リセット</button><button class="mini-reset" data-act="srankreset">スキル順リセット</button>`}</div>
+    <div class="board ${fxOn() ? "fxmove" : ""}" id="board">${side(farT, false)}${side(nearT, true)}<svg id="tgsvg" aria-hidden="true"></svg></div>
+    ${S.dojo ? `<div class="row" style="justify-content:center;margin-top:10px">${fin ? `<button class="primary" data-act="dojodone">次の試合へ</button>` : `<button class="mini-reset" data-act="dojoquit">やめる</button><button class="mini-reset" data-act="undo" ${S.inputs.length ? "" : "disabled"}>1ターン戻す</button><button class="reset-btn ${S.autorun ? "stopbtn" : ""}" data-act="autorun">${S.autorun ? "自動操作を止める" : "決着まで自動操作"}</button><button class="primary" data-act="run">ターン実行</button>`}</div></section>` : `<div class="row" style="justify-content:center;margin-top:6px">
       <button class="mini-reset" data-act="undo" ${S.inputs.length ? "" : "disabled"}>1ターン戻す</button><button class="mini-reset" data-act="restart">やり直す</button>
       <button class="primary" data-act="run" ${fin ? "disabled" : ""}>ターン実行</button></div>
     ${HAS_AI ? `<div class="row" style="justify-content:center;margin-top:8px;gap:8px">
-      <button class="mini-reset" data-act="aidraft" ${fin ? "disabled" : ""} title="このターンの狙い・チーム内の攻撃順・スキルの使用と順番を、自動で決めます(回答はExcellent回答)">自動で決める</button>
-      <button class="reset-btn ${S.autorun ? "stopbtn" : "primary"}" data-act="autorun" ${fin && !S.autorun ? "disabled" : ""}>${S.autorun ? "自動操作を止める" : "決着まで自動操作"}</button></div>` : ""}</section>
-    <details class="sub"><summary>デッキ・控えの状況</summary><div class="cols" style="margin-top:6px">${decks.map((x) => `<div>${x}</div>`).join("")}</div></details>`;
+      <button class="mini-reset" data-act="aidraft" ${detailOn() ? "" : "hidden"} ${fin ? "disabled" : ""} title="このターンの狙い・チーム内の攻撃順・スキルの使用と順番を、自動で決めます(回答はExcellent回答)">自動で決める</button>
+      <button class="reset-btn ${S.autorun ? "stopbtn" : "primary"}" data-act="autorun" ${fin && !S.autorun ? "disabled" : ""}>${S.autorun ? "自動操作を止める" : "決着まで自動操作"}</button></div>` : ""}</section>`}
+    <details class="sub"><summary>${S.dojo ? "味方の控え" : "デッキ・控えの状況"}</summary><div class="cols" style="margin-top:6px">${decks.map((x) => `<div>${x}</div>`).join("")}</div></details>`;
 }
 
 /* 狙いの矢印とドラッグ */
 let drag = null;
 function ptCenter(pid) { const el = document.querySelector(`#board .pt[data-pid="${pid}"]`), bd = $("#board"); if (!el || !bd) return null; const r = el.getBoundingClientRect(), q = bd.getBoundingClientRect(); return { x: r.left + r.width / 2 - q.left, y: r.top + r.height / 2 - q.top, r: r.width / 2 }; }
 function drawTargets() {
+  fxPlace();
   const svg = $("#tgsvg"), bd = $("#board"); if (!svg || !bd) return;
   const q = bd.getBoundingClientRect(); if (!q.width) return; svg.setAttribute("viewBox", `0 0 ${q.width} ${q.height}`);
-  const col = { A: "var(--fire)", B: "var(--water)" }; let h = `<defs>${["A", "B"].map((t) => `<marker id="ar${t}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7z" style="fill:${col[t]}"/></marker>`).join("")}</defs>`;
-  if (S.battle) for (const p of S.battle.all_players) { const t = S.draft[p.id]?.target; if (!t || p.ghost) continue; const a = ptCenter(p.id), b = ptCenter(t); if (!a || !b) continue;
-    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, off = p.team === "A" ? -3 : 3;
-    h += `<line x1="${a.x + dx / L * a.r * .6 + off}" y1="${a.y + dy / L * a.r * .6}" x2="${b.x - dx / L * b.r * .7 + off}" y2="${b.y - dy / L * b.r * .7}" style="stroke:${col[p.team]}" stroke-width="2.5" opacity=".85" marker-end="url(#ar${p.team})"/>`; }
-  if (drag && drag.active) { const a = ptCenter(drag.pid), q2 = bd.getBoundingClientRect(); if (a) h += `<line x1="${a.x}" y1="${a.y}" x2="${drag.x - q2.left}" y2="${drag.y - q2.top}" style="stroke:${col[drag.team]}" stroke-width="3" stroke-dasharray="6 4"/>`; }
+  // 本物の対戦と同じ: 手前(味方)は青、奥(敵)は赤。攻める側が太く、狙う相手へ細くなる帯
+  const near = ["A", "B"][S.view || 0], cls = (t) => (t === near ? "ally" : "foe"), draft = (S.anim && S.animDraft) || S.draft;
+  const wedge = (a, b, w, t) => { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w, ny = dx / L * w; return `<polygon class="tg ${cls(t)}" points="${a.x + nx},${a.y + ny} ${a.x - nx},${a.y - ny} ${b.x},${b.y}"/>`; };
+  /* 味方も敵も同じ形。少し左右にずらして、狙い合っても重ならないようにする */
+  const aim = (a, b, t) => { const s = t === near ? 1 : -1; return wedge({ x: a.x - s * a.r * .2, y: a.y - s * a.r }, { x: b.x - s * b.r * .2, y: b.y + s * b.r }, a.r * .16, t); };
+  let h = "", foes = "";
+  if (S.battle) for (const p of S.battle.all_players) { const t = draft[p.id]?.target; if (!t || p.ghost) continue; const a = ptCenter(p.id), b = ptCenter(t); if (!a || !b) continue;
+    if (S.anim && S.animDone?.has(p.id)) continue;
+    if (p.team === near) h += aim(a, b, p.team); else foes += aim(a, b, p.team); }
+  h += foes;
+  if (drag && drag.active) { const a = ptCenter(drag.pid), q2 = bd.getBoundingClientRect(); if (a) h += wedge({ x: a.x, y: a.y + (drag.team === near ? -1 : 1) * a.r }, { x: drag.x - q2.left, y: drag.y - q2.top }, a.r * .16, drag.team); }
   svg.innerHTML = h;
 }
 function cancelDrag() { if (drag) { clearTimeout(drag.timer); try { drag.el.releasePointerCapture(drag.pointerId); } catch (e) {} drag.el.classList.remove("dragging"); drag = null; } document.querySelectorAll(".pt.drop").forEach((e) => e.classList.remove("drop")); }
-function toggleSkill(pid) { const p = S.battle.all_players.find((x) => x.id === pid), d = S.draft[pid]; if (!readyOf(p)) { const c = p.ghost ? null : p.deck[p.active]; toast(c && c.skill && c.uses < 2 && c.alive ? `${pid}:スキルカウント ${shownCount(p)} のため今は使えません` : `${pid}:今はスキルを使えません`); return; } d.use = !d.use; }
+function toggleSkill(pid) { const p = S.battle.all_players.find((x) => x.id === pid), d = S.draft[pid]; if (!readyOf(p)) { const c = p.ghost ? null : p.deck[p.active]; toast(c && c.skill && c.uses < 2 && c.alive ? `${pid}:スキルカウント ${shownCount(p)} のため今は使えません` : `${pid}:今はスキルを使えません`); return; } d.use = !d.use; if (!detailOn()) pushOrder(pid, "order", d.use); if (d.use) S.press = pid; }
 function cycle(pid, field) {
   const p = S.battle.all_players.find((x) => x.id === pid), mates = S.battle.all_players.filter((q) => q.team === p.team), n = Math.min(5, mates.length);
   const used = new Set(mates.filter((q) => q.id !== pid).map((q) => S.draft[q.id][field]).filter((x) => x != null));
@@ -757,7 +676,7 @@ function cycle(pid, field) {
   S.draft[pid][field] = v <= n ? v : null;
 }
 document.addEventListener("pointerdown", (e) => {
-  const el = e.target.closest(".pt"); if (!el || el.disabled || e.button !== 0 || !S.battle) return;
+  const el = e.target.closest(".pt"); if (!el || el.disabled || !isMine(el.dataset.pid) || e.button !== 0 || !S.battle) return;
   cancelDrag(); e.preventDefault();
   drag = { el, pid: el.dataset.pid, team: el.dataset.team, pointerId: e.pointerId, x: e.clientX, y: e.clientY, active: false };
   try { el.setPointerCapture(e.pointerId); } catch (err) {}
@@ -843,7 +762,6 @@ registerCharDrag("btslot", {
     const A = slotAt(a), B = slotAt(b), x = A.deck[A.ci], y = B.deck[B.ci], na = A.deck.slice(), nb = A.deck === B.deck ? na : B.deck.slice();
     na[A.ci] = y; nb[B.ci] = x;
     if (!deckOK(na) || !deckOK(nb)) return toast("同じキャラ・伝2体は同じデッキに入れられません");
-    if (!na.some(Boolean) || !nb.some(Boolean)) return toast("デッキは最低1体必要です");
     A.deck.splice(0, 5, ...na); if (B.deck !== A.deck) B.deck.splice(0, 5, ...nb);
     afterDeckEdit();
   },
@@ -868,7 +786,7 @@ function openSlotPicker(t, pi, ci) {
 document.getElementById("pickerDeck")?.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-pk]"); if (!el || !pk) return;
   const act = el.dataset.pk, i = Number(el.dataset.i), deck = S.setup[pk.t][pk.pi].deck;
-  if (act === "del") { ev.stopPropagation(); if (deck.filter(Boolean).length > 1) { deck[i] = null; pk.sel = null; afterDeckEdit(); } else toast("デッキは最低1体必要です"); return; }
+  if (act === "del") { ev.stopPropagation(); deck[i] = null; pk.sel = null; afterDeckEdit(); return; }
   pk.sel = pk.sel === i ? null : i; renderPickerDeck();
 });
 /* ---------- 入出力 ---------- */
@@ -884,6 +802,7 @@ function render() {
 function renderNow() {
   const keep = window.scrollY; if (S.anim) fxCleanup(); S.anim = null;
   document.body.classList.toggle("autorun", !!S.autorun);
+  $("#battleTabs").hidden = !!S.dojo;
   $("#battleTabs").innerHTML = [["select", "キャラ選択"], ["battle", "戦闘"], ["history", "計算履歴"]].map(([k, l]) =>
     `<button type="button" class="${S.tab === k ? "active" : ""}" role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${l}</button>`).join("");
   $("#battleApp").innerHTML = S.tab === "select" ? renderSelect() : S.tab === "battle" ? renderBattle() : renderHistory();
@@ -892,6 +811,7 @@ function renderNow() {
   $("#battleApp").querySelectorAll("input[data-switch]").forEach(uiBuildSwitch);
   window.scrollTo(0, keep);
   if (S.tab === "battle") requestAnimationFrame(drawTargets);
+  if (S.press) { const id = S.press; S.press = null; if (S.tab === "battle" && S.battle) pressFx(id); }
   save();
 }
 
@@ -906,27 +826,26 @@ document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act]"); if (!el) return;
   if (el.classList.contains("overlay") && ev.target !== el) return;
   const act = el.dataset.act, c = ctx(el);
-  if (S.autorun && act !== "autorun") return;   // 自動操作中は、止めるボタン以外は押せない
-  if (act === "delc" ) { ev.stopPropagation(); if (c.p.deck.filter(Boolean).length > 1) c.p.deck[c.ci] = null; else toast("デッキは最低1体必要です"); }
+  if (["skilltoggle", "srank", "rank", "ans"].includes(act) && !isMine(el.dataset.pid)) return;   // 練習で動かせるのは味方だけ
+  if (S.autorun && !["autorun", "dojodone", "dojoquit"].includes(act)) return;   // 自動操作中は、止めるボタン以外は押せない
+  if (act === "delc" ) { ev.stopPropagation(); c.p.deck[c.ci] = null; S.battle = null; }
   else if (act === "tab") { S.tab = el.dataset.k; render(); return; }
   else if (act === "addc") { openSlotPicker(c.t, c.pi, c.ci); return; }
   else if (act === "editc") { openSlotPicker(c.t, c.pi, c.ci); return; }
-  else if (act === "shibari") S.auto.shibari = el.dataset.v;
-  else if (act === "band") S.auto.band = el.dataset.v;
-  else if (act === "autoone" && window.CompatAI && compatOne(c.p)) { S.battle = null; }   // 1人分: 周りの9デッキに対して相性AIで一番点数の高いデッキ(計算は少し後で。終わったら描き直す)
-  else if (act === "autoall" || act === "autoone") {
-    S.auto.seed = Math.floor(Math.random() * 1e9) + 1;
-    const short = autoDecks(S.auto, S.setup, act === "autoall" ? null : (t, p) => p === c.p); S.battle = null;
-    if (short) toast("この縛り・縛りコストでは5体そろえられないデッキがありました");
-  }
   else if (act === "start") { if (startBattle()) S.tab = "battle"; }
   else if (act === "restart") startBattle();
   else if (act === "undo") replay(S.inputs.length - 1);
+  else if (act === "dojodone" || act === "dojoquit") {
+    const o = S.dojo, b = S.battle, done = act === "dojodone" && b.finished;
+    battlePlay.close(); if (done) o.onDone({ point: Object.fromEntries(["A", "B"].map((t) => [t, rankPointOf(b, t)])), turns: b.result.turns }); else o.onQuit(); return;
+  }
   else if (act === "run") { stopAuto(); runTurn(); return; }
   else if (act === "autorun") { autoRun(); return; }
   else if (act === "aidraft") { toast("自動で決めています…"); setTimeout(() => { aiDraft(); render(); }, 30); return; }
   else if (act === "skilltoggle") { if (ev.detail !== 0) return; toggleSkill(el.dataset.pid); }
   else if (act === "rank" || act === "srank") cycle(el.dataset.pid, act === "rank" ? "rank" : "order");
+  else if (act === "detail") { try { localStorage.setItem("eigo2-detail", detailOn() ? "off" : "on"); } catch (e) {} resetDraft(); }
+  else if (act === "ans" && !detailOn()) { const pid = el.dataset.pid; pushOrder(pid, "rank", S.draft[pid].rank == null); }
   else if (act === "ans") { const d = S.draft[el.dataset.pid], i = MODES.findIndex((m) => m[0] === d.mode); d.mode = MODES[(i + 1) % MODES.length][0]; }
   else if (act === "fx") { S.fx = el.dataset.pid; }
   else if (act === "skc") { S.skc = true; }
@@ -946,7 +865,7 @@ document.addEventListener("change", (ev) => {
   if (el.dataset.auto) { const k = el.dataset.auto; S.auto[k] = el.type === "checkbox" ? el.checked : (k === "seed" || k === "size") ? Number(el.value) : el.value; save(); return; }
   if (el.dataset.size) { const t = el.dataset.size, n = Number(el.value), a = S.setup[t];
     while (a.length > n) a.pop();
-    while (a.length < n) a.push(sampleSetup()[t][a.length]);
+    while (a.length < n) a.push(emptyTeam(t)[a.length]);
     a.forEach((p, i) => (p.id = `${t}${i + 1}`, p.name = p.id)); save(); render(); return; }
   if (el.dataset.f) { const c = ctx(el); c.p[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; save(); return; }
   if (el.dataset.c) { const c = ctx(el); c.p.deck[c.ci][el.dataset.c] = el.checked; save(); render(); return; }
@@ -959,4 +878,26 @@ load();
 render();
 imgRestore();
 window.battleRender = render;
+/* 練習場の1試合。start で画面の中身を練習場の試合に入れ替え、close で仮想対戦の中身に戻す(画面を離れる間は hide / show) */
+let keepS = null, dojoS = null;
+const DOJO_KEYS = ["dojo", "plan", "tab", "setup", "rules", "auto", "inputs", "battle", "draft", "openTurns", "view", "fx", "skc"];
+const swapS = (to) => { S.autorun = false; if (S.anim) { fxCleanup(); S.anim = null; } const now = Object.fromEntries(DOJO_KEYS.map((k) => [k, S[k]])); for (const k of DOJO_KEYS) S[k] = to[k]; return now; };
+const battlePlay = window.battlePlay = {
+  start(o) {
+    battlePlay.close();
+    keepS = swapS({ dojo: o, plan: {}, tab: "battle", setup: o.setup, rules: { ...S.rules, damage_rand: [0.9, 1.1], damage_rounding: "none", count_step: 1, max_turns: 40, seed: o.seed }, auto: { ...S.auto, shibari: o.shibari, band: o.band, cap: o.cap }, inputs: [], battle: null, draft: {}, openTurns: new Set(), view: o.mine[0] === "B" ? 1 : 0, fx: null, skc: false });
+    if (!startBattle()) { battlePlay.close(); return false; }
+    render(); return true;
+  },
+  hide() { if (S.dojo) { dojoS = swapS(keepS); render(); } },
+  show() { if (!dojoS) return false; keepS = swapS(dojoS); dojoS = null; render(); return true; },
+  /* 手入力に、よそで読み取った試合の10人のデッキを入れる(decks = 上の5人→下の5人。分からない枠は null)。前に入っていたデッキは「戻す」で戻せる */
+  load(decks, o = {}) {
+    const old = { setup: S.setup, view: S.view }, put = () => { S.battle = null; S.inputs = []; S.tab = "select"; save(); render(); }, theme = new Set(o.theme || []), T = { A: emptyTeam("A"), B: emptyTeam("B") };
+    decks.forEach((d, p) => d.forEach((id, i) => { const deck = T[p < 5 ? "A" : "B"][p % 5].deck; if (i < 5 && BYID.has(id) && deckOK([...deck, specOf(id)])) deck[i] = { ...specOf(id), theme: theme.has(id) }; }));
+    S.setup = T; S.view = o.mine >= 5 ? 1 : 0; put();
+    if (["A", "B"].some((t) => old.setup[t].some((p) => p.deck.some(Boolean)))) offerUndo(() => { S.setup = old.setup; S.view = old.view; put(); });
+  },
+  close() { if (S.dojo) { swapS(keepS); render(); } dojoS = null; },
+};
 };

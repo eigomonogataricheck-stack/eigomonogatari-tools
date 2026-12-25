@@ -1,5 +1,3 @@
-/* @ts-self-types="./rsim_wasm.d.ts" */
-
 export class WasmBattle {
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
@@ -172,6 +170,47 @@ export class WasmBattle {
     }
 }
 if (Symbol.dispose) WasmBattle.prototype[Symbol.dispose] = WasmBattle.prototype.free;
+
+/**
+ * @param {string} jobs
+ * @returns {string}
+ */
+export function play_batch(jobs) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(jobs, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.play_batch(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * @param {boolean} on
+ */
+export function use_light(on) {
+    wasm.use_light(on);
+}
+
+/**
+ * @param {boolean} on
+ */
+export function use_teire(on) {
+    wasm.use_teire(on);
+}
+
+/**
+ * @returns {boolean}
+ */
+export function warm_calc() {
+    const ret = wasm.warm_calc();
+    return ret !== 0;
+}
 
 /**
  * @returns {boolean}

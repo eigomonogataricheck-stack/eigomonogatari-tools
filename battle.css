@@ -7,6 +7,7 @@
 }
 #page-battle .bt-tabs { margin: 0 0 14px; }
 #page-battle .bt-card { padding: 14px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: #fff; box-shadow: var(--ui-shadow-card); }
+#page-battle:not(:has(#board)) .bt-card { padding: 14px 0; border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; box-shadow: none; }
 #page-battle #battleApp { display: grid; gap: 16px; }
 #page-battle :is(input[type=number], input[type=text], select) { min-height: 30px; padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: #fff; }
 #page-battle textarea { width: 100%; min-height: 160px; padding: 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); font: 12px/1.5 ui-monospace, monospace; }
@@ -42,13 +43,13 @@
 #page-battle .tile .x, #pickerDeck .tile .x {position: absolute; top: 2px; right: 2px; z-index: 4; width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.9); border: 1px solid var(--line); font-size: 11px; line-height: 16px; text-align: center; padding: 0; color: var(--ink2);}
 #page-battle .slotwrap {display: grid; gap: 3px; justify-items: center;}
 #page-battle .tg {display: flex; gap: 3px;}
-#page-battle .tg label {font-size: 10px; color: var(--ink2); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; cursor: pointer; user-select: none;}
+#page-battle .tg label {font-size: 12px; color: var(--ink2); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; cursor: pointer; user-select: none;}
 #page-battle .tg input {display: none;}
 #page-battle .tg label:has(input:checked) {background: var(--accent); color: #fff; border-color: var(--accent);}
 #page-battle .prow {display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line);}
 #page-battle .prow:first-of-type {border-top: 0;}
 #page-battle .pid {font-family: var(--font-head); font-weight:500; color: var(--ink2); padding-top: 4px;}
-#page-battle .pid .ld {display: block; font-size: 10px; color: var(--accent);}
+#page-battle .pid .ld {display: block; font-size: 12px; color: var(--accent);}
 #page-battle .slots {display: grid; grid-template-columns: repeat(5, minmax(0, 64px)); gap: 8px;}
 #page-battle .slotwrap {min-width: 0;}
 #page-battle .slotwrap .tile {--s: 100%; width: 100%;}
@@ -64,7 +65,7 @@
 #page-battle .field .coop-styled-select {width: auto;}
 #page-battle .popts {display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; align-items: center;}
 #page-battle .deckrow {border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; margin-top: 9px;}
-#page-battle .deckrow.ghost {opacity: .6;}
+#page-battle .deckrow.ghost {margin-top: 0; opacity: .6;}
 #page-battle .dhead {display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; background: #edf2f7; cursor: pointer;}
 #page-battle .dhead h3 {margin: 0; font-family: var(--font-head); font-size: 14px; color: #26384c;}
 #page-battle .deckrow.A .dhead {box-shadow: inset 4px 0 0 var(--fire);}
@@ -90,16 +91,17 @@
 #page-battle .mode.m-fast {border-color: var(--accent); color: var(--accent);}
 #page-battle .banner {border-radius: 10px; padding: 12px 16px; font-family: var(--font-head); font-weight:500; font-size: 17px; background: var(--accent); color: #fff;}
 #page-battle .efx {display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; min-height: 22px;}
-#page-battle .board {position: relative; display: grid; gap: 12px; padding: 4px 0; isolation: isolate;}
+#page-battle .board {position: relative; display: grid; gap: 12px; padding: 12px 10px; isolation: isolate; overflow: hidden; border-radius: var(--ui-radius-card);}
 #page-battle .tside {display: grid; gap: 6px;}
-#page-battle .tside.far {padding-bottom: 36px;}
-#page-battle .tside.near {padding-top: 18px;}
-#page-battle .tlabel {display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink2);}
-#page-battle .trow {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;}
+#page-battle .tside.far {padding-bottom: 60px;}
+/* 狙いの線の通り道をあける(本物と同じ): 奥はボタンを絵の上に、手前はチーム名をカードの下に置く */
+#page-battle .tside.far .card .cb {order: -1;}
+#page-battle .tside.near {padding-top: 50px;}
+#page-battle .trow {width: 100%; max-width: 640px; margin-inline: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;}
 #page-battle .card {display: grid; gap: 4px; min-width: 0; align-content: start;}
-#page-battle .card.ghost {opacity: .6;}
+#page-battle .card.ghost {grid-column: auto; margin: 0; padding: 0; border: 0; opacity: .6;}
 #page-battle .pt {position: relative; display: block; width: 100%; padding: 0; border: 0; background: transparent; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; z-index: 2; border-radius: 0;}
-#page-battle .pt {max-width: 64px; margin-inline: auto;}
+#page-battle .pt {max-width: 104px; margin-inline: auto;}
 #page-battle .pt .tile {--s: 100%; display: block; width: 100%; height: auto; border-radius: 0;}
 body.autorun #page-battle * {pointer-events: none !important;}
 body.autorun #page-battle [data-act=autorun] {pointer-events: auto !important;}
@@ -111,22 +113,32 @@ body.fxon #page-battle [data-act=autorun] {position: relative; z-index: 21474831
 #page-battle .ct.used {color: var(--bad); font-weight: 500;}
 #page-battle .pt.dragging {filter: brightness(1.08);}
 #page-battle .pt.drop .tile {outline: 3px solid var(--warn); outline-offset: 2px;}
-#page-battle .skmark {position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: #ffca28; color: #542f00; font-weight:500; font-size: 14px; display: grid; place-items: center; box-shadow: 0 0 8px #ffbf24; z-index: 3;}
-#page-battle .skmark.on {animation: skp 1.15s ease-in-out infinite;}
-#page-battle .skmark.rdy {background: #fde9a3; box-shadow: none;}
-#page-battle .skmark.wait {background: #5b6b7d; color: #fff; box-shadow: none;}
-#page-battle .skmark.used {background: #c2c9d1; color: #fff; box-shadow: none;}
+/* スキルの印(絵はゲームの素材): 使える=白い丸に紺の数字、押した=赤い「!」が大きくなったり小さくなったり+味方は黄緑の丸に数字 */
+/* スキルカウントの印。大きさ・位置・動きは本物の録画から測った(カードの幅の1/3、右上の角。押すと約1秒で 1〜1.9倍に動く) */
+#page-battle .skmark {position: absolute; top: 1%; right: 0; width: 33.4%; aspect-ratio: 1; display: grid; place-items: center; z-index: 3; background: url(tg/CountBg.webp) center / 96% 96% no-repeat; line-height: 1;}
+#page-battle .skmark i {position: absolute; inset: 0; background: center / 100% 100% no-repeat; font-size: 0;}
+#page-battle .skmark b {display: none; position: absolute;}
+#page-battle .skmark.rdy b {display: block; inset: 3%; border-radius: 50%; background: rgb(130 240 250 / .6); box-shadow: 0 0 5px 2px #7eeaf5; animation: skr 2s linear infinite;}
+#page-battle .skmark.on {background: url(tg/cnt_ring.webp) center / 100% 100% no-repeat, url(tg/CountBg.webp) center / 96% 96% no-repeat; transform: scale(1.3); animation: skp .98s linear infinite;}
+#page-battle .skmark.on b {display: block; width: 24%; height: 66%; background: url(tg/bikkuri.webp) center / contain no-repeat;}
+#page-battle .skmark.on i {display: none; inset: auto; left: 63%; top: 52%; width: 52%; height: 52%; border-radius: 50%; border: 1.5px solid #1d2a10; background-color: #a6e800; background-size: 150% 150%;}
+#page-battle .near .skmark.on i {display: block;}
+#page-battle .trow .card:is(:nth-child(2), :nth-child(5)) .skmark.on {animation-delay: -.5s;}
+#page-battle .trow .card:nth-child(4) .skmark.on {animation-delay: -.63s;}
+#page-battle .skmark.used {border-radius: 50%; background: #c2c9d1; color: #fff; font-size: 14px;}
+/* カード左下の効果の絵 */
+#page-battle .buff {position: absolute; left: 1%; bottom: 1%; width: 40%; aspect-ratio: 1; z-index: 3; pointer-events: none; transform-origin: 30% 70%;}
+#page-battle .buff img {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;}
+#page-battle .buff .n {left: 38%; top: 22%; width: 78%; height: 78%;}
+#page-battle .buff.pop {animation: buffpop .45s linear;} #page-battle .pt .tile.fxhit::after {content: ""; position: absolute; inset: 0; z-index: 2; background: #fff; opacity: 0; animation: fxhit .25s linear;}
+@keyframes buffpop { 0% { transform: scale(1); opacity: .5; } 22% { transform: scale(1.5); opacity: 1; } 55%, 65% { transform: scale(2.5); } 78% { transform: scale(2.2); } 90% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes fxhit { 0% { opacity: .75; } 100% { opacity: 0; } }
 #page-battle .pips {position: absolute; top: 3px; left: 3px; display: flex; gap: 2px; z-index: 3; pointer-events: none;}
 #page-battle .pips i {width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.85); border: 1.5px solid #6b7785;}
 #page-battle .pips i.on {background: #6b4bb3; border-color: #fff;}
 #page-battle .stag {position: absolute; bottom: 2px; z-index: 3; pointer-events: none; font-size: 9px; font-weight:500; line-height: 1; padding: 2px 3px; border-radius: 5px; white-space: nowrap; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3);}
-#page-battle .stag.cc {left: 2px; background: rgba(44,62,80,.92);}
 #page-battle .stag.rv {right: 2px; background: #c0392b;}
 #page-battle .stag.dl {right: 2px; background: #7a5a00;}
-#page-battle .stag.cc i {display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 2px; vertical-align: -1px; border: 1px solid #fff;}
-#page-battle .stag.cc i.火 {background: var(--fire);}
-#page-battle .stag.cc i.水 {background: var(--water);}
-#page-battle .stag.cc i.風 {background: var(--wind);}
 #page-battle .stl {display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; min-height: 0;}
 #page-battle .stl span {font-size: 9.5px; font-weight:500; padding: 1px 5px; border-radius: 5px; line-height: 1.4;}
 #page-battle .stl .s-used {background: #efe9fa; color: #5b3e94;}
@@ -148,9 +160,10 @@ body.fxon #page-battle [data-act=autorun] {position: relative; z-index: 21474831
 #page-battle .skc .stl {justify-content: flex-start;}
 #page-battle .skc table {border-collapse: collapse; width: 100%; font-size: 12px;}
 #page-battle .skc td, #page-battle .skc th {border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; vertical-align: top;}
-@keyframes skp { 0%, 100% { opacity: .45; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes skp { 0%, 100% { transform: scale(1); } 10% { transform: scale(1.34); } 20% { transform: scale(1.6); } 30% { transform: scale(1.86); } 37% { transform: scale(1.9); } 50% { transform: scale(1.81); } 60% { transform: scale(1.69); } 70% { transform: scale(1.53); } 80% { transform: scale(1.34); } 90% { transform: scale(1.12); } }
+@keyframes skr { 0%, 10%, 95%, 100% { opacity: 1; } 42%, 72% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  #page-battle .skmark {animation: none;}
+  #page-battle .board:not(.fxmove) .skmark.on, #page-battle .board:not(.fxmove) .skmark.rdy b {animation: none;}
 }
 #page-battle .cb {width: 100%; min-height: 28px; padding: 3px 1px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 11px; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip;}
 #page-battle .cb.fxb {background: #eef6ff; color: #1f5d99; border-color: #cfe1f3;}
@@ -159,8 +172,12 @@ body.fxon #page-battle [data-act=autorun] {position: relative; z-index: 21474831
 #page-battle .cb.m-ok {border-color: var(--good); color: var(--good); font-weight:500;}
 #page-battle .cb.m-ng {border-color: var(--bad); color: var(--bad); font-weight:500;}
 #page-battle .cb.m-fast {border-color: var(--accent); color: var(--accent); font-weight:500;}
-#tgsvg {position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3;}
-#page-battle .hint {font-size: 11px; color: var(--ink2); text-align: center; line-height: 1.7;}
+#tgsvg {position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1;}
+#tgsvg {isolation: isolate;}
+#tgsvg .tg {opacity: .92;}
+#tgsvg .ally {fill: #4a9cf5;}
+#tgsvg .foe {fill: #fe231d;}
+#page-battle .hint {font-size: 12px; color: var(--ink2); text-align: center; line-height: 1.7;}
 #page-battle .cb.at {color: #8a4a12; border-color: #f0d2b4; background: #fff8f1;}
 #page-battle .cb.unset {border-style: dashed; font-weight: 400;}
 #page-battle .cb.sk.set {background: #6b46a3; color: #fff; border-color: #6b46a3; font-weight:500;}
@@ -168,36 +185,45 @@ body.fxon #page-battle [data-act=autorun] {position: relative; z-index: 21474831
 #page-battle details.sub {border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 12px;}
 #page-battle details.sub > summary {cursor: pointer; font-weight:500;}
 @media (max-width: 560px) {
-  #page-battle .board {gap: 4px;}
-  #page-battle .tside.far {padding-bottom: 6px;}
-  #page-battle .tside.near {padding-top: 2px;}
+  #page-battle .board {gap: 4px; padding: 8px;}
+  #page-battle .tside.far {padding-bottom: 54px;}
+  #page-battle .tside.near {padding-top: 54px;}
   #page-battle .tside {gap: 3px;}
   #page-battle .card {gap: 3px;}
   #page-battle .pt .left {top: 1px; left: 1px; font-size: 10px; padding: 0 3px;}
-  #page-battle .pt .skmark {top: 1px; right: 1px; min-width: 16px; height: 16px; width: auto; font-size: 11px; padding: 0 2px; border-radius: 8px;}
   #page-battle .modal .mh {padding: 8px 10px; gap: 6px;}
   #page-battle .modal .mb {padding: 8px 10px;}
   #page-battle .overlay {padding: 8px;}
   #page-battle .cb {min-height: 24px;}
   #page-battle .hint {line-height: 1.4; margin: 0;}
   #page-battle .trow {gap: 4px;}
-  #page-battle .cb {font-size: 9px; padding: 3px 0; letter-spacing: -.02em;}
+  #page-battle .cb {font-size: 9px; padding: 3px 0; letter-spacing: -.06em;}
 }
 #fxl {position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 6;}
-#fxveil {position: fixed; inset: 0; z-index: 50; background: rgba(30, 21, 16, .9); pointer-events: none; opacity: 0; transition: opacity .15s;}
-body.fxon #page-battle .board {isolation: auto;}
-body.fxon #page-battle #board .pt, body.fxon #page-battle #board .hp {position: relative; z-index: 51;}
-#fxnums {position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2147483001; pointer-events: none;}
-#page-battle .fxnum {position: absolute; font-family: var(--font-head); font-weight:500; white-space: nowrap; color: #fff; text-align: center; transform: translate(-50%, -50%);
+/* 盤面の背景(入力中も演出中も同じ)。絵の幅はカードの列から決め(JS の fxStage が --sw と --sy を入れる)、枠の外は切る */
+#page-battle #board::before {content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #1b130f url(tg/ScreenBattleBack.webp) 50% var(--sy, 50%) / var(--sw, 100%) auto no-repeat;}
+
+
+
+#tgsvg .tg {mix-blend-mode: screen;}
+#page-battle .bt-card > .row + .board {margin-top: 8px;}
+
+#fxnums {position: absolute; z-index: 2147483001; overflow: hidden; pointer-events: none;}
+#fxnums .fxnum {position: absolute; font-family: inherit; font-weight:500; white-space: nowrap; color: #fff; text-align: center; transform: translate(-50%, -50%);
   text-shadow: 1.5px 1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px -1.5px 0 #000, 0 0 3px #000;}
+#page-battle #board .pt {margin-top: 17px;}
+#page-battle #board .pt .left {top: -17px; left: 0; padding: 0; background: transparent; font-size: 12px; text-shadow: 0 0 2px #000, 0 1px 2px #000;}
+#page-battle #board .pt .left b {margin-left: 3px; font-weight: 500;}
+body.fxon #page-battle #board .pt .tile.dead {opacity: 0; transition: opacity .3s .5s;}
+body.fxon #page-battle #board .pt:has(.tile.dead) .skmark:not(.on) {display: none;}   /* 倒れても、押してある蘇生は発動するまで光る */
+#page-battle #board .pips {display: none;}
 #page-battle .pt .tile.healfx {animation: healfx .6s ease-out;}
 @keyframes healfx { 0% { box-shadow: 0 0 0 0 #3fd17a; } 50% { box-shadow: 0 0 14px 6px #3fd17acc; } 100% { box-shadow: 0 0 0 0 #3fd17a00; } }
 #page-battle .skmark.cntfx {animation: cntfx .6s ease-out;}
-@keyframes cntfx { 0% { transform: scale(1); } 40% { transform: scale(1.7); background: #ffe27a; } 100% { transform: scale(1); } }
-#skfx {position: fixed; inset: 0; z-index: 2147482999; pointer-events: none; overflow: hidden;}
-#page-battle .skmsg {position: fixed; transform: translate(-50%, -100%); font-family: var(--font-head); font-weight:500; font-size: clamp(15px, 4.2vw, 22px); color: #fff; white-space: nowrap;
-  text-shadow: 2px 2px 0 #7a3b00, -2px 2px 0 #7a3b00, 2px -2px 0 #7a3b00, -2px -2px 0 #7a3b00, 0 0 6px #000;}
-#page-battle .skcut {position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 14px; width: min(560px, calc(100vw - 24px)); transform-origin: 50% 50%; display: flex; align-items: center; gap: 12px;
+@keyframes cntfx { 0% { transform: scale(1); } 40% { transform: scale(1.7); } 100% { transform: scale(1); } }
+#skfx {position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden;}
+#page-battle .skmsg {position: absolute; transform: translate(-50%, -100%); display: grid; place-items: center; padding-bottom: .6em; box-sizing: border-box; font-weight: 500; line-height: 1; color: #16110d; white-space: nowrap; background: url(tg/kumo.svg) center / 100% 100% no-repeat;}
+#page-battle .skcut {position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 14px; width: min(560px, calc(100% - 24px)); transform-origin: 50% 50%; display: flex; align-items: center; gap: 12px;
   padding: 10px 14px; border-radius: 10px; background: linear-gradient(100deg, #2b1d14f2, #4a3020f2); border: 2px solid #f3c969; box-shadow: 0 6px 24px #000a; color: #fff; overflow: hidden;}
 #page-battle .skcut .skc-card {position: relative; width: 84px; height: 84px; flex: none;}
 #page-battle .skcut .skc-card .tile {--s: 84px; position: absolute; left: 0; top: 0;}
@@ -206,10 +232,22 @@ body.fxon #page-battle #board .pt, body.fxon #page-battle #board .hp {position: 
 #page-battle .skcut .skc-tx span {font-size: 14px; line-height: 1.45;}
 #page-battle .skcut.cd {border-color: #7fd3ff; background: linear-gradient(100deg, #10263af2, #1d4a6af2);}
 #page-battle .skcut.cd .skc-tx b {color: #9fe0ff;}
+/* 通常の対戦のカットイン(奥の列から手前の列の上まで、横いっぱい) */
+#page-battle .skcut.wide {--tone: 74 48 32; width: 100%; bottom: auto; flex-direction: column; justify-content: flex-end; gap: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: repeating-linear-gradient(0deg, rgb(255 255 255 / .05) 0 3px, transparent 3px 11px, rgb(0 0 0 / .12) 11px 15px, transparent 15px 22px), linear-gradient(180deg, rgb(var(--tone) / .92), rgb(var(--tone) / .5) 42%, rgb(var(--tone) / .72) 60%, rgb(var(--tone) / .96));}
+#page-battle .skcut.wide.team {--tone: 200 142 14;}
+#page-battle .skcut.wide.own {--tone: 92 44 178;}
+#page-battle .skcut.wide.water {--tone: 14 120 176;}
+#page-battle .skcut.wide.fire {--tone: 196 54 20;}
+#page-battle .skcut.wide.wind {--tone: 18 148 96;}
+#page-battle .skcut.wide .skc-card {flex: 1; width: 100%; min-height: 0; height: auto;}
+#page-battle .skcut .skc-img {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;}
+#page-battle .skcut.wide .skc-tx {width: 100%; gap: 0; text-align: center; background: url(tg/SkillLabel_big.webp) center / 100% 100% no-repeat;}
+#page-battle .skcut.wide .skc-tx b {padding: 12px 8px 3px; font-size: clamp(20px, calc(var(--gw, 360px) * .058), 40px); color: #fff;}
+#page-battle .skcut.wide .skc-tx span {padding: 2px 12px 12px; font-size: clamp(13px, calc(var(--gw, 360px) * .034), 23px); color: #ffa297;}
 @media (max-width: 560px) {
   #page-battle .skcut {gap: 8px; padding: 8px 10px; bottom: 8px;}
-  #page-battle .skcut .skc-card {width: 60px; height: 60px;}
-#page-battle .skcut .skc-card .tile {--s: 60px;}
+  #page-battle .skcut.cd .skc-card {width: 60px; height: 60px;}
+  #page-battle .skcut.cd .skc-card .tile {--s: 60px;}
   #page-battle .skcut .skc-tx b {font-size: 14px;}
   #page-battle .skcut .skc-tx span {font-size: 12px;}
 }
@@ -239,7 +277,7 @@ body.fxon #page-battle #board .pt, body.fxon #page-battle #board .hp {position: 
 #page-battle .modal {position: relative;}
 #page-battle .bt-toast {position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 8px; z-index: 60;}
 @media (prefers-reduced-motion: reduce) {
-  #page-battle .hp i, #page-battle .hp b {transition: none !important;}
+  #page-battle .board:not(.fxmove) .hp i, #page-battle .board:not(.fxmove) .hp b {transition: none;}
 }
 /* キャラ選択画面の上に出すデッキ(選択中は常に表示。枠は図鑑の分類タブと同じ枠の中、右側に置く) */
 #pickerDeck .pk-deck-cost { margin: 0 0 6px; color: var(--ui-text-sub); font-size: .84rem; font-weight:500; }
@@ -255,3 +293,4 @@ body.fxon #page-battle #board .pt, body.fxon #page-battle #board .hp {position: 
 /* 並んだボタンは高さをそろえる(主ボタンだけ大きくならないように) */
 #page-battle .row > :is(.mini-reset, .reset-btn, .primary) { min-height: 34px; padding: 6px 12px; font-size: .8rem; }
 #page-battle .row:has(> :is(.mini-reset, .reset-btn, .primary)) { gap: 8px; }
+#page-battle .obake {width: 100%; height: 100%; object-fit: cover; border-radius: inherit;}

@@ -1,5 +1,5 @@
 /* 英語物語 実機エフェクト再生エンジン
-   APK のプレハブ(ParticleSystem / ParticleSystemRenderer / SpriteRenderer / Material)の値をそのまま使い、
+   実機と同じ値(粒子・絵・材質)を使い、
    Unity Shuriken の挙動(スケーリングモード・シミュレーション空間・各モジュール)と
    実機シェーダー(頂点色×マテリアル色×テクスチャ、ブレンド係数)を WebGL で再現する。
    座標はすべて Unity のワールド単位。画面へは px/ワールド単位(ppw) で写像する。 */
@@ -453,7 +453,7 @@
       const I = insts[i];
       if (I.wait > 0) { I.wait -= dt; continue; }
       stepInst(I, dt);
-      if (I.life != null && I.age >= I.life) { insts.splice(i, 1); I.onEnd && I.onEnd(); continue; } // EffectController.AutoDelete(即消去)
+      if (I.life != null && I.age >= I.life) { insts.splice(i, 1); I.onEnd && I.onEnd(); continue; } // 即消去
       if (I.life == null && I.age > 0.1 && instDone(I) && !I.hold) { insts.splice(i, 1); I.onEnd && I.onEnd(); }
     }
     // 描画順: ソートレイヤー → オーダー → 奥(z大)から

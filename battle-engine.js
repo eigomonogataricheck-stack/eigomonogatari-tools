@@ -94,7 +94,7 @@ class Char {
     this.skill_turn = this.skill ? parseInt(this.skill.turn ?? 3, 10) : 0;
     this.count = this.skill_turn;
     this.uses = 0; this.survived = 0; this.alive = true; this.revived_used = false; this.death_seq = -1;
-    this.used_now = false; this.delayed_now = false; // APK: nsCount=-9998(使用済み) / isCountDelayed
+    this.used_now = false; this.delayed_now = false; // このターンに使った / 遅延を受けた
     this.cid = spec.id ?? null;
   }
   toDict(effAttrs) {
@@ -186,7 +186,7 @@ class Battle {
   _applies(e, ch, checkAttr = true) {
     const scope = e.data.scope ?? DEFAULT_SCOPE[e.kind] ?? "team";
     let ok;
-    if (scope === "self") ok = e.owner !== null && ch.pid === e.owner.pid;   // APK: 「自身」はプレイヤー単位(交代しても引き継ぐ)
+    if (scope === "self") ok = e.owner !== null && ch.pid === e.owner.pid;   // 「自身」はプレイヤー単位(交代しても引き継ぐ)
     else if (scope === "leader") ok = ch.team === e.team && ch.pid === this.teams[e.team].leader;
     else ok = ch.team === e.team;
     if (ok && checkAttr && e.data.attr) ok = this.effective_attrs(ch).includes(e.data.attr);
@@ -257,7 +257,7 @@ class Battle {
     inp = inp || {};
     const acts = this._parse_inputs(inp);
     this.turn += 1; this._events = []; this._acts = []; this._revived_now = new Set(); this._last_used = null;
-    for (const p of this.all_players) for (const c of p.deck) c.delayed_now = false; // APK: 毎ターン isCountDelayed を戻す
+    for (const p of this.all_players) for (const c of p.deck) c.delayed_now = false; // 遅延を受けた印は毎ターン戻す
     this._cont_tick("cont_shorten", (act, e) => this._do_shorten(act, e.data, true));   // 継続化した短縮(架空キャラ用): 入力の前に毎ターン
     const order = [...(inp.skill_order || [])];
 
@@ -269,9 +269,9 @@ class Battle {
     for (const p of seats) if (!wanting.includes(p.id)) wanting.push(p.id);
     wanting = wanting.filter((pid) => acts[pid].use_skill);
 
-    // APK TGMoServerController.OnReceiveSendSkillFireToS: スキルは問題に答えている間(入力中)に押す。押した時点で CanUseSkill
-    // (カウント0以下・未使用)を確かめ、短縮(IsCountDown)ならその場で TryToUseSkill(味方のカウントがすぐ減る)、それ以外は
-    // FireSkill(ターン末に発動する予約)。→ 味方の短縮でカウントが0以下になったキャラは、同じ入力中にスキルを押せる。
+    // スキルは問題に答えている間(入力中)に押す。押した時点で使えるか
+    // (カウント0以下・未使用)を確かめ、短縮ならその場で発動(味方のカウントがすぐ減る)、それ以外は
+    // ターン末に発動する予約。→ 味方の短縮でカウントが0以下になったキャラは、同じ入力中にスキルを押せる。
     // 押したい人は「押せるようになった時点で押す」: 順番に見て、押せる人がいれば押し、短縮が出たら最初から見直す。
     // 最後まで押せなかった人は不可。CPUだけのチーム(FireCpuSkills, 全員の回答後)は席順に1回ずつ、押せるなら押す。
     const press = (p) => {
@@ -333,7 +333,7 @@ class Battle {
     if (this._last_used) this._last_used.snap = skill_snap;
     this._last_used = null;
     this._phase_attack(acts);
-    // 蘇生(APK FireSkillAfterEnemyAttack: 蘇生できる相手がいる時だけ発動し、いなければ消費しない)
+    // 蘇生(蘇生できる相手がいる時だけ発動し、いなければ消費しない)
     this._cont_tick("cont_revive", (act, e) => this._revive_apply(act, e.data, this.teams[e.team]));   // 継続化した蘇生(架空キャラ用。このターンに発動した分は次のターンから)
     for (const act of [...this._acts]) for (const eff of act.skill.effects || []) if (eff.type === "revive") { this._try_revive(act, eff); break; }
     this._fin_snap();
@@ -350,7 +350,7 @@ class Battle {
   _fin_snap() { if (this._last_used) { this._last_used.snap = this._skill_snapshot(); this._last_used = null; } }
   _commit(act) {
     this._fin_snap();
-    act.committed = true; act.char.uses += 1; act.char.used_now = true; // APK: nsCount=-9998。ターン末に InitCount で再装填
+    act.committed = true; act.char.uses += 1; act.char.used_now = true; // 使用済み。ターン末にカウントを再装填
     this._ev(4, "skill_used", `${act.player.id} ${act.char.name} がスキル「${act.skill.name ?? ""}」を発動(${act.char.uses}/${this.rules.max_skill_uses}回目)`,
       { pid: act.player.id, cid: act.char.cid, types: (act.skill.effects || []).map((e) => e.type) });   // 画面のスキル演出用
     this._last_used = this._events[this._events.length - 1];
@@ -384,7 +384,7 @@ class Battle {
     if (eff.attr) out = out.filter((c) => this.effective_attrs(c).includes(eff.attr));
     return out;
   }
-  // APK: nsCount が -9999(スキル無し/上限) か -9998(このターン使用済み)なら短縮・遅延の対象外
+  // スキル無し・上限・このターン使用済みなら短縮・遅延の対象外
   _no_skill(c) { return !c.skill || c.uses >= this.rules.max_skill_uses || c.used_now; }
   _do_shorten(act, eff, tick) {
     const team = this.teams[act.char.team], hit = [], changes = [];
@@ -396,10 +396,10 @@ class Battle {
     }
     this._ev(1, "shorten", `${act.player.id}: 味方スキルターンを${eff.amount ?? 1}短縮(${hit.length ? hit.join("、") : "対象なし"})`, { pid: act.player.id, changes });
   }
-  // APK AttackCountUp / TryToUseSkill(9): 範囲・属性が合い(CanAffectEnemy)、このターンまだ遅延されておらず(isCountDelayed)、
+  // 遅延: 範囲・属性が合い、このターンまだ遅延されておらず、
   // 未使用のスキルを持つ(IsUsedOrNoSkill でない)相手の出場中キャラ
   _delay_targets(act, eff) { return this._targets(act, this.enemy_of(act.char.team), eff, "team").filter((c) => !this._no_skill(c) && !c.delayed_now); }
-  // APK TryToUseSkill(種別9): 遅延だけは発動時に CanUseSkill を見ない(同じターンに相手の遅延を受けても発動する)。
+  // 遅延だけは発動時に使えるかを見ない(同じターンに相手の遅延を受けても発動する)。
   // ただし遅延できる相手が1体もいなければ発動せず、スキルも消費しない(使用回数・カウントはそのまま)
   _phase_delay() {
     this._cont_tick("cont_delay", (act, e) => this._do_delay(act, e.data));   // 継続化した遅延(架空キャラ用)
@@ -437,7 +437,7 @@ class Battle {
     }
   }
   _do_delay(act, eff) {
-    // APK SkillCountDownForEvent(負の値): 1ターンに1回しか遅延しない(isCountDelayed)
+    // 1ターンに1回しか遅延しない
     const hit = this._delay_targets(act, eff);
     for (const c of hit) { c.count += parseInt(eff.amount ?? 1, 10); c.delayed_now = true; }
     this._ev(6, "delay", `${act.player.id}: 敵スキルターンを${eff.amount ?? 1}遅延(${hit.length}体)`, { pid: act.player.id, changes: hit.map((c) => ({ pid: c.pid, count: c.count })) });
@@ -484,7 +484,7 @@ class Battle {
   }
   _countdown(acts, counters) {
     const step = parseInt(this.rules.count_step ?? 1, 10);
-    // APK HasMoreTeam → InitCount: 使用済みは needCount へ再装填
+    // 使用済みは元のカウントへ再装填
     for (const p of this.all_players) for (const c of p.deck) if (c.used_now) { c.used_now = false; c.count = c.skill_turn; }
     for (const [p, start] of counters) {
       if (p.ghost || !acts[p.id].correct) continue;
@@ -541,7 +541,7 @@ class Battle {
     if (plan.ghost) return [null, 0.0];
     const covers = defteam.effects.filter((e) => e.kind === "cover").sort((a, b) => b.seq - a.seq);
     for (const e of covers) {
-      // APK GetTargetCardOnHandId: かばう対象は発動者プレイヤーの出場中キャラ(倒れても次のキャラが引き継ぐ)
+      // かばう対象は発動者プレイヤーの出場中キャラ(倒れても次のキャラが引き継ぐ)
       const op = e.owner ? this.players[e.owner.pid] : null;
       let o = op && !op.ghost ? op.active_char : null;
       if (e.data.to_leader) { const lp = this.players[this.teams[e.team].leader]; o = !lp.ghost ? lp.active_char : null; }
@@ -613,7 +613,7 @@ class Battle {
   }
   _is_front(c) { const p = this.players[c.pid]; return !p.ghost && p.active_char === c; }
 
-  // APK AllyModel.CanAffectAlly: スキルの適用範囲(自身/リーダー/属性)
+  // スキルの適用範囲(自身/リーダー/属性)
   _revive_scope_ok(act, eff, c, team) {
     const scope = eff.scope ?? "team";
     if (scope === "self" && c.pid !== act.char.pid) return false;
@@ -621,7 +621,7 @@ class Battle {
     if (eff.attr && !this.effective_attrs(c).includes(eff.attr)) return false;
     return true;
   }
-  /* APK FireSkillAfterEnemyAttack + Raise: 発動者はこのターンに倒れていても発動できる。対象は各プレイヤーの出場中キャラ
+  /* 蘇生: 発動者はこのターンに倒れていても発動できる。対象は各プレイヤーの出場中キャラ
      (このターンに倒れたキャラ、幽霊なら最後のキャラ)。1キャラ1回、HP=ceil(最大HP x 率)、攻撃力はそのまま。対象なしなら消費しない */
   _try_revive(act, eff) {
     if (act.cancelled) return;
@@ -665,13 +665,13 @@ class Battle {
       for (const e of t.effects) {
         if (e.kind === "regen" || e.kind.startsWith("cont_")) { keep.push(e); continue; }   // tick で消費する
         e.remaining -= 1;
-        if (e.remaining > 0) keep.push(e);   // APK NextTurn: 残りターンが0で消える(発動キャラが倒れても消えない)
+        if (e.remaining > 0) keep.push(e);   // 残りターンが0で消える(発動キャラが倒れても消えない)
       }
       t.effects = keep;
     }
     for (const p of this.all_players) {
       const c = p.active_char;
-      if (!p.ghost && c && c.alive) c.survived += 1; // APK: 蘇生したキャラも生存していれば x1.3
+      if (!p.ghost && c && c.alive) c.survived += 1; // 蘇生したキャラも生存していれば x1.3
     }
     for (const p of this.all_players) {
       if (p.ghost) continue;
