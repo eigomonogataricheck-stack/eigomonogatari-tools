@@ -132,9 +132,9 @@ const devPageDone={};
 async function openDevPage(n){
  if(devPageDone[n])return;devPageDone[n]=true;
  try{
-  if(!document.getElementById('devCss')){const css=document.createElement('link');css.id='devCss';css.rel='stylesheet';css.href='dev-pages.css?v=20261226-dv2';document.head.append(css)}
-  if(n==='sozai')await loadScriptOnce('dev-sozai.js?v=20261226-dv2');
-  await loadScriptOnce('dev-pages.js?v=20261226-dv2');
+  if(!document.getElementById('devCss')){const css=document.createElement('link');css.id='devCss';css.rel='stylesheet';css.href='dev-pages.css?v=20261226-dv4';document.head.append(css)}
+  if(n==='sozai')await loadScriptOnce('dev-sozai.js?v=20261226-dv4');
+  await loadScriptOnce('dev-pages.js?v=20261226-dv4');
   DevPages[n]();
  }catch(e){console.error(e);devPageDone[n]=false;$(n+'Mount').textContent='読み込めませんでした。通信を確かめて、ページを再読み込みしてください'}
 }

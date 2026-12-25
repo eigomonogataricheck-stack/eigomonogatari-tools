@@ -1,0 +1,41 @@
+# 操作AIと相性AIの使い方
+
+| ファイル | 役割 |
+|---|---|
+| op_fast.js、op_fast_bg.wasm | 操作AIと対戦の計算の部品 |
+| op_v5.json | 軽い版の方策。たくさん戦わせる時 |
+| op_w31.json | 強い版(高速版)の方策。点を決める時 |
+| deckpick-model.bin | 相性AIの重み。小数32ビットの並び、約182万個 |
+| deckpick-fast.wasm | 相性AIの計算。速い命令を使う |
+| deckpick.wasm | 同じ計算。古いブラウザ用 |
+| 例_対戦AI.mjs | 両方を動かす例 |
+
+## 動かす
+
+同じフォルダに全部置いて、Node.js で動かす。
+
+    node 例_対戦AI.mjs
+
+## 操作AI
+
+    import init, { Op } from './op_fast.js';
+    await init({ module_or_path: wasmの中身 });
+    const op = new Op(方策のファイルの文字列);
+    const 答え = JSON.parse(op.play_batch(JSON.stringify(試合)));   // 答え.pA = チームAのランク点
+
+何試合かをまとめる時は、1試合1行の文字列を渡すと、答えも1試合1行で返る。
+
+## 相性AI
+
+1. alloc で場所を取り、重みを写して nn_init(場所, 個数)。1が返れば成功。
+2. 50体 × 13個の整数(16ビット)と、8個の小数(コスト上限/500と縛り7個)を写す。
+3. nn_run(整数の場所, 小数の場所, 試合の数, 答えの場所)。答えはチームAの見込みのランク点。
+
+wasm の場所(memory.buffer)は、alloc のあとに取り直す。
+
+入力の並び、モデルの形、成績は「対戦AIのしくみ」のAI向けの文書の5と6にある。
+
+## 注意
+
+- 方策と計算の部品は組で使う。別の版と混ぜない。
+- 相性AIの点は目安。デッキの点は操作AIで何試合も戦わせて決める。

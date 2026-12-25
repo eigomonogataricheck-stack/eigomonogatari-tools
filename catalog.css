@@ -115,23 +115,7 @@
 .filter-tabs{flex:1 1 200px;margin:0}
 .filter-top .zukan-filter-reset{flex:0 0 auto;font-size:max(12px,0.87rem);white-space:nowrap}
 .zukan-filter-grid{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-/* 3つの組(基本条件・分類・スキル条件): 入れ物が広ければ3列に並べ、狭ければ丸い切り替えで選んだ1つだけを出す。中の並びは、列の幅で決める */
-.filter-card{min-width:0;padding:6px 0;container-type:inline-size}
-.filter-card>h3{margin:0 0 12px;color:var(--ui-heading);font-size:.95rem;font-weight:500}
-.char-filter{container:filter/inline-size}
-@container filter (min-width:640px){
- .zukan-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
- .filter-card{padding:0 14px 6px}
- .filter-card:first-child{padding-left:0}
- .filter-card:last-child{padding-right:0}
- .filter-card+.filter-card{border-left:1px solid var(--ui-line)}
- .filter-card>h3{position:sticky;top:0;z-index:1;margin:0;padding:8px 0 12px;background:var(--ui-card)}
- .filter-tabs{display:none}
- .filter-top{position:absolute;top:10px;right:14px;z-index:2;margin:0}
-}
-@container filter (max-width:639px){
- .filter-card>h3,.filter-card:not(.active){display:none}
-}
+.filter-card{min-width:0;padding:6px 0}
 .multi-filter{min-width:0;margin:0 0 16px;padding:0;border:0}
 .multi-filter legend{margin-bottom:8px;padding:0;color:var(--ui-text-sub);font-size:max(12px,0.89rem);font-weight:500}
 /* チップ(複数選択) */
@@ -201,7 +185,7 @@
 .filter-tag{display:inline-flex;align-items:center;gap:6px;min-height:max(36px,var(--ui-tap));margin:0;padding:4px 12px;border:1px solid var(--ui-border);border-radius:99px;background:var(--ui-card);color:var(--ui-heading);font-size:max(12px,.86rem)}
 .filter-tag span,.char-filter-count span{margin-left:4px;color:var(--ui-muted)}
 .char-filter-count{flex:none;min-height:max(36px,var(--ui-tap));margin:0;padding:6px 12px;border:0;border-radius:99px;background:var(--ui-accent-soft);color:var(--ui-accent);font-weight:500}
-@container (max-width:640px){
+@media(max-width:800px){
  .range-row{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}
  .range-label{grid-column:1/-1}
  .range-row.chip-row{grid-template-columns:minmax(0,1fr)}
@@ -212,12 +196,6 @@
  .skill-effect-row,.skill-effect-row.skill-effect-row-choice{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
  .skill-effect-row.skill-effect-row-choice{grid-template-columns:1fr}
  .skill-effect-label{grid-column:1/-1}
-}
-@container (max-width:290px){
- .range-row:not(.chip-row){grid-template-columns:minmax(0,1fr)}
- .range-row:not(.chip-row)>span{display:none}
-}
-@media(max-width:800px){
  .filter-sort-controls{flex:1 1 0}
  .filter-sort-controls>label{font-size:0}
  .filter-sort-controls .segmented-switch{flex-basis:104px}
@@ -282,8 +260,8 @@
 .picker-side .picker-top-tags{grid-column:1;grid-row:2/4;align-content:start;gap:8px;padding:8px;overflow-y:auto;border-right:1px solid var(--ui-line);background:var(--ui-soft)}
 .picker-side .pk-deck{grid-column:2;grid-row:2;padding:8px 12px 4px}
 .picker-side .picker-layout{grid-column:2;grid-row:3}
-.picker-side .char-mode-tabs{display:flex;flex-direction:column;gap:2px;width:100%;margin:0;padding:0;border-radius:0;background:transparent}
-.picker-side .char-mode-tabs button{padding:6px 8px;white-space:normal}
+.picker-side .picker-top-tags .char-mode-tabs{display:flex;flex-direction:column;gap:2px;width:100%;margin:0;padding:0;border-radius:0;background:transparent}
+.picker-side .picker-top-tags .char-mode-tabs button{padding:6px 8px;white-space:normal}
 .picker-side .char-category-bars{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 .picker-side .char-large-tabs,.picker-side .char-middle-chips,.picker-side .char-small-chips{flex-direction:column;width:100%;overflow:visible}
 .picker-side .char-large-tabs button,.picker-side .char-middle-chips button,.picker-side .char-small-chips button{width:100%;min-width:0;padding:6px 8px;text-align:left;white-space:normal}

@@ -1,0 +1,44 @@
+# 対戦の土台の使い方
+
+英語物語の5人対5人の対戦を、1ターンずつ計算する部品。ゲームの動きに合わせて自分で書いた物で、公式の物ではない。
+
+| ファイル | 役割 |
+|---|---|
+| battle-engine.js | ルールの計算。ブラウザでも Node.js でも動く |
+| battle-roster.js | 図鑑のデータ(JSON)を対戦用のキャラの形に直す。ブラウザ用 |
+| op_fast.js、op_fast_bg.wasm | 同じルールを速く計算する部品。操作AIも入っている。手を決める方策は「対戦AI」のファイルを使う |
+| 例_対戦.mjs | 動く例 |
+
+## 動かす
+
+同じフォルダに全部置いて、Node.js で動かす。
+
+    node 例_対戦.mjs
+
+## battle-engine.js
+
+    const b = new EigoBattle.Battle({ rules: { seed: 7 }, teams: { A: { players: [...] }, B: { players: [...] } } });
+    const log = b.step({
+      players: { A1: { correct: true, answer_code: 1, rank: 1, priority: "normal", target: "B1", use_skill: true } },
+      skill_order: ["A1"]
+    });
+    b.state();     // 今の盤面
+    b.finished;    // 終わったか
+    b.result;      // { winner: "A" / "B" / "draw", reason, turns }
+
+| 行動の項目 | 値 |
+|---|---|
+| correct | 正解か。false なら攻撃しない |
+| answer_code | 1 エクセレント、0 ふつうの正解、6 半誤答 |
+| rank | 回答の順位。小さい人から攻撃する |
+| priority | priority 優先、normal 回答、delay 劣後 |
+| target | 狙う相手の席 |
+| use_skill | スキルを使うか |
+
+書かなかった人は「正解、スキルなし、狙いなし」になる。
+
+キャラの形、スキルの効果、計算の順、ダメージの式は「対戦AIのしくみ」のAI向けの文書の3と4にある。
+
+## 未確認
+
+乱数の分布(一様と仮定)、全体にかかる固定の倍率(1.0と仮定)、幽霊の攻撃力1000の根拠。

@@ -273,7 +273,7 @@ class Battle {
     // (カウント0以下・未使用)を確かめ、短縮ならその場で発動(味方のカウントがすぐ減る)、それ以外は
     // ターン末に発動する予約。→ 味方の短縮でカウントが0以下になったキャラは、同じ入力中にスキルを押せる。
     // 押したい人は「押せるようになった時点で押す」: 順番に見て、押せる人がいれば押し、短縮が出たら最初から見直す。
-    // 最後まで押せなかった人は不可。CPUだけのチーム(FireCpuSkills, 全員の回答後)は席順に1回ずつ、押せるなら押す。
+    // 最後まで押せなかった人は不可。CPUだけのチーム(全員の回答後)は席順に1回ずつ、押せるなら押す。
     const press = (p) => {
       const c = p.active_char;
       if ((c.skill.effects || []).some((e) => e.type === "shorten")) {
@@ -397,7 +397,7 @@ class Battle {
     this._ev(1, "shorten", `${act.player.id}: 味方スキルターンを${eff.amount ?? 1}短縮(${hit.length ? hit.join("、") : "対象なし"})`, { pid: act.player.id, changes });
   }
   // 遅延: 範囲・属性が合い、このターンまだ遅延されておらず、
-  // 未使用のスキルを持つ(IsUsedOrNoSkill でない)相手の出場中キャラ
+  // 未使用のスキルを持つ相手の出場中キャラ
   _delay_targets(act, eff) { return this._targets(act, this.enemy_of(act.char.team), eff, "team").filter((c) => !this._no_skill(c) && !c.delayed_now); }
   // 遅延だけは発動時に使えるかを見ない(同じターンに相手の遅延を受けても発動する)。
   // ただし遅延できる相手が1体もいなければ発動せず、スキルも消費しない(使用回数・カウントはそのまま)
