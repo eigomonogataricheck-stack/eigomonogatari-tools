@@ -4,7 +4,7 @@
 
 ## 色
 
-値は「配色.css」。色は変数の名前で使い、色コードを直接書かない。見た目の切り替えは themes.css で同じ名前の値を替える。
+値はこの文書の最後の「配色の値」。色は変数の名前で使い、色コードを直接書かない。見た目の切り替えは themes.css で同じ名前の値を替える。
 
 | 変数 | 使う所 |
 |---|---|
@@ -50,4 +50,53 @@
 | char-drag.js | 掴んで入れ替える動き |
 | char-filter.js | キャラの絞り込み |
 
-部品はこのサイトの中で使う形のまま。別のサイトで使うには、要素の id やほかのファイルの関数に合わせた直しが要る。
+## 配色の値
+
+```css
+:root{
+  --ui-accent:#24262b;
+  --ui-accent-hover:#111214;
+  --ui-accent-soft:#efeeee;
+  --ui-accent-ring:rgba(36,38,43,.14);
+  --ui-vermilion:#b73a17;
+  --ui-vermilion-mark:#c8401c;
+  --ui-state:#e0b252;
+  --ui-attr-fire:#e5603f;
+  --ui-attr-water:#2b73d6;
+  --ui-attr-wind:#3b9a62;
+  --ui-band:#24262b;
+  --ui-band-text:#d6d8db;
+  --ui-band-sub:#b0b3b9;
+  --ui-heading:#24262b;
+  --ui-text:#474a51;
+  --ui-text-sub:#474a51;
+  --ui-muted:#666b73;
+  --ui-border:#dcdcdf;
+  --ui-border-strong:#c4c5c9;
+  --ui-line:#e8e8ea;
+  --ui-soft:#f6f6f7;
+  --ui-hover:#f6f6f7;
+  --ui-bg:#f6f6f7;
+  --ui-danger:#b42318;
+  --ui-danger-border:#fda29b;
+  --ui-danger-soft:#fef3f2;
+  --ui-success:#067647;
+  --ui-success-soft:#ecfdf3;
+  --ui-attack:#d92d20;
+  --ui-attack-soft:#fee4e2;
+  --ui-guard:#1570ef;
+  --ui-guard-soft:#e0eaff;
+  --ui-warn:#dc6803;
+  --ui-warn-soft:#fffaeb;
+  --ui-warn-text:#b54708;
+  --ui-hp-left:#4cc36a;
+  --ui-hp-range:#f0b43a;
+  --ui-hp-lost:rgba(0,0,0,.45);
+  --ui-card:#fff;
+  --ui-on-accent:#fff;
+  --ui-faint:#8a8e96;
+  --ui-radius:8px;
+  --ui-radius-card:14px;
+  --ui-shadow-card:0 6px 24px rgba(36,38,43,.05);
+}
+```

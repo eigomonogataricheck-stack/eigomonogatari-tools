@@ -63,7 +63,7 @@ async function ai() {
   const box = document.getElementById('aiMount');
   box.innerHTML = `<div class="char-mode-tabs dv-tabs"><button type="button" class="active" aria-pressed="true">人間向け</button><button type="button" aria-pressed="false">AI向け</button></div><div>${HITO()}</div><div hidden><div class="dv-bar"><button type="button" class="reset-btn">.md を保存</button><button type="button" class="primary">全文をコピー</button></div><pre class="dv-doc" tabindex="0"></pre></div>`;
   const tabs = [...box.firstChild.children], [, hito, bun] = box.children, pre = bun.querySelector('pre'), [keep, copy] = bun.querySelectorAll('button');
-  const load = async () => { if (aiDoc) return; pre.textContent = '読み込み中'; const r = await fetch('dev/taisen-ai.md.txt?v=20261226-dv4').catch(() => null); if (!r || !r.ok) { pre.textContent = '読み込めませんでした'; return; } pre.textContent = aiDoc = await r.text(); };
+  const load = async () => { if (aiDoc) return; pre.textContent = '読み込み中'; const r = await fetch('dev/taisen-ai.md.txt?v=20261226-dv6').catch(() => null); if (!r || !r.ok) { pre.textContent = '読み込めませんでした'; return; } pre.textContent = aiDoc = await r.text(); };
   tabs.forEach((b, i) => b.onclick = () => { tabs.forEach((x, j) => { x.classList.toggle('active', i === j); x.setAttribute('aria-pressed', i === j); }); hito.hidden = i === 1; bun.hidden = i === 0; if (i) load(); });
   keep.onclick = async () => { await load(); if (aiDoc) save(new Blob([aiDoc], { type: 'text/markdown' }), '対戦AI_引き継ぎ.md'); };
   copy.onclick = async () => { await load(); if (!aiDoc) return; try { await navigator.clipboard.writeText(aiDoc); copy.textContent = 'コピーしました'; } catch { getSelection().selectAllChildren(pre); copy.textContent = document.execCommand('copy') ? 'コピーしました' : 'コピーできませんでした'; } setTimeout(() => { copy.textContent = '全文をコピー'; }, 2000); };
@@ -84,8 +84,6 @@ function zip(L) {
   const size = dir.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, L.length, true); e.setUint16(10, L.length, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
   return new Blob([...out, ...dir, new Uint8Array(e.buffer)], { type: 'application/zip' });
 }
-/* メニューの印は、ページの中の絵をそのままファイルの形にする */
-const marks = () => [...document.querySelectorAll('#sidebar button')].filter(b => b.querySelector('svg')).map(b => { const s = b.querySelector('svg').cloneNode(true); s.removeAttribute('class'); s.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); s.setAttribute('width', 96); s.setAttribute('height', 96); s.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ui-heading').trim(); return { name: b.textContent.trim() + '.svg', url: 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(s)) }; });
 const text8 = (name, s, type) => { const b = new Blob([s], { type }); return { name, url: URL.createObjectURL(b), size: b.size }; };
 /* キャラのデータ: 図鑑に出している物だけを、JSON と CSV にする(絵の場所は入れない) */
 async function data() {
@@ -98,36 +96,28 @@ async function data() {
     text8('キャラ_スキルの効果.csv', csv(['ID', '名前', '効果', '効果量(1=100%)', '続くターン', '効く味方', '効く相手', '本文'], D.flatMap(({ id, name, details: d }) => (d.skillEffects || []).map(e => [id, d.name ?? name, e.effect, e.value, e.duration, e.applier, e.target, e.sourceText]))), 'text/csv'),
     text8('キャラ_分類.csv', csv(['ID', '名前', '大分類', '中分類', '小分類', '見出し'], C.map(c => [c.id, c.name, ...kind(c)])), 'text/csv')];
 }
-/* 配色: 配色.css の色を1つずつ絵にする */
-async function colors() {
-  const s = await (await fetch('dev/haishoku.css')).text();
-  return [...s.matchAll(/(--ui-[\w-]+):(#[0-9a-f]{3,8})/gi)].map(([, n, c]) => ({ name: `${n.slice(5)}_${c.slice(1)}.svg`, url: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="${c}"/></svg>`) }));
-}
-const filesOf = async g => g.marks ? marks() : g.data ? data() : g.colors ? colors() : g.ids ? g.ids.map(i => ({ name: i + '.webp', url: `${g.dir}${i}.webp` })) : g.files.map(f => typeof f === 'string' ? { name: f.split('/').pop(), url: f } : f);
-const MB = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-const MORE = 120;
+/* 中身は並べず、組ごとに保存のボタンを1つだけ出す。file=1つのファイル、sets=ZIP。dir は ZIP の中のフォルダの名前 */
+const filesOf = async s => (s.data ? await data() : s.ids ? s.ids.map(i => ({ name: i + '.webp', url: `${s.from}${i}.webp` })) : s.files).map(f => ({ name: (s.dir ? s.dir + '/' : '') + f.name, url: f.url }));
+const read = async f => { const r = await fetch(f.url); if (!r.ok) throw new Error(f.name + ' ' + r.status); return [f.name, new Uint8Array(await r.arrayBuffer())]; };
 function sozai() {
-  const box = document.getElementById('sozaiMount'), G = window.SOZAI; let turn = 0;
   const h = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
-  const tabs = h('div', { className: 'char-mode-tabs dv-tabs' }, ...G.map((g, i) => h('button', { type: 'button', textContent: g.name, onclick: () => draw(i) }))), body = h('div');
-  const tile = f => h('a', { href: f.url, download: f.name, title: f.name + ' を保存' }, f.size ? h('i', { textContent: f.name.split('.').pop() }) : h('img', { src: f.url, alt: '', loading: 'lazy' }), h('span', { textContent: f.name }), ...(f.size ? [h('small', { textContent: MB(f.size) })] : []));
-  function part(s, F) {
-    const label = `まとめて保存(${F.length}件)`, all = h('button', { type: 'button', className: 'reset-btn', textContent: label });
-    all.onclick = async () => {
-      all.disabled = true;
-      try { const L = []; for (let i = 0; i < F.length; i += 24) { L.push(...await Promise.all(F.slice(i, i + 24).map(async f => { const r = await fetch(f.url); if (!r.ok) throw new Error(f.name + ' ' + r.status); return [f.name, new Uint8Array(await r.arrayBuffer())]; }))); all.textContent = `${Math.min(F.length, i + 24)} / ${F.length}`; } save(zip(L), s.name + '.zip'); all.textContent = label; }
-      catch (e) { console.error(e); all.textContent = '保存できませんでした'; } finally { all.disabled = false; }
+  document.getElementById('sozaiMount').replaceChildren(...window.SOZAI.map(g => {
+    const label = g.file ? '.md を保存' : 'ZIP を保存', b = h('button', { type: 'button', className: 'reset-btn', textContent: label });
+    b.setAttribute('aria-label', g.name + ' ' + label);
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        if (g.file) save(new Blob([(await read(g.file))[1]], { type: 'text/markdown' }), g.file.name);
+        else {
+          const F = (await Promise.all(g.sets.map(filesOf))).flat(), L = [];
+          for (let i = 0; i < F.length; i += 24) { L.push(...await Promise.all(F.slice(i, i + 24).map(read))); b.textContent = `${L.length} / ${F.length}`; }
+          save(zip(L), g.name + '.zip');
+        }
+        b.textContent = label;
+      } catch (e) { console.error(e); b.textContent = '保存できませんでした'; } finally { b.disabled = false; }
     };
-    const grid = h('div', { className: 'dv-grid' }), more = h('button', { type: 'button', className: 'reset-btn dv-more', textContent: 'もっと見る' }); let n = 0;
-    more.onclick = () => { grid.append(...F.slice(n, n + MORE).map(tile)); n += MORE; more.hidden = n >= F.length; }; more.onclick();
-    return h('section', { className: 'dv-part' }, h('div', { className: 'dv-part-head' }, h('h2', { textContent: s.name }), all), grid, more);
-  }
-  async function draw(i) {
-    const my = ++turn; [...tabs.children].forEach((b, j) => { b.classList.toggle('active', i === j); b.setAttribute('aria-pressed', i === j); });
-    const L = await Promise.all(G[i].sets.map(async s => { try { return part(s, await filesOf(s)); } catch (e) { console.error(e); return h('p', { textContent: s.name + ': 読み込めませんでした' }); } }));
-    if (my === turn) body.replaceChildren(...L);
-  }
-  box.replaceChildren(tabs, body); draw(0);
+    return h('section', { className: 'dv-save' }, h('h2', { textContent: g.name }), b);
+  }));
 }
 window.DevPages = { ai, sozai };
 })();
