@@ -3,9 +3,9 @@
    ほかの9人のデッキは、その場で dojo-kumu.js が作る(一覧からは出さない)。計算は dojo-engine.js、試合の比べと採点は dojo-worker.js(試合中に裏で)。保存キーは eigoDojo。部品は tool-parts.js */
 window.initDojo = function () {
   'use strict';
-  const TP = window.ToolParts, h = TP.h, DJ = window.Dojo, el = (id) => document.getElementById('dj-' + id), VER = '20261225-ts1', KEY = 'eigoDojo';
+  const TP = window.ToolParts, h = TP.h, DJ = window.Dojo, el = (id) => document.getElementById('dj-' + id), VER = '20261226-hy3', KEY = 'eigoDojo';
   const ROSTER = window.zukanToRoster({ characters: chars }), BY = new Map(ROSTER.map((r) => [r.id, r])), CH = new Map(chars.map((c) => [c.details?.id ?? c.id, c]));
-  const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9], NG = 200, NR = 200, R0 = 5, NEED = 40, S1 = 75, S2 = 180, SAME = 0.2;   // NG = 採点の試合数、NR = デッキ作りの1回の試合数、NEED = 1試合ぶんのデッキ作りに要る回数、S1・S2 = 1試合目の前・試合と試合の間にかける秒数の上限(それでも R0 回はする)。試合中も少ない係で計算を進め、NEED に届かなかった分を試合の合間に続ける。変更の良し悪しは、平均ランク点の差が SAME より大きいときだけ言う
+  const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9], NG = 200, NR = 200, R0 = 5, NEED = 60, S1 = 75, S2 = 180, SAME = 0.2;   // NG = 採点の試合数、NR = デッキ作りの1回の試合数、NEED = 1試合ぶんのデッキ作りに要る回数、S1・S2 = 1試合目の前・試合と試合の間にかける秒数の上限(それでも R0 回はする)。試合中も少ない係で計算を進め、NEED に届かなかった分を試合の合間に続ける。変更の良し悪しは、平均ランク点の差が SAME より大きいときだけ言う
   const PIC = { 全: 7, 火: 1, 水: 2, 風: 3, 火水: 4, 水風: 5, 火風: 6 }, RANK = { 2: '完全勝利', 1: '勝利', 0: '引き分け', '-1': '敗北', '-2': '完全敗北' };
   const NEW = () => ({ si: 0, cap: 350, mine: [null, null, null, null, null], fix: {}, last: null, cur: null, pool: null, job: null, grade: null, seed: (Math.random() * 1e9) | 0 });
   /* mine = 自分のデッキ、fix = 手で決めた席(その1試合だけ)、last = 前の試合 {n, decks, was(その前の10デッキ), point, turns}、cur = 次の試合の10デッキ、pool = 作ったデッキの強い順 [[ids, 良さ]…]、job = 採点の頼み、grade = 採点の結果、know = 学んだ「性能の数字 → 強さ」(条件を替えても使う) */
@@ -134,7 +134,7 @@ window.initDojo = function () {
     const id = ++gen.id, rnd = DJ.random(D.seed + 3), near = () => (playing ? playing.decks : D.last?.decks); if (!D.last && !playing) { quitGrow(); gen.n = 0; } gen.busy = true; gen.err = false; if (!playing) drawDeck();
     try {
       const job = playing ? playing.job : D.job && !D.grade ? D.job : null; if (job && !job.out) { await grade(job); if (id !== gen.id) return; }
-      let t0 = 0; const more = () => { if (playing) return gen.n < NEED; t0 = t0 || Date.now(); return gen.n < R0 || (gen.n < (D.last ? NEED : Infinity) && Date.now() - t0 < (D.last ? S2 : S1) * 1000); };
+      let t0 = 0; const more = () => { if (playing) return gen.n < NEED; t0 = t0 || Date.now(); return gen.n < R0 || (gen.n < NEED && Date.now() - t0 < (D.last ? S2 : S1) * 1000); };
       if (!await grow(more, near, rnd)) return;
       if (playing) return;   // 要る分は試合中に終わった。組み替えは、試合の結果が出てから
       const L = D.last; D.pool = gen.best; const all = L ? L.decks.map((d) => d.slice()) : [];

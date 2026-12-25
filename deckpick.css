@@ -1,27 +1,28 @@
 /* 対戦のデッキ選び(#page-deckpick)。クラスは dp- で始める。手順・キャラのタイル・デッキの行は tool-parts.css、ボタン・切り替え・入力欄は base.css の共通部品を使う */
-#dp-app{display:grid;gap:14px;font-size:.875rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#dp-app{display:grid;gap:14px;font-size:max(12px,.875rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #dp-app>*{min-width:0}
-.dp-card{padding:16px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);background:var(--ui-card)}
+.dp-card{padding:16px 0;border-top:1px solid var(--ui-line);background:var(--ui-card)}
 .dp-card h2{margin:0 0 12px;color:var(--ui-heading)}
-.dp-card h3{margin:0 0 6px;color:var(--ui-muted);font-size:.75rem;font-weight:500}
-.dp-label,.dp-note{color:var(--ui-muted);font-size:.75rem}
+.dp-card h3{margin:0 0 6px;color:var(--ui-muted);font-size:max(12px,.75rem);font-weight:500}
+.dp-label,.dp-note{color:var(--ui-muted);font-size:max(12px,.75rem)}
 .dp-note{margin:8px 0}
 .dp-note a{color:inherit}
 .dp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .dp-grow{flex:1 1 160px;min-width:0}
-.dp-row :is(.primary,.reset-btn){min-height:40px}
+.dp-row :is(.primary,.reset-btn){min-height:max(40px,var(--ui-tap))}
 #dp-news{max-width:560px}
 .dp-status{margin:10px 0 0;color:var(--ui-text)}
 .dp-status:empty{display:none}
 .dp-view{display:block;max-width:100%;max-height:240px;margin-top:10px;border-radius:var(--ui-radius)}
 #dp-bar{display:block;width:100%;height:6px;margin-top:10px;accent-color:var(--ui-accent)}
+.dp-prog{flex-wrap:nowrap;margin-top:10px}
+.dp-prog progress{flex:1;min-width:0;height:6px;accent-color:var(--ui-accent)}
+#dp-run-pct{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
 .dp-card details{margin-top:12px;border-top:1px solid var(--ui-line)}
 .dp-card summary{padding:11px 0;color:var(--ui-heading);cursor:pointer}
 .dp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
 .dp-field{display:grid;align-content:start;gap:5px;min-width:0}
-.dp-field input{width:100%;min-height:36px;padding:7px 11px}
-.dp-field select{min-width:0;min-height:36px;padding:7px 11px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-soft);color:var(--ui-text)}
-.dp-field select:focus-visible{border-color:var(--ui-accent);outline:3px solid var(--ui-accent-ring);outline-offset:0}
+.dp-field input{width:100%;min-height:max(36px,var(--ui-tap));padding:7px 11px}
 .dp-field select{width:100%}
 .dp-crop{position:relative;width:fit-content;max-width:100%;margin-top:8px}
 .dp-crop canvas{display:block;max-width:100%;max-height:60vh;border-radius:var(--ui-radius);cursor:crosshair;touch-action:none}
@@ -30,8 +31,8 @@
 .dp-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px}
 .dp-pcard{min-width:0;padding:7px 6px 6px;border:1px solid var(--ui-line);border-radius:12px}
 .dp-pcard.dp-me{border-color:var(--ui-accent)}
-.dp-seat{display:flex;align-items:center;gap:6px;min-height:20px;margin-bottom:4px;color:var(--ui-muted);font-size:.75rem}
-.dp-pill{padding:0 7px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-heading);font-size:.7rem;line-height:18px}
+.dp-seat{display:flex;align-items:center;gap:6px;min-height:20px;margin-bottom:4px;color:var(--ui-muted);font-size:max(12px,.75rem)}
+.dp-pill{padding:0 7px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-heading);font-size:max(12px,.7rem);line-height:18px}
 .dp-row5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 .dp-cell{position:relative;display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:1;margin:0;padding:1px;border:1px solid transparent;border-radius:var(--ui-radius);background:transparent;color:var(--ui-muted)}
 .dp-cell:hover{background:var(--ui-hover)}
@@ -39,7 +40,7 @@
 .dp-cell.dp-empty{border:1px dashed var(--ui-border)}
 .dp-cell.dp-unsure{border:1px solid var(--ui-warn)}
 .dp-cell .dp-icon{width:100%}
-.dp-mark{position:absolute;top:-4px;right:-4px;min-width:17px;padding:0 4px;border-radius:999px;background:var(--ui-warn-soft);color:var(--ui-warn-text);font-size:.7rem;line-height:17px;text-align:center}
+.dp-mark{position:absolute;top:-4px;right:-4px;min-width:17px;padding:0 4px;border-radius:999px;background:var(--ui-warn-soft);color:var(--ui-warn-text);font-size:max(12px,.7rem);line-height:17px;text-align:center}
 .dp-edit{order:1;grid-column:1/-1;min-width:0;padding:10px 12px;border-radius:var(--ui-radius);background:var(--ui-soft)}
 .dp-edit p{margin:0 0 8px}
 .dp-alts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:4px;margin-bottom:8px}
@@ -51,10 +52,19 @@
 .dp-day{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
 .dp-day.dp-on{border-color:var(--ui-accent)}
 .dp-day .dp-name{flex:none}
+.dp-self{max-width:220px;margin-bottom:8px}
+/* キャラの範囲: 枠ごとの行 */
+.dp-sf-sum{margin-left:8px}
+.dp-sf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
+.dp-sf b{flex:none;color:var(--ui-heading);font-weight:500}
+.dp-sf-in{display:flex;align-items:center;gap:6px}
+.dp-sf-in .dp-label{min-width:6em}
+.dp-sf select{width:78px;padding-left:9px}
+.dp-sf-n{flex:1 1 60px}
 .dp-gap{margin-top:14px}
 .dp-none{display:grid;justify-items:center;gap:12px;padding:32px 16px;text-align:center}
 .dp-none p{margin:0}
-.dp-none .primary{min-width:160px;min-height:40px}
+.dp-none .primary{min-width:160px;min-height:max(40px,var(--ui-tap))}
 /* 試合の記録: 時刻の行を押すと、その試合の10デッキが下に開く */
 .dp-log{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .dp-game{min-width:0;border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
@@ -71,8 +81,28 @@
  .dp-team{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(max-width:640px){
- .dp-card{padding:12px}
+ .dp-card{padding:12px 0}
  .dp-fields,.dp-team{grid-template-columns:minmax(0,1fr)}
  .dp-row5{gap:6px}
  .dp-edit{order:0}
 }
+/* ===== 手順4の盤面(deckpick-board.js)。駒は wall.css ===== */
+#dp-results .tp-empty:empty{display:none}
+.dp-fold{display:none}
+#dp-cond-line{margin:0 0 0 12px;vertical-align:middle}
+/* 答え: 点を大きく、その下に5体、ほかの候補 */
+#dp-res-card{max-width:760px}
+.dpb-h{margin:0 0 6px;color:var(--ui-muted);font-size:12px}
+.dpb-tabs{margin-bottom:14px}
+.dpb-sum{display:flex;align-items:baseline;gap:18px;margin:0 0 10px;color:var(--ui-heading);font-size:15px}
+.dpb-sum b{font-size:42px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.dpb-mine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.dpb-mine .wl-t{--t:100%}
+.dpb-mine .wl-cp{font-size:12px}
+.dpb-sub{display:block;overflow:hidden;color:var(--ui-muted);font-size:12px;line-height:16px;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.dpb-decks{display:grid}
+.dpb-dk{display:grid;grid-template-columns:repeat(5,42px) 1fr auto;gap:3px;align-items:center;width:100%;min-height:56px;margin:0;padding:6px 8px;border:0;border-top:1px solid var(--ui-line);border-radius:0;background:none;text-align:left}
+.dpb-dk[aria-pressed="true"]{background:var(--ui-soft)}
+.dpb-dk .wl-t{--t:42px}
+.dpb-dk>b{color:var(--ui-heading);font-size:19px;font-weight:400;text-align:right}
+@media(max-width:640px){.dpb-mine{gap:6px}}

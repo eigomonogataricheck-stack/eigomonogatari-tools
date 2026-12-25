@@ -66,7 +66,8 @@ function openDeckpick(){
   if(!chars.length)throw new Error('図鑑データがありません');
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('deckpick-news.js?v=20261223-nw1');
-  await loadScriptOnce('deckpick-ui.js?v=20261226-ko3');
+  await loadScriptOnce('deckpick-board.js?v=20261225-ts1');
+  await loadScriptOnce('deckpick-ui.js?v=20261226-hy2');
   window.initDeckpick();
   note.hidden=true;$('dp-app').hidden=false;
  })().catch(e=>{console.error(e);deckpickLoading=null;note.textContent='対戦のデッキ選びを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
@@ -100,7 +101,7 @@ function openDojo(){
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('dojo-kumu.js?v=20261225-dg30');
   await loadScriptOnce('dojo-engine.js?v=20261225-kz3');
-  await loadScriptOnce('dojo-ui.js?v=20261225-ts1');
+  await loadScriptOnce('dojo-ui.js?v=20261226-hy3');
   note.hidden=true;$('dj-app').hidden=false;
   window.initDojo();
  })().catch(e=>{console.error(e);dojoLoading=null;note.hidden=false;$('dj-app').hidden=true;note.textContent='練習を読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
@@ -125,4 +126,15 @@ function openBattle(){
   await loadScriptOnce('battle-ui.js?v=20261225-ya1');
   window.initBattle();
  })().catch(e=>{console.error(e);battleLoading=null;app.textContent=phase==='wasm'?'仮想対戦の WebAssembly エンジンを読み込めませんでした（'+(e&&e.message?e.message:String(e))+'）。通信環境や対応ブラウザを確認し、ページを再読み込みしてください。':'仮想対戦を読み込めませんでした。ページを再読み込みしてください'});
+}
+// 開発者向けの2ページ(対戦AIのしくみ ai・素材ダウンロード sozai)
+const devPageDone={};
+async function openDevPage(n){
+ if(devPageDone[n])return;devPageDone[n]=true;
+ try{
+  if(!document.getElementById('devCss')){const css=document.createElement('link');css.id='devCss';css.rel='stylesheet';css.href='dev-pages.css?v=20261226-dv2';document.head.append(css)}
+  if(n==='sozai')await loadScriptOnce('dev-sozai.js?v=20261226-dv2');
+  await loadScriptOnce('dev-pages.js?v=20261226-dv2');
+  DevPages[n]();
+ }catch(e){console.error(e);devPageDone[n]=false;$(n+'Mount').textContent='読み込めませんでした。通信を確かめて、ページを再読み込みしてください'}
 }

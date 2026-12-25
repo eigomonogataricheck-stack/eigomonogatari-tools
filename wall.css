@@ -63,7 +63,7 @@
 .wl-back{position:fixed;inset:0;z-index:55;width:100%;margin:0;padding:0;border:0;background:rgba(36,38,43,.16)}
 .wl-sheet{position:fixed;top:84px;right:calc(var(--wl-pair-w) + 14px);z-index:56;width:400px;max-height:calc(100dvh - 100px);padding:16px;overflow:auto;overscroll-behavior:contain;border-radius:12px;background:var(--ui-card);box-shadow:0 10px 40px rgba(36,38,43,.22)}
 .wl-sheet.wide{width:min(640px,calc(100vw - 28px));right:24px}
-.wl-sheet .char-filter:not([hidden]){position:static;height:auto;margin:0;padding:0;border:0;box-shadow:none}
+.wl-sheet .char-filter:not([hidden]){position:relative;bottom:auto;height:auto;margin:0;padding:0;border:0;box-shadow:none}
 .wl-sheet .zukan-filter-grid{flex:none;overflow:visible}
 .wl-sheet .zukan-filter-footer{position:sticky;bottom:-16px;margin:0}
 .wl-f{display:grid;gap:6px;margin-bottom:14px}

@@ -24,7 +24,7 @@
     }));
     const model = await loadModel();
     out["/v/model.onnx"] = `onnx ${model.byteLength}`;   // 貯めの鍵の目印だけ(本体は係が持つ)
-    out["/v/policy_fix18.txt"] = "rsim_wasm calc v5+fix18";
+    out["/v/policy_fix18.txt"] = "rsim_wasm w31 20261224";
     out["/v/tools/rsim_op/Cargo.toml"] = "browser";
     return out;
   })().catch((e) => { filesP = null; throw e; }));
@@ -35,7 +35,7 @@
   function pool(kind) {
     if (pools[kind]) return pools[kind];
     return (pools[kind] = (async () => {
-      const init = kind === "score" ? { cmd: "init", model: await loadModel(), wasm: ["wasm/deckpick-fast.wasm", "wasm/deckpick.wasm"].map((f) => new URL(`${f}?v=${VER}`, document.baseURI).href) } : { cmd: "init", js: at("rsim_wasm.js"), wasm: at("rsim_wasm_bg.wasm") };
+      const init = kind === "score" ? { cmd: "init", model: await loadModel(), wasm: ["wasm/deckpick-fast.wasm", "wasm/deckpick.wasm"].map((f) => new URL(`${f}?v=${VER}`, document.baseURI).href) } : { cmd: "init", js: new URL("wasm/rsim_wasm.js?v=20261224-w31", document.baseURI).href, wasm: new URL("wasm/rsim_wasm_bg.wasm?v=20261224-w31", document.baseURI).href };
       const ws = Array.from({ length: HC }, () => (kind === "score" ? new Worker(`deckpick-score-worker.js?v=${VER}`) : new Worker(at("sim_worker.js"), { type: "module" })));
       await Promise.all(ws.map((w) => new Promise((res, rej) => { w.onmessage = (e) => (e.data.err ? rej(new Error(e.data.err)) : res()); w.onerror = (e) => rej(new Error(e.message || "係を起動できません")); w.postMessage(init); })));
       return ws;
@@ -63,9 +63,9 @@
   }
 
   /* ---------- 1回の計算 ---------- */
-  async function run(script, stdin, env, kind, on) {
+  async function run(script, stdin, env, kind, on, given) {
     const [files, ws] = await Promise.all([loadFiles(), pool(kind), db()]);
-    const store = DeckpickCalc.getStore ? DeckpickCalc.getStore() : null;
+    const store = given || (DeckpickCalc.getStore ? DeckpickCalc.getStore() : null);
     const all = { ...files, [STORE]: JSON.stringify(store || {}) };
     const disk = {}; for (const [k, v] of DISK) disk[k] = v;
     const w = new Worker(at("conductor.js")), ports = ws.map((x) => { const ch = new MessageChannel(); x.postMessage({ cmd: "port" }, [ch.port2]); return ch.port1; });
@@ -141,13 +141,13 @@
     } catch (e) { return reply(`error: ${(e && e.message) || e}`, 400); }
     return reply("not found", 404);
   }
-  /** 確かめ用: 1回動かして全部の行を返す(画面の状態は変えない)。env で H10_NOCACHE などを足せる */
-  function test(script, stdin, env, kind) {
+  /** 1回動かして全部の行を返す(デッキ選びの画面の状態は変えない。練習場の dojo-gen.js も使う。store = 渡す条件)。env で H10_NOCACHE などを足せる */
+  function test(script, stdin, env, kind, store) {
     const t0 = performance.now(), lines = []; let log = "";
     return new Promise((res) => {
       let w = null, fin = false;
       const end = (code) => { if (fin) return; fin = true; if (w) w.terminate(); res({ lines, log, code, sec: (performance.now() - t0) / 1000 }); };
-      run(script, stdin, env || {}, kind, (m) => { if (m.line) { lines.push(JSON.parse(m.line)); if (lines[lines.length - 1].done) end(0); } else if (m.log) log += m.log; else if (m.exit) end(m.code); })
+      run(script, stdin, env || {}, kind, (m) => { if (m.line) { lines.push(JSON.parse(m.line)); if (lines[lines.length - 1].done) end(0); } else if (m.log) log += m.log; else if (m.exit) end(m.code); }, store)
         .then((x) => { w = x; if (fin) x.terminate(); }).catch((e) => { log += String(e && e.stack || e); end(1); });
     });
   }

@@ -1,0 +1,34 @@
+/* 開発者向けの2ページ(対戦AIのしくみ・素材ダウンロード)。開いたときに読む */
+.dv-flow{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:26px;margin:0;padding:0;list-style:none}
+.dv-flow li{position:relative;display:grid;align-content:center;gap:4px;min-width:0;padding:14px 10px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-soft);text-align:center}
+.dv-flow li+li::before{content:"";position:absolute;top:50%;left:-18px;width:9px;height:9px;border:solid var(--ui-muted);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+:is(.dv-flow,.dv-two) b{color:var(--ui-heading);font-size:.95rem;font-weight:500}
+:is(.dv-flow,.dv-two) span{color:var(--ui-muted);font-size:max(12px,.8rem);line-height:1.5}
+.dv-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dv-two>div{display:grid;gap:4px;padding:16px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-soft)}
+.settings-card:has(.dv-flow,.dv-bars) :is(p,h3){margin:14px 0 8px;color:var(--ui-text-sub);font-size:max(12px,.88rem);font-weight:500}
+.dv-bars{display:grid;gap:8px;margin:0}
+.dv-bars>div{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);align-items:center;gap:4px 12px}
+.dv-bars dt{color:var(--ui-text);font-size:max(12px,.85rem)}
+.dv-bars dd{display:flex;align-items:center;gap:8px;margin:0}
+.dv-bars i{flex:0 0 calc((100% - 64px)*var(--v));height:12px;border-radius:6px;background:var(--ui-band)}
+.dv-bars b{color:var(--ui-heading);font-size:.9rem;font-weight:500;font-variant-numeric:tabular-nums}
+.dv-list{margin:0;padding-left:1.3em;color:var(--ui-text);line-height:1.9}
+/* 素材 */
+.dv-kind{margin-top:14px}
+.dv-kind h2{margin:0 0 8px;color:var(--ui-heading);font-size:1rem;font-weight:500}
+.dv-chips{display:flex;flex-wrap:wrap;gap:8px}
+.dv-bar{display:flex;justify-content:flex-end;margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--ui-line)}
+.dv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.dv-grid a{display:grid;grid-template-rows:88px auto;gap:6px;min-width:0;padding:8px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-card);color:var(--ui-muted);font-size:max(12px,.72rem);text-align:center;text-decoration:none}
+.dv-grid a:hover{background:var(--ui-hover)}
+.dv-grid img{width:100%;height:88px;border-radius:6px;background:var(--ui-soft);object-fit:contain}
+.dv-grid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-more{display:block;margin:16px auto 0}
+@media(max-width:800px){
+ .dv-flow{grid-auto-flow:row;gap:24px}
+ .dv-flow li{padding:10px}
+ .dv-flow li+li::before{top:-18px;left:50%;transform:translateX(-50%) rotate(135deg)}
+ .dv-bars>div{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){.dv-two{grid-template-columns:minmax(0,1fr)}}
