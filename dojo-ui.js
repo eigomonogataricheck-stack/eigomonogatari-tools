@@ -7,8 +7,8 @@ window.initDojo = function () {
   const ROSTER = window.zukanToRoster({ characters: chars }), BY = new Map(ROSTER.map((r) => [r.id, r])), CH = new Map(chars.map((c) => [c.details?.id ?? c.id, c]));
   const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9], NG = 200, NR = 200, R0 = 5, NEED = 60, S1 = 75, S2 = 180, SAME = 0.2, SEE = [[5, '速い'], [10, 'ふつう'], [16, '遅い']], KEEPS = 16;   // SEE = 環境の変わる速さ = 次のデッキを作るときに見る新しい試合の数、KEEPS = 覚えておく試合の数、NG = 採点の試合数、NR = デッキ作りの1回の試合数、NEED = 1試合ぶんのデッキ作りに要る回数、S1・S2 = 1試合目の前・試合と試合の間にかける秒数の上限(それでも R0 回はする)。試合中も少ない係で計算を進め、NEED に届かなかった分を試合の合間に続ける。変更の良し悪しは、平均ランク点の差が SAME より大きいときだけ言う
   const PIC = { 全: 7, 火: 1, 水: 2, 風: 3, 火水: 4, 水風: 5, 火風: 6 }, RANK = { 2: '完全勝利', 1: '勝利', 0: '引き分け', '-1': '敗北', '-2': '完全敗北' };
-  const NEW = () => ({ si: 0, cap: 350, mine: [null, null, null, null, null], fix: {}, last: null, hist: [], see: 10, cur: null, pool: null, job: null, grade: null, seed: (Math.random() * 1e9) | 0 });
-  /* mine = 自分のデッキ、fix = 手で決めた席(その1試合だけ)、last = 前の試合 {n, decks, was(その前の10デッキ), point, turns}、hist = 新しい試合の10デッキ(古い順に KEEPS 試合まで)、see = 環境の変わる速さ、cur = 次の試合の10デッキ、pool = 作ったデッキの強い順 [[ids, 良さ]…]、job = 採点の頼み、grade = 採点の結果、know = 学んだ「性能の数字 → 強さ」(条件を替えても使う) */
+  const NEW = () => ({ si: 0, cap: 350, mine: [null, null, null, null, null], last: null, hist: [], see: 10, cur: null, pool: null, job: null, grade: null, seed: (Math.random() * 1e9) | 0 });
+  /* mine = 自分のデッキ、last = 前の試合 {n, decks, was(その前の10デッキ), point, turns}、hist = 新しい試合の10デッキ(古い順に KEEPS 試合まで)、see = 環境の変わる速さ、cur = 次の試合の10デッキ、pool = 作ったデッキの強い順 [[ids, 良さ]…]、job = 採点の頼み、grade = 採点の結果、know = 学んだ「性能の数字 → 強さ」(条件を替えても使う) */
   let D = NEW(), show, playing = false, sel = null, msg = '';
   const known = (d) => Array.isArray(d) && d.length === 5 && d.every((id) => id == null || BY.has(id)), all10 = (a) => Array.isArray(a) && a.length === 10 && a.every(known);
   try {
@@ -16,13 +16,14 @@ window.initDojo = function () {
     if (j) D = j.cap ? { ...D, ...j } : { ...D, si: j.si || 0, cap: (DJ.BANDS[j.bi] || DJ.BANDS[2])[1], mine: j.mine };   // 一覧のデッキを使っていた前の版の記録は、自分のデッキと条件だけ引き継ぐ
   } catch {}
   if (Array.isArray(D.mine)) D.mine = D.mine.map((id) => (BY.has(id) ? id : null));   // 図鑑から消えたキャラの枠は空にする
-  if (!known(D.mine) || !Object.values(D.fix).every(known) || (D.last && !all10(D.last.decks)) || (D.cur && !all10(D.cur)) || (D.cur && !D.pool) || (D.pool && !D.pool.every((x) => known(x[0])))) D = { ...NEW(), si: D.si, cap: D.cap, mine: known(D.mine) ? D.mine : NEW().mine };
+  if (!known(D.mine) || (D.last && !all10(D.last.decks)) || (D.cur && !all10(D.cur)) || (D.cur && !D.pool) || (D.pool && !D.pool.every((x) => known(x[0])))) D = { ...NEW(), si: D.si, cap: D.cap, mine: known(D.mine) ? D.mine : NEW().mine };
+  delete D.fix;   // 前の版で手で決めたほかの人のデッキ(12-26 にやめた)
   if (!SEE.some(([n]) => n === D.see)) D.see = 10;
   if (!Array.isArray(D.hist) || !D.hist.every(all10) || (D.last && !D.hist.length)) D.hist = D.last ? [D.last.was, D.last.decks].filter(all10) : [];   // 前の版の記録には無い
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} };
   const cap = () => D.cap, allow = () => DJ.SH[D.si][1], full = (d) => d.every((x) => x != null), cost = (d) => DJ.cost(d, BY);
   const okAttr = (id) => !allow() || BY.get(id).attrs.some((a) => allow().includes(a));
-  const deckOf = (p) => (p === 0 ? D.mine : D.fix[p] || D.last.decks[p]);
+  const deckOf = (p) => (p === 0 ? D.mine : D.last.decks[p]);
   const bad = (d) => (!full(d) ? '5体そろっていません' : cost(d) > cap() ? `コストが${cost(d) - cap()}多い` : '');
   const who = (p) => (p === 0 ? '自分' : DJ.IDS[p]);
 
@@ -53,7 +54,7 @@ window.initDojo = function () {
     const d = deckOf(p).slice(); d[i] = id; const ids = d.filter((x) => x != null);
     msg = id == null ? '' : !BY.has(id) ? 'このキャラは対戦に使えません' : !okAttr(id) ? '縛りの属性ではありません' : new Set(ids).size < ids.length ? '同じキャラは1体までです' : ids.filter((x) => BY.get(x).r === '伝').length > 1 ? '伝は1体までです' : '';
     if (msg) return false;
-    if (p === 0) D.mine = d; else D.fix[p] = d;
+    D.mine = d;
     save(); draw(); return true;
   }
   function openPick(p, i) {
@@ -76,24 +77,26 @@ window.initDojo = function () {
   const at = (id) => id.split(':').map(Number);
   registerCharDrag('dojo', {
     get: (id) => { const [p, i] = at(id), x = deckOf(p)[i]; return x == null ? null : CH.get(x) || null; },
-    swap: (a, b) => { const [p, i] = at(a), [q, j] = at(b); if (p !== q) return; const d = deckOf(p).slice(); [d[i], d[j]] = [d[j], d[i]]; if (p === 0) D.mine = d; else D.fix[p] = d; save(); draw(); if (sel && !document.getElementById('picker').hidden) pickDeck(); },
+    swap: (a, b) => { const [p, i] = at(a), [q, j] = at(b); if (p !== q) return; const d = deckOf(p).slice(); [d[i], d[j]] = [d[j], d[i]]; D.mine = d; save(); draw(); if (sel && !document.getElementById('picker').hidden) pickDeck(); },
     place: (id, c) => { const [p, i] = at(id); setSlot(p, i, c?.details?.id ?? c?.id); if (sel && !document.getElementById('picker').hidden) pickDeck(); },
   });
+  /* 変えられるのは自分のデッキだけ。ほかの人のデッキと結果の画面は、押すとキャラの情報(図鑑と同じ小窓)を出す */
+  const nth = (id) => chars.indexOf(CH.get(id)), info = (d, id) => openDetail(nth(id), false, d.filter((x) => x != null).map(nth));
   const five = (d, p, edit) => h('ol', { class: 'tp-five' }, d.map((id, i) => h('li', null, id == null
     ? h('button', { type: 'button', class: 'dj-empty', 'aria-label': `${i + 1}番目に入れる`, 'data-char-drag': `dojo:${p}:${i}`, onclick: () => openPick(p, i) }, '＋')
-    : tile(id, edit ? { tag: 'button', attrs: { 'data-char-drag': `dojo:${p}:${i}`, onclick: () => openPick(p, i) } } : {}))));
+    : tile(id, edit ? { tag: 'button', attrs: { 'data-char-drag': `dojo:${p}:${i}`, onclick: () => openPick(p, i) } } : { tag: 'button', attrs: { onclick: () => info(d, id) } }))));
   const seat = (p, d, side, edit) => h('div', { class: 'dj-seat', 'data-seat': p }, [h('b', null, who(p)), five(d, p, edit), h('div', { class: 'dj-side' }, side)]);
   function drawDeck() {
     const list = [h('section', { class: 'dj-card', id: 'dj-mine' }, [h('h2', { class: 'tp-h' }, `${(D.last?.n || 0) + 1}試合目の自分のデッキ`), seat(0, D.mine, h('span', { class: cost(D.mine) > cap() ? 'dj-msg' : '' }, `${cost(D.mine)} / ${cap()}`), true)])];
-    if (D.last) list.push(h('section', { class: 'dj-card', id: 'dj-others' }, [h('h2', { class: 'tp-h' }, '前の試合のほかの9人'), ...OTHERS.map((p) => seat(p, deckOf(p), D.fix[p] ? h('button', { type: 'button', class: 'mini-reset', onclick() { delete D.fix[p]; save(); draw(); } }, 'AIに任せる') : [], true))]));
+    if (D.last) list.push(h('section', { class: 'dj-card', id: 'dj-others' }, [h('h2', { class: 'tp-h' }, '前の試合のほかの9人'), ...OTHERS.map((p) => seat(p, D.last.decks[p], [], false))]));
     el('decks').replaceChildren(...list);
-    const m = bad(D.mine), o = OTHERS.find((p) => D.fix[p] && bad(D.fix[p]));
+    const m = bad(D.mine);
     el('start').textContent = playing ? '試合に戻る' : full(D.mine) ? '試合を始める' : 'デッキを組む';
-    const wait = !playing && full(D.mine) && !m && o == null && thinking() && !gen.err;
-    el('start').disabled = !playing && full(D.mine) && (!!m || o != null || wait);
-    const T = trial && trial.key === tryKey() ? trial : null; el('try').disabled = playing || !full(D.mine) || !!m || o != null || !D.cur || !!(T && T.now == null && !T.err);
+    const wait = !playing && full(D.mine) && !m && thinking() && !gen.err;
+    el('start').disabled = !playing && full(D.mine) && (!!m || wait);
+    const T = trial && trial.key === tryKey() ? trial : null; el('try').disabled = playing || !full(D.mine) || !!m || !D.cur || !!(T && T.now == null && !T.err);
     el('try-out').textContent = playing || !T ? '' : T.err ? '採点できませんでした' : T.now == null ? '計算中' : `${T.now}点`;
-    el('miss').textContent = playing ? '' : full(D.mine) && m ? m : o != null ? `${who(o)}: ${bad(D.fix[o])}` : gen.err ? 'デッキを作れませんでした' : wait ? '計算中' : '';
+    el('miss').textContent = playing ? '' : full(D.mine) && m ? m : gen.err ? 'デッキを作れませんでした' : wait ? '計算中' : '';
   }
 
   /* ---------- 試合 ---------- */
@@ -101,13 +104,13 @@ window.initDojo = function () {
     if (playing) return show('play');
     if (!full(D.mine)) return openPick(0, D.mine.indexOf(null));
     if (thinking()) { prep(); return draw(); }
-    const L = D.last, decks = D.cur.map((d, p) => (p === 0 ? D.mine : D.fix[p] || d).slice());
-    const job = L ? { last: L, fix: { ...D.fix }, pool: D.pool, mine: D.mine.slice(), seed: D.seed } : null;
+    const L = D.last, decks = D.cur.map((d, p) => (p === 0 ? D.mine : d).slice());
+    const job = L ? { last: L, pool: D.pool, mine: D.mine.slice(), seed: D.seed } : null;
     playing = { decks, job }; page('dojo');
     const ok = battlePlay.start({ setup: DJ.setup(decks, BY), shibari: DJ.SH[D.si][0], band: DJ.BANDS[DJ.bandOf(D.cap)][0], cap: D.cap, mine: 'A1', seed: (D.seed % 100000) + 1,
       onDone(r) {
         playing = false; D.last = { n: (L?.n || 0) + 1, decks, was: L?.decks || null, point: r.point, turns: r.turns }; D.hist = [...D.hist, decks].slice(-KEEPS);
-        D.job = job; D.grade = job?.out || null; D.fix = {}; D.seed = (D.seed * 7 + 13) % 1e9; D.cur = null; save(); wake(); prep(); draw(); show('deck'); window.scrollTo(0, 0);
+        D.job = job; D.grade = job?.out || null; D.seed = (D.seed * 7 + 13) % 1e9; D.cur = null; save(); wake(); prep(); draw(); show('deck'); window.scrollTo(0, 0);
       },
       onQuit() { playing = false; wake(); draw(); show('deck'); } });
     if (!ok) { playing = false; el('miss').textContent = '試合を始められませんでした'; return; }
@@ -189,7 +192,7 @@ window.initDojo = function () {
   /* 採点: 自分のデッキ・変える前・周りの人が使いそうなデッキ・作ったデッキの上位2つを、同じ相手で戦わせる */
   const grade = (job) => new Promise((fin) => {
     const rnd = DJ.random(job.seed + 77), old = job.last.decks[0], same = old.join() === job.mine.join(), A = job.pool;
-    const next = () => OTHERS.map((p) => job.fix[p] || (DJ.keeps(p, job.last.point, rnd) ? job.last.decks[p] : pick(A, rnd)));
+    const next = () => OTHERS.map((p) => (DJ.keeps(p, job.last.point, rnd) ? job.last.decks[p] : pick(A, rnd)));
     const top = A.map((x) => x[0]).filter((d) => d.join() !== job.mine.join()).slice(0, 2), set = [null, job.mine, ...(same ? [] : [old]), ...top], games = [];
     for (let i = 0; i < NG; i++) { const x = next(), avg = pick(A, rnd); for (const d of set) games.push([[d || avg, ...x], i + 1]); }
     const ok = put('grade', games, (res) => {
@@ -203,11 +206,11 @@ window.initDojo = function () {
     if (!ok) { job.out = { err: true }; if (D.job === job) { D.grade = job.out; save(); } fin(); }
   });
 
-  /* 試合をせずに、自分のデッキを採点する。ほかの9人は試合ごとに、AIが作った強いデッキから引き直す(手で決めた席はそのデッキ) */
-  let trial = null; const tryKey = () => JSON.stringify([D.mine, D.fix, D.cur, D.si, D.cap]);
+  /* 試合をせずに、自分のデッキを採点する。ほかの9人は試合ごとに、AIが作った強いデッキから引き直す */
+  let trial = null; const tryKey = () => JSON.stringify([D.mine, D.cur, D.si, D.cap]);
   function tryMine() {
     const t = trial = { key: tryKey(), now: null }, rnd = DJ.random(D.seed + 91), games = [];
-    for (let i = 0; i < NG; i++) { const avg = pick(D.pool, rnd), x = OTHERS.map((p) => D.fix[p] || pick(D.pool, rnd)); for (const d of [avg, D.mine]) games.push([[d, ...x], i + 1]); }
+    for (let i = 0; i < NG; i++) { const avg = pick(D.pool, rnd), x = OTHERS.map(() => pick(D.pool, rnd)); for (const d of [avg, D.mine]) games.push([[d, ...x], i + 1]); }
     const ok = put('try', games, (res) => { if (trial !== t) return; if (!res) t.err = true; else { const v = [0, 1].map((k) => { let s = 0; for (let i = 0; i < NG; i++) s += res[i * 2 + k]; return s / NG; }); t.now = DJ.grade(v[1], v[0]); } drawDeck(); });
     if (!ok) t.err = true; drawDeck();
   }
