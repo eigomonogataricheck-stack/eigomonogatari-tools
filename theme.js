@@ -14,12 +14,16 @@ box.addEventListener('click', e => {
   mark();
 });
 mark();
+if (IS_PHONE) dev.closest('section').remove();   // 項目ごと出さない。保存した設定と新キャラは残す
+else {
 dev.checked = devMode();
 uiBuildSwitch(dev);
 dev.uiSwitch.setAttribute('aria-labelledby', 'devModeLabel');
 dev.addEventListener('change', () => {
   try { localStorage.setItem('eigoDevMode', dev.checked ? '1' : '0'); } catch {}
+  if (MyChars.any()) return location.reload();   // 足した新キャラを、一覧と計算に出し入れする
   applyDevMode();
 });
+}
 addEventListener('DOMContentLoaded', applyDevMode);   // 仕様詳細・データ移行の本文ができたあとに1回
 })();

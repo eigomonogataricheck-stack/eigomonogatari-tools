@@ -126,12 +126,12 @@
 .skill-attribute-options span{display:block;padding:8px 13px;border:1px solid var(--ui-border-strong);border-radius:999px;background:var(--ui-card);color:var(--ui-text-sub);font-size:max(12px,0.90rem);font-weight:500;cursor:pointer}
 .check-options input:checked+span,.skill-attribute-options input:checked+span{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
 .check-options input:focus-visible+span,.skill-attribute-options input:focus-visible+span,.segmented-switch input:focus-visible+span{outline:2px solid var(--ui-heading);outline-offset:2px}
-/* 属性・レア: ゲームの印とチェック欄 */
-.check-options span.icon-chip{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px}
-.icon-chip::before{content:"";display:grid;place-items:center;width:18px;height:18px;border:2px solid var(--ui-border-strong);border-radius:5px;background:var(--ui-card);color:var(--ui-on-accent);font-size:13px;line-height:1}
-.check-options input:checked+.icon-chip::before{content:"✓";border-color:var(--ui-accent);background:var(--ui-accent)}
+/* 属性・レア: 絵だけのボタン。対戦の練習の縛り(.tp-attr)と同じ形 */
+.check-options span.icon-chip{display:grid;place-items:center;min-width:46px;min-height:max(40px,var(--ui-tap));padding:5px 8px;border-color:transparent;border-radius:var(--ui-radius);background:var(--ui-soft)}
+.check-options input:not(:checked)+.icon-chip:hover{background:var(--ui-accent-soft)}
+.check-options input:checked+.icon-chip{border-color:var(--ui-accent);background:var(--ui-accent);box-shadow:none}
 .icon-chip img{display:block;width:auto}
-.icon-chip:not(.rare-chip) img{width:34px;height:34px}
+.icon-chip:not(.rare-chip) img{width:28px;height:28px}
 .rare-chip img{height:22px}
 /* 含む/一致・降順/昇順 のスイッチ */
 .segmented-switch{display:grid;grid-template-columns:1fr 1fr;width:min(230px,100%);margin-bottom:10px;padding:3px;border-radius:999px;background:var(--ui-soft)}
@@ -397,3 +397,15 @@ body.pk-marquee-selecting,body.pk-marquee-selecting *{user-select:none}
 .asset-lb:focus-within b{outline:2px solid var(--ui-heading);outline-offset:1px}
 #page-assets .zk-grid{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}
 @media(min-width:641px){#page-assets .zk-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}}
+
+/* ===== 図鑑の「新キャラ」(my-chars.js。一覧と設定画面は絞り込みと同じ部品) ===== */
+.my-add{display:grid;place-items:center;color:var(--ui-muted);font-size:1.6rem;font-weight:400}
+.zk-card:hover .my-add{background:var(--ui-accent-soft)}
+.my-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.my-fields label{display:grid;gap:6px;min-width:0;color:var(--ui-text-sub);font-size:max(12px,.88rem);font-weight:500}
+.my-fields :is(input,textarea){width:100%;min-height:44px;padding:8px 11px;font-size:16px}
+.my-fields textarea{resize:vertical}
+.my-fields .my-wide{grid-column:1/-1}
+.my-skill{display:grid;justify-items:end;gap:8px}
+.my-skill label{width:100%}
+.my-fields input.my-left,.my-left .coop-styled-select-button{border-color:var(--ui-danger)}

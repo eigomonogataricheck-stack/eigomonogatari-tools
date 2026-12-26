@@ -60,9 +60,11 @@
   }
   const loadCalc = () => dataP || (dataP = (async () => {
     const get = async f => { const r = await fetch('deckpick/calc/' + f + '?v=' + VER); if (!r.ok) throw new Error('計算の部品を読めません(' + r.status + ')'); return r.json() };
-    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261224-dp17', 'deckpick-search.js?v=20261226-hy2'].map(f => loadScriptOnce(f))]);
+    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261226-my1', 'deckpick-search.js?v=20261226-ks2'].map(f => loadScriptOnce(f))]);
     DeckpickCalc.getStore = () => ({ ver: 1, events: [{ name: 'サイト', theme: S.theme, days: [{ cap: S.cap, sh: S.sh, matches: [] }] }], cur: { ev: 0, day: 0 }, own: OWN, opts: { self: S.self, pool: S.pool } });
-    ROSTER = c; BYID = new Map(c.map(r => [r.id, r])); ENV = e;
+    const mine = chars.filter(x => isMyChar(x.id));   // 図鑑の「新キャラ」で足したキャラも、同じ表に入れて計算する
+    if (mine.length) { for (const f of ['battle-models.js?v=20261121-ai8', 'battle-compat.js?v=20261121-ai8']) await loadScriptOnce(f); DeckpickCalc.extra = window.zukanToRoster({ characters: mine }); }
+    ROSTER = c.concat(DeckpickCalc.extra); BYID = new Map(ROSTER.map(r => [r.id, r])); ENV = e;
   })().catch(e => { dataP = null; throw e }));
 
   /* ---------- 見えていないキャラの推測(df_core.js と同じ) ---------- */
@@ -138,8 +140,10 @@
       team = crew([...BY.values()]);
       /* 候補を替える: 1〜2体を、ほかの候補のキャラ(7割)か使えるキャラ全体から、コストが収まってなるべく使い切る物に */
       const rnd = Dojo.random(Date.now() % 1e9), any = a => a[Math.floor(rnd() * a.length)], good = [...new Set(seeds.flat())], everyone = [...use].filter(id => BY.has(id));
+      const turn = id => BY.get(id).sk?.turn ?? 0, some = (a, b) => a.length ? a : b, slotOf = L => [0, 1, 2, 3, 4].map(k => { const c = L.filter(id => !can || can[k].has(id)); return some(c.filter(id => DeckpickSearch.fit(k, turn(id))), c) }), goodAt = slotOf(good), allAt = slotOf(everyone);   // fill = 流れから外れた枠を、その枠に合うスキルターンのキャラに替える(整えるときだけ使う。ふだんの change にも使うと点が下がり気味だった)
+      const fill = (o, ks) => { const d = o.slice(); ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = S.cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const L = rnd() < .7 ? some(goodAt[k], allAt[k]) : allAt[k], id = any(L), c = BY.get(id); if (!c || d.includes(id) || c.cost > left) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
       const change = o => { const d = o.slice(), a = Math.floor(rnd() * 5), ks = rnd() < .5 ? [a] : [a, (a + 1 + Math.floor(rnd() * 4)) % 5]; ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = S.cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const id = any(rnd() < .7 ? good : everyone), c = BY.get(id); if (d.includes(id) || c.cost > left || (can && !can[k].has(id))) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
-      const tabs = await DeckpickSearch.run({ games: dgOk, ...memoOf(), env: JSON.stringify(S.theme.slice().sort()), key: d => d.map(id => weak.has(id) ? id + '*' + OWN[id] : id).join(), seeds, ok, change, rnd, plan: L.plan, play: (J, full, tick) => { alive(); return team.play(J, full, tick) }, mine: d => d.map(id => weak.has(id) ? id + MINE : id), on: (n, p) => on(n > 1 ? p : AI + (1 - AI) * p, n) });
+      const tabs = await DeckpickSearch.run({ games: dgOk, ...memoOf(), env: JSON.stringify(S.theme.slice().sort()) + MyChars.mark(), key: d => d.map(id => weak.has(id) ? id + '*' + OWN[id] : isMyChar(id) ? id + '#' + MyChars.mark() : id).join(), seeds, ok, change, turn, fill, rnd, plan: L.plan, play: (J, full, tick) => { alive(); return team.play(J, full, tick) }, mine: d => d.map(id => weak.has(id) ? id + MINE : id), on: (n, p) => on(n > 1 ? p : AI + (1 - AI) * p, n) });
       if (!tabs.length) throw new Error('+0.1に届くデッキがありませんでした'); const out = { tabs: tabs.map(t => ({ name: t.k < dgOk.length ? SPEED[t.k] : '変わらない', rows: t.rows })) };
       alive(); show(out); say('run-status', '');
     } catch (e) { if (e.name !== 'AbortError') console.error(e); say('run-status', me.quiet ? '' : e.name === 'AbortError' ? '中止しました' : e.message || String(e)); } finally { if (busy === me) { DeckpickCalcCancel(); busy = null } if (me.quiet) ranKey = ''; lockUI(); if (!el('results').querySelector('.tp-deck')) el('results').replaceChildren(TP.empty(NO_RESULT)) }

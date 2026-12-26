@@ -12,8 +12,10 @@ function charAttrIndex(attr){
 }
 // 公式の画像URL(図鑑データや古い保存データ)は、サイト内のキャラ画像フォルダ chara/ に読み替える
 const charaUrl=u=>String(u??'').replace(/^https:\/\/(?:storage\.googleapis\.com\/)?englishstoryserver\.com\/(?:Icon\/Icon\/Icon|(Card\/Card))(\d+)\.png$/,(m,card,id)=>`chara/${card?'card':'icon'}/${id}.webp`);
+// 図鑑の「新キャラ」(my-chars.js)で足したキャラ。番号はこの範囲、絵は共通の1枚
+const MY_CHAR_FROM=900001,MY_CHAR_ICON='chara/ui/newchar.svg',isMyChar=id=>Number(id)>=MY_CHAR_FROM&&Number(id)<1e6;
 function charIconInfo(c,opts={}){
-  let d=c?.details||{},src=opts.src??c?.imageUrl??(c?.id!=null?`chara/icon/${c.id}.webp`:'');
+  let d=c?.details||{},src=opts.src??c?.imageUrl??(isMyChar(c?.id)?MY_CHAR_ICON:c?.id!=null?`chara/icon/${c.id}.webp`:'');
   let attr=opts.attr??d.attribute??c?.attrs??c?.attribute;
   let rare=opts.rare??d.rare??c?.rare??c?.r;
   let ix=charAttrIndex(attr),badge=CHAR_ICON_BADGE[String(rare??'').trim()]||'';

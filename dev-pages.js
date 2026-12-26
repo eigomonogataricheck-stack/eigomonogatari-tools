@@ -46,7 +46,7 @@ const HITO = () => [
       ['重みを8ビットにして軽くする', 'ずれが最大0.27。上位の差(約0.05)より大きい'],
       ['候補のデッキをさらに増やす', '−0.004で、伸びなし'],
       ['過去の点から次の10試合を当てる', 'うまくいっても +0.041 が上限']])),
-  card('デッキを選ぶ流れ', flow([['相性AI', '候補をたくさん出す'], ['操作AI(軽い版)', '戦わせて絞る'], ['1〜2体を替える', '良い候補から作る'], ['操作AI(強い版)', '戦わせて比べる'], ['もう一度戦わせる', '+0.1以上だけ出す']]) + text(
+  card('デッキを選ぶ流れ', flow([['相性AI', '候補をたくさん出す'], ['操作AI(軽い版)', '戦わせて絞る'], ['1〜2体を替える', '良い候補から作る'], ['操作AI(強い版)', '戦わせて比べる'], ['もう一度戦わせる', '枠の順番も整え、+0.1以上だけ出す']]) + text(
     '相手と味方は、読み取った新しい60試合です。自分の席だけを空け、候補のデッキを入れて戦わせます。',
     '環境は毎日変わるので、新しい4、8、12、16試合と全試合に分けて選びます。新しい試合だけを見ると変化に早く気づけますが、運にも左右されます。どちらが良いかは日によって違うため、分けて出しています。',
     '最後にもう一度、別の乱数で戦わせます。たくさんの中から一番を選ぶと、たまたま良かった物が残るからです。画面の点は、この測り直しの点だけです。')),
@@ -63,7 +63,7 @@ async function ai() {
   const box = document.getElementById('aiMount');
   box.innerHTML = `<div class="char-mode-tabs dv-tabs"><button type="button" class="active" aria-pressed="true">人間向け</button><button type="button" aria-pressed="false">AI向け</button></div><div>${HITO()}</div><div hidden><div class="dv-bar"><button type="button" class="reset-btn">.md を保存</button><button type="button" class="primary">全文をコピー</button></div><pre class="dv-doc" tabindex="0"></pre></div>`;
   const tabs = [...box.firstChild.children], [, hito, bun] = box.children, pre = bun.querySelector('pre'), [keep, copy] = bun.querySelectorAll('button');
-  const load = async () => { if (aiDoc) return; pre.textContent = '読み込み中'; const r = await fetch('dev/taisen-ai.md.txt?v=20261226-dv6').catch(() => null); if (!r || !r.ok) { pre.textContent = '読み込めませんでした'; return; } pre.textContent = aiDoc = await r.text(); };
+  const load = async () => { if (aiDoc) return; pre.textContent = '読み込み中'; const r = await fetch('dev/taisen-ai.md.txt?v=20261226-ks2').catch(() => null); if (!r || !r.ok) { pre.textContent = '読み込めませんでした'; return; } pre.textContent = aiDoc = await r.text(); };
   tabs.forEach((b, i) => b.onclick = () => { tabs.forEach((x, j) => { x.classList.toggle('active', i === j); x.setAttribute('aria-pressed', i === j); }); hito.hidden = i === 1; bun.hidden = i === 0; if (i) load(); });
   keep.onclick = async () => { await load(); if (aiDoc) save(new Blob([aiDoc], { type: 'text/markdown' }), '対戦AI_引き継ぎ.md'); };
   copy.onclick = async () => { await load(); if (!aiDoc) return; try { await navigator.clipboard.writeText(aiDoc); copy.textContent = 'コピーしました'; } catch { getSelection().selectAllChildren(pre); copy.textContent = document.execCommand('copy') ? 'コピーしました' : 'コピーできませんでした'; } setTimeout(() => { copy.textContent = '全文をコピー'; }, 2000); };

@@ -80,7 +80,7 @@
 
   async function makeCode(){
     const list=await characterList(),index=new Map();
-    list.forEach((c,i)=>{const key=JSON.stringify(c);if(!index.has(key))index.set(key,i)});
+    list.forEach((c,i)=>{if(isMyChar(c.id))return;const key=JSON.stringify(c);if(!index.has(key))index.set(key,i)});
     const storage={};
     for(const key of migrationKeys())storage[key]=mapJsonValue(localStorage.getItem(key),data=>packCharacters(data,index));
     const payload={format:FORMAT,version:VERSION,createdAt:new Date().toISOString(),storage};

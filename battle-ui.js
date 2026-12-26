@@ -30,7 +30,7 @@ const S = {
 };
 
 /* ---------- 画像 ---------- */
-function imgSrc(id) { return S.imgs.get(id) || `chara/icon/${id}.webp`; }
+function imgSrc(id) { return S.imgs.get(id) || (isMyChar(id) ? MY_CHAR_ICON : `chara/icon/${id}.webp`); }
 /* キャラ画像は正方形のアイコン。属性は枠の色(複数属性は点)で示す */
 function frameOf(attrs) {   // 枠の色の種類(2色は 右上=先の属性・左下=後の属性)
   const set = new Set(attrs || []), has = (x) => set.has(x);
@@ -81,6 +81,8 @@ function load() {
   try {
     const j = JSON.parse(localStorage.getItem("eigo2-battle") || "null");
     if (j && j.setup && !j.ver) for (const t of ["A", "B"]) for (const p of j.setup[t] || []) for (const c of p.deck || []) if (c) c.limit_break = true;   // 完凸を既定に(旧データの移行)
+    /* 図鑑の「新キャラ」で足したキャラ: 今の中身に直し、消した物は枠を空にする(そのときは試合の続きをやめる) */
+    if (j && j.setup) for (const t of ["A", "B"]) for (const p of j.setup[t] || []) p.deck = (p.deck || []).map((c) => { if (!c || !isMyChar(c.id)) return c; const now = BYID.has(c.id) ? { ...specOf(c.id), theme: !!c.theme } : null; if (JSON.stringify(now) !== JSON.stringify(c)) j.battle = false; return now; });
     if (j && j.setup) { S.setup = j.setup; for (const t of ["A", "B"]) for (const p of S.setup[t] || []) { p.cpu = false; for (const c of p.deck || []) if (c) c.limit_break = true; padDeck(p); } Object.assign(S.rules, j.rules || {}); Object.assign(S.auto, j.auto || {}); if (j.auto && !j.auto.cap) S.auto.cap = (BANDS.find((x) => x[0] === S.auto.band) || BANDS[2])[1]; S.view = j.view || 0; S.autoAns = j.autoAns || "random"; S.aiSkill = j.aiSkill3 || "v7";
       if (j.battle && startBattle()) {
         S.inputs = Array.isArray(j.inputs) ? j.inputs : []; try { replay(S.inputs.length); } catch (e) { startBattle(); }
@@ -616,7 +618,7 @@ function cardHTML(p) {
   else if (c) ct = `<div class="ct used">スキルなし</div>`;
   return `<article class="card ${p.ghost ? "ghost" : ""} ${me ? "me" : ""}" data-pid="${p.id}">
     <button class="pt ${ready ? "ready" : ""}" data-act="skilltoggle" data-pid="${p.id}" data-team="${p.team}" aria-pressed="${on}" ${cpu ? "disabled" : ""}
-      aria-label="${p.id} スキル切替。画像からはみ出して相手へドラッグで狙いを指定" title="${p.id}　クリック:スキル切替 / はみ出して相手へドラッグ:狙い指定">${pic}<span class="left" aria-hidden="true">あと${left}${!det && on && d.order != null ? `<b>${"①②③④⑤"[d.order - 1] || ""}</b>` : ""}</span>${badge}</button>
+      aria-label="${p.id} スキル切替。画像からはみ出して相手へドラッグで狙いを指定" title="${p.id}　クリック:スキル切替 / はみ出して相手へドラッグ:狙い指定">${pic}<span class="left" aria-hidden="true">あと${left}</span>${badge}</button>
     ${c ? hpBarHTML(c.hp, c.max_hp) : `<div class="hp"><i></i><b></b></div>`}
     ${!det ? (cpu || foe ? "" : `<button class="cb at ${d.rank == null ? "unset" : "set"}" data-act="ans" data-pid="${p.id}" aria-label="${p.id} 解答" aria-pressed="${d.rank != null}">${d.rank == null ? "解答" : `解答 ${d.rank}`}</button>`) : `<button class="cb fxb" data-act="fx" data-pid="${p.id}" aria-label="${p.id} 付与されている効果">効果${fxCount(p)}</button>
     ${foe ? "" : `<button class="cb sk ${d.order == null ? "unset" : "set"}" data-act="srank" data-pid="${p.id}" ${cpu || !ready ? "disabled" : ""} aria-label="${p.id} スキルを使う順番:${rk(d.order)}" title="スキルを使う順番。タップするたびに 1番目→2番目→…→未設定(スキルを使えるキャラだけ)">${d.order == null ? "スキル順 ―" : `スキル ${d.order}番目`}</button>
@@ -649,6 +651,8 @@ function renderBattle() {
 
 /* 狙いの矢印とドラッグ */
 let drag = null;
+/* 狙える相手か。幽霊は攻撃する側にはなるが、狙われない(エンジンの _fronts と同じ) */
+const canAim = (pid) => { const p = S.battle?.players[pid]; return !!p && !p.ghost; };
 function ptCenter(pid) { const el = document.querySelector(`#board .pt[data-pid="${pid}"]`), bd = $("#board"); if (!el || !bd) return null; const r = el.getBoundingClientRect(), q = bd.getBoundingClientRect(); return { x: r.left + r.width / 2 - q.left, y: r.top + r.height / 2 - q.top, r: r.width / 2 }; }
 function drawTargets() {
   fxPlace();
@@ -660,7 +664,7 @@ function drawTargets() {
   /* 味方も敵も同じ形。少し左右にずらして、狙い合っても重ならないようにする */
   const aim = (a, b, t) => { const s = t === near ? 1 : -1; return wedge({ x: a.x - s * a.r * .2, y: a.y - s * a.r }, { x: b.x - s * b.r * .2, y: b.y + s * b.r }, a.r * .16, t); };
   let h = "", foes = "";
-  if (S.battle) for (const p of S.battle.all_players) { const t = draft[p.id]?.target; if (!t || p.ghost) continue; const a = ptCenter(p.id), b = ptCenter(t); if (!a || !b) continue;
+  if (S.battle) for (const p of S.battle.all_players) { const t = draft[p.id]?.target; if (!t || (!S.anim && !canAim(t))) continue; const a = ptCenter(p.id), b = ptCenter(t); if (!a || !b) continue;
     if (S.anim && S.animDone?.has(p.id)) continue;
     if (p.team === near) h += aim(a, b, p.team); else foes += aim(a, b, p.team); }
   h += foes;
@@ -685,13 +689,14 @@ document.addEventListener("pointermove", (e) => {
   const d = drag; if (!d || d.pointerId !== e.pointerId) return; d.x = e.clientX; d.y = e.clientY;
   if (!d.active) { const r = d.el.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { d.active = true; d.el.classList.add("dragging"); } }
   if (d.active) { e.preventDefault(); document.querySelectorAll(".pt.drop").forEach((x) => x.classList.remove("drop"));
-    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(".pt"); if (hit && hit.dataset.team !== d.team) hit.classList.add("drop"); drawTargets(); }
+    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(".pt"); if (hit && hit.dataset.team !== d.team && canAim(hit.dataset.pid)) hit.classList.add("drop"); drawTargets(); }
 }, { passive: false });
 document.addEventListener("pointerup", (e) => {
   const d = drag; if (!d || d.pointerId !== e.pointerId) return;
   const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(".pt"), pid = d.pid, was = d.active;
   cancelDrag();
-  if (was) { if (hit && hit.dataset.team !== d.team) { S.draft[pid].target = hit.dataset.pid; toast(`${pid} → ${hit.dataset.pid} を狙います`); }
+  if (was) { if (hit && hit.dataset.team !== d.team && !canAim(hit.dataset.pid)) toast("幽霊は狙えません");
+    else if (hit && hit.dataset.team !== d.team) { S.draft[pid].target = hit.dataset.pid; toast(`${pid} → ${hit.dataset.pid} を狙います`); }
     else if (!hit || hit.dataset.pid === pid) { S.draft[pid].target = ""; toast(`${pid} の狙いを自動に戻しました`); } render(); }
   else { toggleSkill(pid); render(); }
 });

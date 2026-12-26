@@ -22,12 +22,29 @@
       const r = await fetch(at(FILE[rel] || rel.split("/").pop())); if (!r.ok) throw new Error(`計算の部品を読めません(${r.status})`);
       out["/v/" + rel] = rel.endsWith(".bin") ? await r.arrayBuffer() : await r.text();
     }));
+    if (DeckpickCalc.extra.length) addChars(out);
     const model = await loadModel();
     out["/v/model.onnx"] = `onnx ${model.byteLength}`;   // 貯めの鍵の目印だけ(本体は係が持つ)
     out["/v/policy_fix18.txt"] = "rsim_wasm w31 20261224";
     out["/v/tools/rsim_op/Cargo.toml"] = "browser";
     return out;
   })().catch((e) => { filesP = null; throw e; }));
+  /* 図鑑の「新キャラ」(DeckpickCalc.extra = zukanToRoster の形)を、キャラの表の後ろに足す。
+     数値の並び(chars_vec.bin)は battle-compat.js の CompatAI が同じ式で作る(元の表との差は 0.000004 以下)。
+     貯めの鍵はファイルの大きさで決まるので、中身が変わったら使い回さないように、名簿の後ろの空白の数を中身で変える */
+  function addChars(out) {
+    const V = "/v/compat/vec_k16.chars", L = DeckpickCalc.extra, M = JSON.parse(out[V + ".json"]), feat = JSON.parse(out["/v/compat/roster_feat.json"]), ros = JSON.parse(out["/v/compat/roster.json"]);
+    if (CompatAI.tag !== M.tag) throw new Error("相性AIの版が違います");
+    const more = new Float32Array(L.length * 10 * (1 + 5 * M.k)); let at = 0, sum = 7;
+    for (const r of L) {
+      for (const s of CompatAI.vecs(r, false)) for (const v of s) { more.set(v, at); at += v.length; }
+      M.chars.push({ id: r.id, n: r.n, cost: r.cost, leg: r.r === "伝", attrs: r.attrs });
+      feat.push({ id: r.id, n: r.n, cost: r.cost, r: r.r, attrs: r.attrs, feat: [...CompatAI.featOf(r, false)] }); ros.push(r);
+    }
+    M.n = M.chars.length; for (const x of JSON.stringify(L)) sum = (sum * 31 + x.codePointAt(0)) % 4093;
+    const old = new Uint8Array(out[V + ".bin"]), all = new Uint8Array(old.length + more.byteLength); all.set(old); all.set(new Uint8Array(more.buffer), old.length);
+    out[V + ".json"] = JSON.stringify(M); out[V + ".bin"] = all.buffer; out["/v/compat/roster_feat.json"] = JSON.stringify(feat); out["/v/compat/roster.json"] = JSON.stringify(ros) + " ".repeat(sum);
+  }
   const loadModel = () => modelP || (modelP = fetch(new URL(`deckpick-model.bin?v=${VER}`, document.baseURI)).then((r) => { if (!r.ok) throw new Error(`相性AIを読めません(${r.status})`); return r.arrayBuffer(); }).catch((e) => { modelP = null; throw e; }));
 
   /* ---------- 係(使い回す) ---------- */
@@ -153,5 +170,5 @@
   }
   /** 先に読み込みと係の起動を済ませる(画面を開いた時など) */
   const warm = () => Promise.all([loadFiles(), pool("score"), pool("sim"), db()]);
-  window.DeckpickCalc = { fetch: localFetch, warm, test, getStore: null, hc: HC, _H: H, _D: D };
+  window.DeckpickCalc = { fetch: localFetch, warm, test, getStore: null, extra: [], hc: HC, _H: H, _D: D };
 })();

@@ -5,17 +5,20 @@ window.initDojo = function () {
   'use strict';
   const TP = window.ToolParts, h = TP.h, DJ = window.Dojo, el = (id) => document.getElementById('dj-' + id), VER = '20261226-hy3', KEY = 'eigoDojo';
   const ROSTER = window.zukanToRoster({ characters: chars }), BY = new Map(ROSTER.map((r) => [r.id, r])), CH = new Map(chars.map((c) => [c.details?.id ?? c.id, c]));
-  const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9], NG = 200, NR = 200, R0 = 5, NEED = 60, S1 = 75, S2 = 180, SAME = 0.2;   // NG = 採点の試合数、NR = デッキ作りの1回の試合数、NEED = 1試合ぶんのデッキ作りに要る回数、S1・S2 = 1試合目の前・試合と試合の間にかける秒数の上限(それでも R0 回はする)。試合中も少ない係で計算を進め、NEED に届かなかった分を試合の合間に続ける。変更の良し悪しは、平均ランク点の差が SAME より大きいときだけ言う
+  const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9], NG = 200, NR = 200, R0 = 5, NEED = 60, S1 = 75, S2 = 180, SAME = 0.2, SEE = [[5, '速い'], [10, 'ふつう'], [16, '遅い']], KEEPS = 16;   // SEE = 環境の変わる速さ = 次のデッキを作るときに見る新しい試合の数、KEEPS = 覚えておく試合の数、NG = 採点の試合数、NR = デッキ作りの1回の試合数、NEED = 1試合ぶんのデッキ作りに要る回数、S1・S2 = 1試合目の前・試合と試合の間にかける秒数の上限(それでも R0 回はする)。試合中も少ない係で計算を進め、NEED に届かなかった分を試合の合間に続ける。変更の良し悪しは、平均ランク点の差が SAME より大きいときだけ言う
   const PIC = { 全: 7, 火: 1, 水: 2, 風: 3, 火水: 4, 水風: 5, 火風: 6 }, RANK = { 2: '完全勝利', 1: '勝利', 0: '引き分け', '-1': '敗北', '-2': '完全敗北' };
-  const NEW = () => ({ si: 0, cap: 350, mine: [null, null, null, null, null], fix: {}, last: null, cur: null, pool: null, job: null, grade: null, seed: (Math.random() * 1e9) | 0 });
-  /* mine = 自分のデッキ、fix = 手で決めた席(その1試合だけ)、last = 前の試合 {n, decks, was(その前の10デッキ), point, turns}、cur = 次の試合の10デッキ、pool = 作ったデッキの強い順 [[ids, 良さ]…]、job = 採点の頼み、grade = 採点の結果、know = 学んだ「性能の数字 → 強さ」(条件を替えても使う) */
+  const NEW = () => ({ si: 0, cap: 350, mine: [null, null, null, null, null], fix: {}, last: null, hist: [], see: 10, cur: null, pool: null, job: null, grade: null, seed: (Math.random() * 1e9) | 0 });
+  /* mine = 自分のデッキ、fix = 手で決めた席(その1試合だけ)、last = 前の試合 {n, decks, was(その前の10デッキ), point, turns}、hist = 新しい試合の10デッキ(古い順に KEEPS 試合まで)、see = 環境の変わる速さ、cur = 次の試合の10デッキ、pool = 作ったデッキの強い順 [[ids, 良さ]…]、job = 採点の頼み、grade = 採点の結果、know = 学んだ「性能の数字 → 強さ」(条件を替えても使う) */
   let D = NEW(), show, playing = false, sel = null, msg = '';
   const known = (d) => Array.isArray(d) && d.length === 5 && d.every((id) => id == null || BY.has(id)), all10 = (a) => Array.isArray(a) && a.length === 10 && a.every(known);
   try {
     const j = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (j) D = j.cap ? { ...D, ...j } : { ...D, si: j.si || 0, cap: (DJ.BANDS[j.bi] || DJ.BANDS[2])[1], mine: j.mine };   // 一覧のデッキを使っていた前の版の記録は、自分のデッキと条件だけ引き継ぐ
   } catch {}
+  if (Array.isArray(D.mine)) D.mine = D.mine.map((id) => (BY.has(id) ? id : null));   // 図鑑から消えたキャラの枠は空にする
   if (!known(D.mine) || !Object.values(D.fix).every(known) || (D.last && !all10(D.last.decks)) || (D.cur && !all10(D.cur)) || (D.cur && !D.pool) || (D.pool && !D.pool.every((x) => known(x[0])))) D = { ...NEW(), si: D.si, cap: D.cap, mine: known(D.mine) ? D.mine : NEW().mine };
+  if (!SEE.some(([n]) => n === D.see)) D.see = 10;
+  if (!Array.isArray(D.hist) || !D.hist.every(all10) || (D.last && !D.hist.length)) D.hist = D.last ? [D.last.was, D.last.decks].filter(all10) : [];   // 前の版の記録には無い
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} };
   const cap = () => D.cap, allow = () => DJ.SH[D.si][1], full = (d) => d.every((x) => x != null), cost = (d) => DJ.cost(d, BY);
   const okAttr = (id) => !allow() || BY.get(id).attrs.some((a) => allow().includes(a));
@@ -27,10 +30,18 @@ window.initDojo = function () {
   function setCond(k, v) {
     if (D[k] === v) return;
     if (D.last && !confirm('今の練習を終わりにして、1試合目から始めますか？')) return draw();
-    clear(); D = { ...NEW(), si: D.si, cap: D.cap, mine: D.mine, know: D.know, [k]: v }; soon();
+    clear(); D = { ...NEW(), si: D.si, cap: D.cap, mine: D.mine, know: D.know, see: D.see, [k]: v }; soon();
     D.mine = D.mine.map((id) => (id != null && okAttr(id) ? id : null)); save(); draw();
   }
+  /* 環境の変わる速さ。見る試合が変わるときだけ、次の試合のデッキを作り直す(試合中は、残りの計算から新しい方を使う) */
+  function setSee(n) {
+    if (D.see === n) return;
+    const redo = D.last && !playing && Math.min(D.see, D.hist.length) !== Math.min(n, D.hist.length); D.see = n;
+    if (redo) { clear(); gen.n = 0; D.cur = null; soon(); } save(); draw();
+  }
   function drawCond() {
+    if (!el('see').firstChild) el('see').append(...SEE.map(([n, t]) => h('button', { type: 'button', 'data-see': n, onclick: () => setSee(n) }, t)));
+    for (const b of el('see').children) { const on = +b.dataset.see === D.see; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
     el('sh').replaceChildren(...DJ.SH.map(([n], i) => h('button', { type: 'button', class: 'reset-btn tp-attr', 'aria-label': n === '全' ? '縛りなし' : [...n].join('と'), 'aria-pressed': String(D.si === i), disabled: playing, onclick: () => setCond('si', i) }, h('img', { src: `chara/ui/attr${PIC[n]}.png`, alt: '', width: 28, height: 28 }))));
     if (!el('cap').contains(document.activeElement)) el('cap').innerHTML = capInputHTML(D.cap);
     for (const x of el('cap').querySelectorAll('input')) x.disabled = playing;
@@ -95,7 +106,7 @@ window.initDojo = function () {
     playing = { decks, job }; page('dojo');
     const ok = battlePlay.start({ setup: DJ.setup(decks, BY), shibari: DJ.SH[D.si][0], band: DJ.BANDS[DJ.bandOf(D.cap)][0], cap: D.cap, mine: 'A1', seed: (D.seed % 100000) + 1,
       onDone(r) {
-        playing = false; D.last = { n: (L?.n || 0) + 1, decks, was: L?.decks || null, point: r.point, turns: r.turns };
+        playing = false; D.last = { n: (L?.n || 0) + 1, decks, was: L?.decks || null, point: r.point, turns: r.turns }; D.hist = [...D.hist, decks].slice(-KEEPS);
         D.job = job; D.grade = job?.out || null; D.fix = {}; D.seed = (D.seed * 7 + 13) % 1e9; D.cur = null; save(); wake(); prep(); draw(); show('deck'); window.scrollTo(0, 0);
       },
       onQuit() { playing = false; wake(); draw(); show('deck'); } });
@@ -109,13 +120,13 @@ window.initDojo = function () {
   let later = 0; const soon = () => { clearTimeout(later); later = setTimeout(prep, 600); };
   /* 学ぶ係(dojo-grow-worker.js)に頼んで、答えを待つ */
   const ask = (q) => new Promise((yes, no) => { const w = gen.w; w.onmessage = ({ data: r }) => (r.err ? no(new Error(r.err)) : yes(r)); w.onerror = () => no(new Error('計算の係が動きません')); w.postMessage(q); });
-  /* 図鑑の性能からその場でデッキを組む → 混ぜて戦わせて学ぶ → 強い物を残して作り替える、を go(回数) が真の間くり返す。near = 今の試合の10デッキ(3割の席をこれにして、今の相手に強い物を選ぶ) */
+  /* 図鑑の性能からその場でデッキを組む → 混ぜて戦わせて学ぶ → 強い物を残して作り替える、を go(回数) が真の間くり返す。near = この練習の新しい試合の10デッキ(D.see 試合まで)。3割の席を、その中のどれかの試合の同じ席のデッキにして、その環境に強い物を選ぶ */
   async function grow(go, near, rnd) {
     const id = gen.id, any = (L) => L[Math.floor(rnd() * L.length)], many = (k, f) => Array.from({ length: k }, f), take = (r) => { gen.P = r.P; if (r.best.length) gen.best = r.best; if (r.know) D.know = r.know; };
     if (!gen.w) { gen.w = new Worker('dojo-grow-worker.js?v=' + VER); const r = await ask({ start: { roster: ROSTER, si: D.si, cap: D.cap, seed: D.seed + 3, first: D.pool ? D.pool.map((x) => x[0]) : null, know: D.know || null } }); if (id !== gen.id) return false; take(r); }
     if (gen.P.length < 10) throw new Error('この条件で組めるデッキがありません');
     while (go()) {
-      const g = many(NR, () => many(10, (_, p) => (near() && rnd() < 0.3 ? near()[p] : any(gen.P)))), res = await new Promise((ok) => { if (!put('grow', g.map((d) => [d, Math.floor(rnd() * 1e9)]), ok, true)) ok(null); });
+      const N = near(), g = many(NR, () => many(10, (_, p) => (N.length && rnd() < 0.3 ? any(N)[p] : any(gen.P)))), res = await new Promise((ok) => { if (!put('grow', g.map((d) => [d, Math.floor(rnd() * 1e9)]), ok, true)) ok(null); });
       if (id !== gen.id) return false; if (!res) throw new Error('計算の係が動きません');
       const r = await ask({ feed: g.map((d, k) => [d, res[k]]) }); if (id !== gen.id) return false; take(r); gen.n++;
     }
@@ -128,10 +139,10 @@ window.initDojo = function () {
   }
   const mates = (all, p) => (p < 5 ? all.slice(0, 5) : all.slice(5)).filter((d, i) => d && i !== p % 5);
   /* 次の試合の9人のデッキを作る。1試合目の前は条件が決まったとき、2試合目からは前の試合の最中に始める。試合中は採点とデッキ作りだけ進め、終わったら足りない分を続けてから組み替える。
-     2試合目からは、学んだ物を引き継ぎ、前の試合の相手に強い物を選ぶ。負けた人ほどデッキを変える */
+     2試合目からは、学んだ物を引き継ぎ、新しい試合の相手に強い物を選ぶ。負けた人ほどデッキを変える */
   async function prep() {
     if ((D.cur && !playing) || gen.busy) return;
-    const id = ++gen.id, rnd = DJ.random(D.seed + 3), near = () => (playing ? playing.decks : D.last?.decks); if (!D.last && !playing) { quitGrow(); gen.n = 0; } gen.busy = true; gen.err = false; if (!playing) drawDeck();
+    const id = ++gen.id, rnd = DJ.random(D.seed + 3), near = () => (playing ? [...D.hist, playing.decks] : D.hist).slice(-D.see); if (!D.last && !playing) { quitGrow(); gen.n = 0; } gen.busy = true; gen.err = false; if (!playing) drawDeck();
     try {
       const job = playing ? playing.job : D.job && !D.grade ? D.job : null; if (job && !job.out) { await grade(job); if (id !== gen.id) return; }
       let t0 = 0; const more = () => { if (playing) return gen.n < NEED; t0 = t0 || Date.now(); return gen.n < R0 || (gen.n < NEED && Date.now() - t0 < (D.last ? S2 : S1) * 1000); };
