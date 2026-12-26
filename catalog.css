@@ -56,6 +56,9 @@
 /* ===== キャラのカード一覧 ===== */
 .zk-grid{display:grid;grid-template-columns:repeat(auto-fill,78px);align-items:start;gap:10px}
 .zk-card{display:grid;grid-template-rows:64px 36px;width:78px;height:112px;margin:0;padding:4px;overflow:hidden;border:0;background:transparent;text-align:center;cursor:pointer}
+/* 長押しでキャラの情報を出すので、文字の選択と画像の保存の窓は出さない */
+:is(.zk-card,.asset-pic){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:is(.zk-card,.asset-pic) img{-webkit-user-drag:none;pointer-events:none}
 .zk-card .char-icon-frame{width:64px;height:64px;margin:auto}
 .zk-card .char-icon-frame:not(.has-frame){border:2px solid var(--ui-border);border-radius:0;background:var(--ui-soft)}
 .zk-card small{display:-webkit-box;height:36px;margin-top:4px;overflow:hidden;color:var(--ui-text);font-size:max(12px,0.84rem);line-height:1.15;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
@@ -253,27 +256,6 @@
 .pk-slot.gap{margin-left:10px}
 .pk-slot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ui-card),0 0 0 4px var(--ui-heading)}
 .picker-top-tags{display:grid;gap:6px;min-width:0}
-/* 縦タブ(仮想対戦のキャラ選択): 分類などのタグを左に縦並びにし、右の上にデッキ、その下に一覧を置く */
-.picker-side .picker-modal{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
-.picker-side .picker-fixed,.picker-side .picker-top{display:contents}
-.picker-side .picker-title-row{grid-column:1/-1;padding:8px 12px;border-bottom:1px solid var(--ui-line)}
-.picker-side .picker-top-tags{grid-column:1;grid-row:2/4;align-content:start;gap:8px;padding:8px;overflow-y:auto;border-right:1px solid var(--ui-line);background:var(--ui-soft)}
-.picker-side .pk-deck{grid-column:2;grid-row:2;padding:8px 12px 4px}
-.picker-side .picker-layout{grid-column:2;grid-row:3}
-.picker-side .picker-top-tags .char-mode-tabs{display:flex;flex-direction:column;gap:2px;width:100%;margin:0;padding:0;border-radius:0;background:transparent}
-.picker-side .picker-top-tags .char-mode-tabs button{padding:6px 8px;white-space:normal}
-.picker-side .char-category-bars{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
-.picker-side .char-large-tabs,.picker-side .char-middle-chips,.picker-side .char-small-chips{flex-direction:column;width:100%;overflow:visible}
-.picker-side .char-large-tabs button,.picker-side .char-middle-chips button,.picker-side .char-small-chips button{width:100%;min-width:0;padding:6px 8px;text-align:left;white-space:normal}
-.picker-side .char-middle-chips .char-all-categories{position:static;box-shadow:none}
-.picker-side .char-small-chips{padding:8px 0 0}
-@media(max-width:700px){
- .picker-side .picker-modal{grid-template-columns:104px minmax(0,1fr)}
- .picker-side .pk-deck{grid-column:1/-1;padding:6px 8px 4px;border-bottom:1px solid var(--ui-line)}
- .picker-side .picker-top-tags{grid-row:3}
- .picker-side .picker-layout{grid-row:3}
- .picker-side .picker-title-row{padding:6px 8px}
-}
 .picker-title-row{display:flex;align-items:center;justify-content:space-between;min-height:28px}
 .picker-title-row #pickerClear{margin:0 8px 0 auto}
 .picker-title-row h2{margin:0;color:var(--ui-heading);font-size:1rem;font-weight:500}
@@ -331,18 +313,6 @@
 #detailActions [data-role]{border:1px solid var(--ui-accent);background:var(--ui-accent);color:var(--ui-on-accent)}
 #detailActions [data-role]:hover{border-color:var(--ui-accent-hover);background:var(--ui-accent-hover)}
 .detail-nav{width:48px;height:72px;margin:0;padding:0;border:0;border-radius:12px;background:var(--ui-card);color:var(--ui-text);font-size:2.3rem;line-height:1}
-/* PCの図鑑とキャラ選択: 詳細を右に出したままにして、一覧から次々に見比べる(.docked は catalog.js の openDetail が付ける) */
-@media(min-width:1200px){
- .detail-overlay.docked:not([hidden]){inset:calc(var(--topbar-h) + 16px) 16px 16px auto;display:block;width:460px;padding:0;background:none}
- .docked .detail-nav{display:none}
- .docked .detail-modal{width:100%;height:100%;max-height:none;padding:26px 20px 20px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-card);box-shadow:var(--ui-shadow-card)}
- .docked .detail-modal::before{height:6px;border-radius:var(--ui-radius-card) var(--ui-radius-card) 0 0}
- .docked .detail-head .detail-portrait{width:140px}
- body:has(#detail.docked:not([hidden])) #page-zukan{margin-right:468px}
- #picker{padding-right:492px}
- .docked #detailActions{display:none}
- body:has(#detail.docked:not([hidden])) .zk-card.is-open .char-icon-frame{outline:2px solid var(--ui-heading);outline-offset:1px}
-}
 @media(max-width:800px){
  #detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,auto) 48px;align-content:center;gap:10px 12px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
  .detail-modal{grid-column:1/-1;grid-row:1;justify-self:center;width:min(100%,540px);max-height:calc(100dvh - 94px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:18px 14px;border-radius:18px}

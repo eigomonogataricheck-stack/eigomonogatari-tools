@@ -248,7 +248,7 @@ picker.addEventListener('pointerdown', e => {
   e.stopPropagation(); /* 共通のドラッグ&ドロップは使わない */
   if (e.button !== 0) return;
   drag = { card, on: !card.classList.contains('cm-sel'), x: e.clientX, y: e.clientY, active: false, moved: false, touch: e.pointerType !== 'mouse' };
-  if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.moved) startDrag(); }, 350);
+  if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.moved) drag.armed = true; }, 350); /* ここから動かすと範囲、動かさずに離すとキャラの情報(catalog.js) */
 }, true);
 function dragOver(x, y) {
   const box = drag.card.closest('.picker-content'), r = box.getBoundingClientRect(), edge = 70;
@@ -265,12 +265,12 @@ function dragOver(x, y) {
 addEventListener('pointermove', e => {
   if (!drag) return;
   if (!drag.active && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
-    if (drag.touch) { drag.moved = true; clearTimeout(drag.timer); return; } /* 長押し前の指の動きはスクロール */
+    if (drag.touch && !drag.armed) { drag.moved = true; clearTimeout(drag.timer); return; } /* 長押し前の指の動きはスクロール */
     startDrag();
   }
   if (drag.active) dragOver(e.clientX, e.clientY);
 });
-picker.addEventListener('touchmove', e => { if (drag?.active) e.preventDefault(); }, { passive: false });
+picker.addEventListener('touchmove', e => { if (drag?.active || drag?.armed) e.preventDefault(); }, { passive: false });
 let swallow = false;
 const endDrag = () => {
   if (!drag) return;
@@ -297,7 +297,6 @@ picker.addEventListener('click', e => {
 
 function openMultiPicker(cb, title, keep) {
   openBattlePicker(cb, title, keep);
-  picker.classList.remove('picker-side');
   $('pickerDeck').hidden = true;
 }
 function addMany(side) {

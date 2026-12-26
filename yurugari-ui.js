@@ -57,7 +57,6 @@ function startYurugari(YK, siteChars) {
     openMultiPicker({
       title,
       confirmLabel: 'このキャラで決定',
-      tabsTop: true,
       initialChars: ids.map((id) => siteById.get(id)).filter(Boolean),
       onConfirm: (list) => onIds([...new Set(list.map(idOf).filter((id) => id != null))]),
     });

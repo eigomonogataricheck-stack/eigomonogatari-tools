@@ -46,7 +46,7 @@ window.CharaAssets = (function () {
   function assetCard(c) {
     const id = c.id, n = maxOf(c), box = document.createElement('div'), pic = document.createElement('button');
     box.className = 'asset-card'; box.dataset.asset = id;
-    pic.type = 'button'; pic.className = 'asset-pic'; pic.title = c.name || ''; pic.setAttribute('aria-label', `${c.name}を持っている`); pic.append(createCharIcon(c, { lazy: true, decorative: true }));
+    pic.type = 'button'; pic.className = 'asset-pic'; pic.dataset.charIndex = chars.indexOf(c); pic.title = c.name || ''; pic.setAttribute('aria-label', `${c.name}を持っている`); pic.append(createCharIcon(c, { lazy: true, decorative: true }));
     pic.onclick = () => { set(id, own.has(id) ? null : undefined); sync(box) };
     box.append(pic);
     if (n) {

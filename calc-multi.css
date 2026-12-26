@@ -59,6 +59,4 @@
 .cm-pickbar [data-done]{flex:0 0 auto;white-space:nowrap}
 .zk-card.cm-sel{position:relative;border-radius:var(--ui-radius);background:var(--ui-accent-soft);box-shadow:inset 0 0 0 3px var(--ui-vermilion)}
 .zk-card.cm-sel::after{content:"✓";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--ui-vermilion);color:var(--ui-on-accent);font-size:13px;line-height:20px}
-.zk-card[aria-pressed]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.zk-card[aria-pressed] img{-webkit-user-drag:none;pointer-events:none}
 .cm-save{width:100%;min-height:44px;margin:12px 0 0}

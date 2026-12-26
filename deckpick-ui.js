@@ -288,7 +288,7 @@ last = o; last.tabs = o.tabs.map(t => ({ name: t.name, decks: t.rows.map(d => ({
     el('ev-new').addEventListener('click', make); el('ev-next').addEventListener('click', settle);
     el('ev-del').addEventListener('click', () => { if (!confirm(`「${event().name}」を、日程と試合もいっしょに削除しますか?`)) return; if (event().src) S.gone.push(event().src); S.events.splice(S.ev, 1); S.ev = Math.max(0, S.ev - 1); changed() });
     el('day-new').addEventListener('click', () => { const E = event(); E.days.push(newDay({ sh: S.sh, cap: S.cap, theme: day().theme && [...day().theme] })); E.day = E.days.length - 1; edited() });
-    el('theme-pick').addEventListener('click', () => openMultiPicker({ title: '補正キャラを選ぶ', tabsTop: true, confirmLabel: 'このキャラで決定', initialChars: S.theme.map(id => CH.get(id)), onConfirm(l) { S.theme = [...new Set(l.map(c => c.id))].filter(id => CH.has(id)); edited() } }));
+    el('theme-pick').addEventListener('click', () => openMultiPicker({ title: '補正キャラを選ぶ', confirmLabel: 'このキャラで決定', initialChars: S.theme.map(id => CH.get(id)), onConfirm(l) { S.theme = [...new Set(l.map(c => c.id))].filter(id => CH.has(id)); edited() } }));
   }
 
   const edited = () => { if (event().src) event().mine = true; changed() };   // 人が直したイベントは、告知が後で変わっても上書きしない

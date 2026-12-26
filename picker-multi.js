@@ -129,7 +129,7 @@ function bindMultiPickerMarquee(){
  document.addEventListener('pointercancel',()=>endMarquee({}));
  content.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false}},true);
 }
-function openMultiPicker({title='計算するキャラを選択',confirmLabel='このキャラで計算開始',initialChars=[],tabsTop=false,onConfirm,onCancel}={}){
+function openMultiPicker({title='計算するキャラを選択',confirmLabel='このキャラで計算開始',initialChars=[],onConfirm,onCancel}={}){
  battlePickHook=null;battlePickKeep=false;
  if(typeof coopPickerTarget!=='undefined')coopPickerTarget=null;
  if($('pickerEnemySection'))$('pickerEnemySection').hidden=true;
@@ -138,7 +138,7 @@ function openMultiPicker({title='計算するキャラを選択',confirmLabel='�
  pickerMultiMode={selected,confirmLabel,onConfirm,onCancel};
  pickerRole=null;pickerPurpose='character';
  $('pickerDeck').hidden=false;
- $('picker').classList.toggle('picker-side',!tabsTop);$('picker').classList.add('picker-multi');
+ $('picker').classList.add('picker-multi');
  $('pickerTitle').textContent=title;
  $('pickerSearch').value='';
  ensurePickerTools();bindMultiPickerMarquee();
