@@ -67,7 +67,7 @@ function openDeckpick(){
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('deckpick-news.js?v=20261223-nw1');
   await loadScriptOnce('deckpick-board.js?v=20261226-ks1');
-  await loadScriptOnce('deckpick-ui.js?v=20261226-np1');
+  await loadScriptOnce('deckpick-ui.js?v=20261226-tb1');
   window.initDeckpick();
   note.hidden=true;$('dp-app').hidden=false;
  })().catch(e=>{console.error(e);deckpickLoading=null;note.textContent='対戦のデッキ選びを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
@@ -99,9 +99,9 @@ function openDojo(){
   openBattle();await battleLoading;
   if(!window.battlePlay)throw new Error('仮想対戦を読み込めませんでした');
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
-  await loadScriptOnce('dojo-kumu.js?v=20261225-dg30');
+  await loadScriptOnce('dojo-kumu.js?v=20261226-tn1');
   await loadScriptOnce('dojo-engine.js?v=20261225-kz3');
-  await loadScriptOnce('dojo-ui.js?v=20261226-od1');
+  await loadScriptOnce('dojo-ui.js?v=20261226-tn1');
   note.hidden=true;$('dj-app').hidden=false;
   window.initDojo();
  })().catch(e=>{console.error(e);dojoLoading=null;note.hidden=false;$('dj-app').hidden=true;note.textContent='練習を読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});

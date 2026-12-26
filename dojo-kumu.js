@@ -63,13 +63,26 @@
     const K = { P: [], best: [], round: 0, cost, know: () => (K.round ? Array.from({ length: NF }, (_, i) => +(was.get("f" + i) || 0).toFixed(4)) : null),
       /* games = [[10デッキ, A側の点]…]。学んで、強い20個を残し、1〜2体替えた物と新しい物を足す */
       feed(games) {
-        G.push(...games); if (G.length > 6000) G.splice(0, G.length - 6000); const of = fit(K.P), L = K.P.map((d) => [d, +of(d).toFixed(3)]).sort((a, b) => b[1] - a[1]), n = new Map(), keep = [];
-        for (const e of L) if (keep.length < 20 && e[0].every((id) => (n.get(id) || 0) < 12)) { keep.push(e); for (const id of e[0]) n.set(id, (n.get(id) || 0) + 1); }   // 同じキャラばかりにしない
+        G.push(...games); if (G.length > 6000) G.splice(0, G.length - 6000); const of = fit(K.P), L = K.P.map((d) => [d, +of(d).toFixed(3)]).sort((a, b) => b[1] - a[1]), n = new Map(), keep = []; let q = 0;
+        for (const e of L) if (keep.length < 20 && e[0].every((id) => (n.get(id) || 0) < 12) && (!quick(e[0], BY) || (e[0].filter((i) => quick([i], BY)).length < 2 && q++ < 5))) { keep.push(e); for (const id of e[0]) n.set(id, (n.get(id) || 0) + 1); }   // 同じキャラ・短縮入りばかりにしない。短縮は1デッキ1体まで
         K.round++; T = K.round < 2 ? 0.08 : 0.04; K.best = keep.slice(); const top = keep.map((e) => e[0]);
         K.P = uni([...top, ...Array.from({ length: 50 }, () => make(pk(top.slice(0, 10)))), ...Array.from({ length: 10 }, () => make())]);
       } };
     K.P = o.first && o.first.length ? uni([...o.first, ...Array.from({ length: 60 }, () => make(pk(o.first))), ...Array.from({ length: 60 }, () => make())]) : uni(Array.from({ length: 300 }, () => make()));
     return K;
   }
-  root.Kumu = { start };
+  /* 学ぶ1試合の10席。3割の席は near(この練習の新しい試合の10デッキ)の同じ席から、残りは P(比べているデッキ)から引く。
+     どの組も、1人を除いて短縮の無いデッキだけにする。味方の短縮をあてにした遅いスキルのデッキと短縮が、互いを強く見せ合って増えるのを止める */
+  const quick = (d, BY) => d.some((i) => i != null && BY.get(i).sk && BY.get(i).sk.effects.some((e) => e.type === "shorten"));   // 短縮が入っているデッキか
+  /* 強い物ほど選ばれやすく1つ引く。同じ組の人と4体以上同じデッキと、ほかの人と全く同じデッキは避ける。短縮入りは1組に1人まで(学んだときと同じ組み方にする) */
+  function pick(L, rnd, BY, mates = [], all = []) {
+    const one = mates.some((m) => quick(m, BY)), far = L.filter(([d]) => !all.some((m) => m && m.join() === d.join()) && !mates.some((m) => m.filter((id) => d.includes(id)).length >= 4) && !(one && quick(d, BY))), A = far.length ? far : L, w = A.map(([, v]) => Math.exp((v - A[0][1]) / 0.15));
+    let t = rnd() * w.reduce((a, x) => a + x, 0); for (let i = 0; i < A.length; i++) { t -= w[i]; if (t < 0) return A[i][0].slice(); } return A[0][0].slice();
+  }
+  function seats(P, near, rnd, BY) {
+    const any = (L) => L[Math.floor(rnd() * L.length)], plain = (d) => !quick(d, BY), Q = P.filter(plain), out = [];
+    for (let t = 0; t < 2; t++) { const lone = Q.length > 9 ? Math.floor(rnd() * 5) : -1; for (let k = 0; k < 5; k++) { let d = near.length && rnd() < 0.3 ? any(near)[t * 5 + k] : any(P); if (lone >= 0 && k !== lone && !plain(d)) d = any(Q); out.push(d); } }
+    return out;
+  }
+  root.Kumu = { start, seats, pick };
 })(typeof window !== "undefined" ? window : self);
