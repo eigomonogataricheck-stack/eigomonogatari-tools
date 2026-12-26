@@ -12,7 +12,7 @@ function startYurugari(YK, siteChars) {
   const TP = window.ToolParts; // 対戦のデッキ選びと共通の部品(タイル・デッキの行・手順)
   const $ = (id) => document.getElementById('yg-' + id);
   const READ_WORKER = 'yurugari-read-worker.js?v=20261223-yg16&e=20261223-yg4&i=20261223-yg4'; // e = yurugari-engine.js、i = yurugari-icons.js の版
-  const MEDIA_FILE = 'deckpick-media.js?v=20261223-dp15'; // 動画のコマを取り出す所は、対戦のデッキ選びと共用
+  const MEDIA_FILE = 'deckpick-media.js?v=20261226-ic2'; // 動画のコマを取り出す所は、対戦のデッキ選びと共用
   // 最初から入っているシーズン。新しいシーズンが分かったら、ここに足す(先頭が最初に選ばれる)
   const BUILTIN = [
     {

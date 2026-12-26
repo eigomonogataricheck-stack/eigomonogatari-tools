@@ -50,7 +50,7 @@ function openYurugari(){
   await loadScriptOnce('yurugari-engine.js?v=20261223-yg4');
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('yurugari-news.js?v=20261223-nw1');
-  await loadScriptOnce('yurugari-ui.js?v=20261226-np1');
+  await loadScriptOnce('yurugari-ui.js?v=20261226-ic2');
   window.initYurugari();
   note.hidden=true;$('yg-app').hidden=false;
  })().catch(e=>{console.error(e);yurugariLoading=null;note.textContent='ゆる狩デッキを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
@@ -67,7 +67,7 @@ function openDeckpick(){
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('deckpick-news.js?v=20261223-nw1');
   await loadScriptOnce('deckpick-board.js?v=20261226-ks1');
-  await loadScriptOnce('deckpick-ui.js?v=20261226-tb1');
+  await loadScriptOnce('deckpick-ui.js?v=20261226-ic2');
   window.initDeckpick();
   note.hidden=true;$('dp-app').hidden=false;
  })().catch(e=>{console.error(e);deckpickLoading=null;note.textContent='対戦のデッキ選びを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});

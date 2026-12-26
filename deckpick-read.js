@@ -12,15 +12,15 @@
   // 段の組み合わせ。問題が出ている間(上の段が小さい)と、答え合わせの後(上下同じ大きさで間が広い)の2通り
   const SHAPES = [[ROW_RATIO, GAP], [1, 3.8]];
 
-  // ex: deckpick.wasm の exports / icons: 全キャラの48角のRGBを続けて並べた Uint8Array / meta: deckpick-icons.json
-  function createReader(ex, icons, meta) {
+  // ex: deckpick.wasm の exports / icons: 全キャラの48角のRGBを続けて並べた Uint8Array / meta: deckpick-icons.json / fresh: 後ろに足した絵の数(見分けのつかない組をここで作る)
+  function createReader(ex, icons, meta, fresh = 0) {
     // 7桁の番号は同じキャラの別の絵。先頭の1桁と末尾の2桁を除くと図鑑の番号になる(例 2074401 → 744)
     const ids = meta.ids.map(v => v > 9999 ? +String(v).slice(1, -2) : v), N = ids.length, special = i => ids[i] === 0;
     // 見分けのつかない絵の組(meta.group)に、同じキャラの別の絵も合わせる
     const top = meta.group.slice(), root = g => { while (top[g] !== g) g = top[g]; return g }, first = new Map();
     meta.group.forEach(g => { top[g] = g });
     ids.forEach((v, i) => { if (!v) return; const g = root(meta.group[i]); if (first.has(v)) top[g] = root(first.get(v)); else first.set(v, g) });
-    const group = meta.group.map(root);
+    let group = meta.group.map(root);
     const u8 = (p, n) => new Uint8Array(ex.memory.buffer, p, n), f32 = (p, n) => new Float32Array(ex.memory.buffer, p, n);
     { const p = ex.alloc(icons.length); u8(p, icons.length).set(icons); ex.read_init(N, p); ex.release(p, icons.length) }
     const pBig = ex.alloc(BIG * BIG * 12), pOut = ex.alloc(256);
@@ -112,6 +112,14 @@
       for (let c = Math.min(s.w, s.h) * .2; c >= 14; c /= 1.035) add(c);
       return check(5);
     }
+    // 足した絵を1枚ずつ読み、自分とほとんど差の無い絵(進化で同じ絵など)を同じ組にする(差の線 .05 は、まとめた見本と同じ)
+    for (let k = N - fresh; k < N; k++) {
+      const img = { w: BIG, h: BIG, data: new Uint8Array(BIG * BIG * 4).fill(255) }, at = v => Math.max(0, Math.min(R - 1, v - PAD));
+      for (let y = 0; y < BIG; y++) for (let x = 0; x < BIG; x++) for (let c = 0; c < 3; c++) img.data[(y * BIG + x) * 4 + c] = icons[((k * R + at(y)) * R + at(x)) * 3 + c];
+      const p = put(img), r = readCell(p, PAD, PAD, R); p.free();
+      for (const [i, s] of r.cands) if (i !== k && !special(i) && s >= r.score - .05) { const a = root(group[i]), b = root(group[k]); if (a !== b) top[Math.max(a, b)] = Math.min(a, b) }
+    }
+    if (fresh) group = group.map(root);
     return { put, findBoard, readBoard, unshift, group, special, idOf: i => ids[i], N };
   }
 

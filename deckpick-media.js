@@ -2,7 +2,7 @@
  * ファイルはこの端末のブラウザの中だけで開き、外へは送らない。画面の大きさ・比率は決め打ちしない(場所探しは係がする) */
 (function () {
   'use strict';
-  const VER = '20261223-dp15', url = f => new URL(f + '?v=' + VER, document.baseURI).href;
+  const VER = '20261226-ic2', DATA = '20261223-dp15', url = f => new URL(f + '?v=' + DATA, document.baseURI).href;
   const MAX_SHORT = 1440, MAX_LONG = 3200, GAP = .4;
   let w = null, ready = null, seq = 0; const wait = new Map();
   const ask = (cmd, o = {}, move = []) => new Promise((ok, ng) => { const id = ++seq; wait.set(id, { ok, ng }); w.postMessage({ id, cmd, ...o }, move) });
@@ -10,15 +10,36 @@
   function stopWorker(why) { if (w) w.terminate(); w = null; ready = null; for (const p of wait.values()) p.ng(new Error(why)); wait.clear() }
   function once(el, name, ms, what) { return new Promise((ok, ng) => { const end = f => () => { clearTimeout(h); el.removeEventListener(name, a); el.removeEventListener('error', b); f() }, a = end(ok), b = end(() => ng(new Error(what))), h = setTimeout(b, ms); el.addEventListener(name, a); el.addEventListener('error', b) }) }
   const loadImage = async src => { const im = new Image(); im.decoding = 'async'; im.src = src; try { await im.decode() } catch (e) { throw new Error('画像を開けませんでした') } return im };
+  /* 図鑑にいるのに、まとめた見本(deckpick-icons)に無いキャラの見本を、キャラの画像からその場で作る。図鑑データと画像を足すだけで読み取りの対象になる。
+   * 重ね方は、まとめた見本と同じ(属性の背景 → 絵 → 属性の枠。120角で重ねて48角に縮める)。画像を開けないキャラは飛ばす */
+  async function freshIcons(ids, R) {
+    const have = new Set(ids), want = new Map(), layer = {}, get = f => layer[f] || (layer[f] = loadImage(f).catch(() => null)), out = [];
+    for (const c of chars) { const m = /(?:Icon|\/)(\d+)\.(?:png|webp)$/.exec(c.imageUrl || ''), n = m ? +m[1] : +c.id; if (!isMyChar(c.id) && n > 0 && !have.has(n) && !want.has(n)) want.set(n, c) }
+    const S = 120, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d', { willReadFrequently: true }), L = [...want];
+    const one = async ([n, c]) => {
+      const k = charAttrIndex(c.details && c.details.attribute), [bg, im, waku] = await Promise.all([k ? get(`tg/miniback${k}.webp`) : null, loadImage(`chara/icon/${n}.webp`).catch(() => null), k ? get(`tg/miniwaku${k}.webp`) : null]); if (!im) return;
+      x.fillStyle = '#000'; x.fillRect(0, 0, S, S); for (const i of [bg, im, waku]) if (i) x.drawImage(i, 0, 0, S, S);
+      out.push({ n, rgb: shrink(x.getImageData(0, 0, S, S).data, S, R) });
+    };
+    for (let i = 0; i < L.length; i += 8) await Promise.all(L.slice(i, i + 8).map(one));
+    return out;
+  }
+  // 面の平均で縮める(RGBA → RGB)
+  function shrink(d, S, R) {
+    const f = S / R, o = new Uint8Array(R * R * 3), w = Array.from({ length: R }, (_, i) => { const l = []; for (let k = Math.floor(i * f); k < Math.ceil((i + 1) * f - 1e-9); k++) l.push([k, Math.min(k + 1, (i + 1) * f) - Math.max(k, i * f)]); return l });
+    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) for (let c = 0; c < 3; c++) { let s = 0; for (const [b, q] of w[y]) for (const [a, p] of w[x]) s += d[(b * S + a) * 4 + c] * p * q; o[(y * R + x) * 3 + c] = Math.round(s / f / f) }
+    return o;
+  }
   function start() {
     return ready || (ready = (async () => {
       const im = await loadImage(url('deckpick-icons.webp')), meta = await (await fetch(url('deckpick-icons.json'))).json(), R = 48, N = meta.ids.length, cv = document.createElement('canvas'), out = new Uint8Array(N * R * R * 3);
       cv.width = im.naturalWidth; cv.height = R; const x = cv.getContext('2d', { willReadFrequently: true });   // 1段ずつ読む(大きな絵を一度に開けない端末のため)
       for (let row = 0; row * meta.cols < N; row++) { x.clearRect(0, 0, cv.width, R); x.drawImage(im, 0, row * R, cv.width, R, 0, 0, cv.width, R); const d = x.getImageData(0, 0, cv.width, R).data; for (let c = 0; c < meta.cols && row * meta.cols + c < N; c++) { let o = (row * meta.cols + c) * R * R * 3; for (let yy = 0; yy < R; yy++) for (let xx = 0; xx < R; xx++) { const i = (yy * cv.width + c * R + xx) * 4; out[o++] = d[i]; out[o++] = d[i + 1]; out[o++] = d[i + 2] } } }
+      const fresh = await freshIcons(meta.ids, R), icons = new Uint8Array(out.length + fresh.length * R * R * 3); icons.set(out); fresh.forEach((e, i) => { icons.set(e.rgb, out.length + i * R * R * 3); meta.ids.push(e.n); meta.group.push(N + i) });
       w = new Worker('deckpick-read-worker.js?v=' + VER);
       w.onmessage = e => { const m = e.data, p = wait.get(m.id); if (!p) return; wait.delete(m.id); m.err ? p.ng(new Error(m.err)) : p.ok(m) };
       w.onerror = e => stopWorker(e.message || '読み取りの係が止まりました');
-      await ask('init', { wasm: [url('wasm/deckpick.wasm')], meta: url('deckpick-icons.json'), icons: out }, [out.buffer]);
+      await ask('init', { wasm: [url('wasm/deckpick.wasm')], meta, fresh: fresh.length, icons }, [icons.buffer]);
     })().catch(e => { stopWorker('読み取りを始められません'); throw e }));
   }
   // 元の絵(動画か画像)から、使う範囲 crop(0〜1)を、向き rot で切り出す

@@ -3,7 +3,7 @@
  * 推測・計算の頼み方は 03_仮想対戦/本体/web/deck_finder_pub(df_core.js・df_calc.js)と同じ。id・クラスは dp-、保存キーは eigoDeckpick… */
 (function () {
   'use strict';
-  const VER = '20261223-dp15', KEY = 'eigoDeckpickState';
+  const VER = '20261226-ic2', KEY = 'eigoDeckpickState';
   const SLOTS = ['top_1', 'top_2', 'top_3', 'top_4', 'top_5', 'bottom_1', 'bottom_2', 'bottom_3', 'bottom_4', 'bottom_5'], seatName = s => (s[0] === 't' ? '上' : '下') + s.slice(-1);
   const SHIBARI = [['全', null], ['火', ['火']], ['水', ['水']], ['風', ['風']], ['火水', ['火', '水']], ['水風', ['水', '風']], ['火風', ['火', '風']]], BANDS = [150, 220, 350, 500];   // BANDS = 使用率のデータを分けているコストの境
   const TYPES = ['none', 'atk_up', 'multi_attack', 'all_attack', 'shield', 'heal', 'revive', 'color_change', 'shorten', 'delay', 'cover', 'cover_leader'], ATTRS = ['火', '水', '風'];

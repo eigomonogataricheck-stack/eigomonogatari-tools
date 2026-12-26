@@ -1,5 +1,5 @@
 /* デッキ選び: 動画・スクショのコマからキャラを読む係(この端末の中だけで動く)。照合の中身は deckpick-read.js。
- * init {wasm:[URL], meta:URL, icons: 全キャラの絵のRGB(Uint8Array)} / scan {img, full} 盤面の場所だけ探す / open 動画の読み始め
+ * init {wasm:[URL], meta: 絵の一覧, icons: 全キャラの絵のRGB(Uint8Array), fresh: 後ろに足した絵の数} / scan {img, full} 盤面の場所だけ探す / open 動画の読み始め
  * frame {img, t} 動画の1コマ / result 動画の結果 / still {imgs} スクショをまとめて読む。答えはすべて {id, …}(失敗は {id, err}) */
 'use strict';
 importScripts('deckpick-read.js' + self.location.search);
@@ -14,7 +14,7 @@ async function load(urls) {
 const twins = i => { const id = rd.idOf(i), out = new Set(); for (let k = 0; k < rd.N; k++) if (rd.group[k] === rd.group[i] && !rd.special(k) && rd.idOf(k) !== id) out.add(rd.idOf(k)); return [...out] };
 const pack = slots => slots.map(s => s.map(e => { const same = twins(e.idx); return { id: e.id, t0: e.t0, sec: e.sec, n: e.n, score: e.score, margin: e.margin, others: e.others, same, sure: !same.length && e.score >= .7 && e.margin >= .1 } }));
 const act = {
-  async init(m) { const [ex, meta] = await Promise.all([load(m.wasm), fetch(m.meta).then(r => { if (!r.ok) throw new Error('絵の一覧を読めません(' + r.status + ')'); return r.json() })]); rd = DeckpickRead.createReader(ex, m.icons, meta); return { n: rd.N } },
+  async init(m) { rd = DeckpickRead.createReader(await load(m.wasm), m.icons, m.meta, m.fresh); return { n: rd.N, fresh: m.fresh } },
   scan(m) { const r = rd.findBoard(m.img, { quick: !m.full }); if (r) seed = { size: m.img.w + 'x' + m.img.h, boards: [r.board] }; return { found: !!r, board: r && r.board } },
   open() { tr = DeckpickRead.createTracker(rd); fo = DeckpickRead.createFollower(rd, tr, seed); return {} },
   frame(m) { const r = fo.add(m.img, m.t); return { ok: !!r, board: r && r.board, seen: tr.slots.map(s => s.events.length) } },
