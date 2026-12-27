@@ -1,5 +1,5 @@
 /* docs/help撮影/capture.mjs が作る。直接直さない */
-const HELP_SLIDES_VERSION = '202612270930';
+const HELP_SLIDES_VERSION = '202612270111';
 const HELP_SLIDES = {
  "calculator": [
   {
@@ -54,7 +54,7 @@ const HELP_SLIDES = {
   {
    "img": "calculator-8.webp",
    "w": 750,
-   "h": 1094,
+   "h": 1038,
    "text": "①キャラを押して選び、②「完了」",
    "note": "なぞると続けて選べます(スマホは長押ししてから)"
   },
