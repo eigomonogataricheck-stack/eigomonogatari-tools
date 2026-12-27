@@ -1,4 +1,4 @@
-/* 1体を選んで、そのキャラを倒せるキャラ/そのキャラに倒されるキャラを出す一覧(計算機の「1体対全員」と、対戦のデッキ選びの答えでキャラを押したとき)と、1組を詳しく見る面。式は engine.js、絵は wall/ の一枚板(作り方 docs/図鑑の一枚板/ita.py)、絞り込みは図鑑と同じ zukanFilter。
+/* 1体を選んで、そのキャラを倒せるキャラ/そのキャラに倒されるキャラを出す一覧(計算機の「1体対全員」)と、1組を詳しく見る面。式は engine.js、絵は wall/ の一枚板(作り方 docs/図鑑の一枚板/ita.py)、絞り込みは図鑑と同じ zukanFilter。
    図鑑に相手を置く画面は やめた。1組の面の部品(pairHTML)は計算機のページ(calc-pair.js)も使う */
 window.Wall=(()=>{
 'use strict';
@@ -60,7 +60,7 @@ addEventListener('scroll',()=>{const s=one('s',rail);if(G.on&&s)s.style.top=scro
 const EV=['なし','一覧','このキャラ','両方'],text=id=>$(id).selectedOptions[0]?.textContent.replace(/（.*/,'')||'';
 function drawSeat(){
  const f=by.get(G.foe),n=filtered().size<C.length||G.own?N(C.filter(pass).length)+'体':'なし',b=(k,small,big,on)=>`<button type="button" ${k} aria-pressed="${on}"><small>${small}</small>${big}</button>`;
- seat.innerHTML=`<div class="wl-seat-1">${tile(f,{tag:'span'})}<div class="wl-seat-n"><strong>${esc(f.n)}</strong><small>HP ${N(f.hp)}　攻撃 ${N(f.pw)}　コスト ${f.cost}</small><small>${esc(f.s)}</small></div>${inCalc?'<button type="button" class="mini-reset" data-pick>変更</button>':'<button type="button" class="close close-button" data-off aria-label="閉じる">×</button>'}<div class="wl-ctl">${b('data-k="fsk"','このキャラ','スキル',G.fsk)}${b('data-k="sk"','一覧','スキル',G.sk)}${b('data-k="ev"','補正',EV[G.ev],G.ev>0)}${b('data-open="cond"',esc(text('answerSpeed')).replace('で正解',''),esc(text('questionLevel')),!!(G.buff||G.cut))}${b('data-open="filter"','絞る',n,n!=='なし')}</div></div><div class="char-mode-tabs wl-ans" id="wlAns"></div>`;
+ seat.innerHTML=`<div class="wl-seat-1">${tile(f,{tag:'span'})}<div class="wl-seat-n"><strong>${esc(f.n)}</strong><small>HP ${N(f.hp)}　攻撃 ${N(f.pw)}　コスト ${f.cost}</small><small>${esc(f.s)}</small></div><button type="button" class="mini-reset" data-pick>変更</button><div class="wl-ctl">${b('data-k="fsk"','このキャラ','スキル',G.fsk)}${b('data-k="sk"','一覧','スキル',G.sk)}${b('data-k="ev"','補正',EV[G.ev],G.ev>0)}${b('data-open="cond"',esc(text('answerSpeed')).replace('で正解',''),esc(text('questionLevel')),!!(G.buff||G.cut))}${b('data-open="filter"','絞る',n,n!=='なし')}</div></div><div class="char-mode-tabs wl-ans" id="wlAns"></div>`;
  requestAnimationFrame(()=>root.style.setProperty('--wl-seat',seat.offsetHeight+'px'));
 }
 const home=document.createComment('絞り込みの元の場所');let auto=0;
@@ -100,20 +100,19 @@ function drawPair(){
 
 /* ---- 動かす ---- */
 function redo(){if(!G.on)return;drawSeat();paint();drawPair()}
-/* 出す場所は2つ: 対戦のデッキ選び(答えのキャラを押したとき。× で答えへ戻る)と、計算機の「1体対全員」 */
-let backY=0,inCalc=false;
-const here=()=>$(inCalc?'page-calculator':'page-deckpick').classList.contains('active'),shut=()=>{sheet('');G.on=false;G.me=G.foe=null;G.help=[];app.hidden=$('wlFixed').hidden=true;one('#page-deckpick > .panel').hidden=false;$('calcAllNone').hidden=false};
-function close(){if(!G.on)return;const back=!inCalc;shut();renderZukan();if(back)scrollTo(0,backY)}
-function open(id,calc=false){if(!load()||!by.has(id))return;if(G.on&&calc!==inCalc)shut();const first=!G.on;if(first)backY=scrollY;inCalc=calc;$(calc?'calcAll':'page-deckpick').append(app);G.on=true;G.foe=id;G.me=null;G.help=[];G.see='kill';hov=null;full=false;passSet=null;app.hidden=false;$('wlFixed').hidden=!here();one('#page-deckpick > .panel').hidden=!calc;$('calcAllNone').hidden=calc;redo();art();if(first&&!calc)scrollTo(0,0)}
+/* 出す場所は計算機の「1体対全員」だけ */
+const here=()=>$('page-calculator').classList.contains('active'),shut=()=>{sheet('');G.on=false;G.me=G.foe=null;G.help=[];app.hidden=$('wlFixed').hidden=true;$('calcAllNone').hidden=false};
+function close(){if(!G.on)return;shut();renderZukan()}
+function open(id){if(!load()||!by.has(id))return;$('calcAll').append(app);G.on=true;G.foe=id;G.me=null;G.help=[];G.see='kill';hov=null;full=false;passSet=null;app.hidden=false;$('wlFixed').hidden=!here();$('calcAllNone').hidden=true;redo();art()}
 /* 計算機の「1体対全員」を開いた(id=選んだキャラ)/離れた(null) */
-function calc(id){if(id!=null){if(!G.on||!inCalc||G.foe!==id)open(id,true)}else if(G.on&&inCalc)close()}
+function calc(id){if(id!=null){if(!G.on||G.foe!==id)open(id)}else close()}
 function press(id){els.get(G.me)?.e.setAttribute('aria-pressed','false');G.me=id;hov=null;G.help=[];if(id==null)full=false;els.get(id)?.e.setAttribute('aria-pressed','true');drawPair();if(id!=null&&phone()){const r=els.get(id).e.getBoundingClientRect(),lim=pane.getBoundingClientRect().top-34;if(r.bottom>lim)scrollBy({top:r.bottom-lim+6,behavior:calm()?'auto':'smooth'})}}
 /* 今の1組と条件を計算機に入れて開く */
 function toCalc(){const A=by.get(G.me),B=by.get(G.foe),v=side(),on=G.help.map(id=>by.get(id));for(const[r,c,sk,ev]of[['attacker',A,G.sk,v.ea],['defender',B,G.fsk,v.eb]]){setCharacter(r,c.c);skillEnabled[r]=sk&&!!c.s;syncSkill(r);$(r+'Event').value=String(ev);borrowedSkills[r]=r==='attacker'?on.map(h=>h.c):[];borrowedEnabled[r]=borrowedSkills[r].map(()=>true);renderBorrowedSkills(r)}
  const k=lbOf(A);if(k!=null&&A.L)$('attackerPower').value=limitBreakValue(A.c,'power',k);syncLimitBreak('attacker');resetProgressive('attackBuffRate',4);nums(G.buff).slice(0,4).forEach((x,i)=>{$('attackBuffRate'+(i+1)).value=x});progress('attackBuffRate',4);resetProgressive('cutRate',6);calculate();CalcTabs.show('single');showPage('calculator');scrollTo(0,0)}
 function click(e){
  const b=e.target.closest('button'),d=b?.dataset;if(!b||b.closest('#zkFilter')){if(b?.id==='zkFilterApply'){e.stopPropagation();e.preventDefault();sheet('')}else if(b)refilter();return}
- if(d.off!=null)return close();if(d.pick!=null)return CalcTabs.pickOne();
+ if(d.pick!=null)return CalcTabs.pickOne();
  if(d.see){G.see=d.see;paint();return scrollTo(0,0)}
  if(d.k){d.k==='ev'?G.ev=(G.ev+1)%4:G[d.k]=!G[d.k];return redo()}
  if(d.open)return sheet(d.open);if(d.shutsheet!=null)return sheet('');
@@ -129,10 +128,10 @@ for(const x of[app,$('wlFixed')])x.addEventListener('click',click,true);
 sheetBox.addEventListener('input',e=>{const k=e.target.dataset.in;if(k){G[k]=e.target.value;redo()}else if(e.target.closest('#zkFilter'))refilter()});sheetBox.addEventListener('change',e=>{if(e.target.closest('#zkFilter'))refilter()});
 if(matchMedia('(hover:hover)').matches)wall.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||phone())return;const t=e.target.closest('.wl-t'),id=t?+t.dataset.id:null;if(id!=null&&id!==hov){hov=id===G.me?null:id;drawPair()}});
 wall.addEventListener('pointerleave',()=>{if(hov!=null){hov=null;drawPair()}});
-addEventListener('keydown',e=>{if(e.key!=='Escape'||!G.on||!here()||!$('detail').hidden||!$('zimgView').hidden)return;if(G.sheet)sheet('');else if(G.me!=null)press(null);else if(!inCalc)close()},true);
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!G.on||!here()||!$('detail').hidden||!$('zimgView').hidden)return;if(G.sheet)sheet('');else if(G.me!=null)press(null)},true);
 let was=innerWidth;addEventListener('resize',()=>{if(innerWidth===was)return;was=innerWidth;if(G.on&&here())redo()});
 /* ほかのページから戻ったとき、計算機で変えた設定に合わせる。離れるときは絞り込みを元の場所へ戻す */
 let wasHere=false;
-const pages=new MutationObserver(()=>{if($('page-calculator').classList.contains('active')&&CalcTabs.one()!=null&&!(G.on&&inCalc))return open(CalcTabs.one(),true);if(!G.on)return;const on=here();$('wlFixed').hidden=!on;if(on===wasHere)return;wasHere=on;if(on){passSet=null;redo()}else if(G.sheet)sheet('')});for(const p of['page-deckpick','page-calculator'])pages.observe($(p),{attributes:true,attributeFilter:['class']});
-return{G,load,art,by:id=>by.get(id),list:()=>C,tile,both,allies,pairHTML,helpHTML,keepText,usable,lend,cond,open,calc,press,nums};
+const pages=new MutationObserver(()=>{if($('page-calculator').classList.contains('active')&&CalcTabs.one()!=null&&!G.on)return open(CalcTabs.one());if(!G.on)return;const on=here();$('wlFixed').hidden=!on;if(on===wasHere)return;wasHere=on;if(on){passSet=null;redo()}else if(G.sheet)sheet('')});pages.observe($('page-calculator'),{attributes:true,attributeFilter:['class']});
+return{G,load,art,by:id=>by.get(id),list:()=>C,tile,both,allies,pairHTML,helpHTML,keepText,usable,lend,cond,calc,press,nums};
 })();

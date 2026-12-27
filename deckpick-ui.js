@@ -113,7 +113,8 @@
     const id = JSON.stringify([S.ev, event().name || '', S.events.length, event().day, AIVER]); let m = null; try { m = JSON.parse(localStorage.getItem(MEMO)) } catch {} if (!m || m.id !== id || !m.d) m = { id, d: {} };
     const save = () => { const L = Object.entries(m.d).sort((a, b) => b[1].t - a[1].t).slice(0, 150); try { localStorage.setItem(MEMO, JSON.stringify({ id, d: Object.fromEntries(L) })) } catch { try { localStorage.removeItem(MEMO) } catch {} } }; return { memo: m, save };
   }
-  const SPEED = { 4: '超速い', 8: '速い', 12: 'ふつう', 16: '遅い' };   // 環境の変わる速さ = 新しい何試合を見るか(試合の数は画面に出さない)
+  const SPEED = [['超速い', 4], ['速い', 8], ['ふつう', 12], ['遅い', 16], ['変わらない', Infinity]];   // 環境の変わる速さ = 新しい何試合を見るか(試合の数は画面に出さない)。試合が足りない速さは、ある試合を全部見る
+  const speeds = (tabs, n) => SPEED.map(([name, k]) => ({ name, rows: tabs.find(t => t.k === Math.min(k, n))?.rows || [] }));   // 5つともいつも出す(届くデッキが無い速さは空)
   async function run() {
     if (busy) return; const me = busy = { kind: 'calc', stop: false }; ranKey = keyOf(); last = null; foldCond(false); lockUI(); el('results').replaceChildren(TP.empty('計算中')); drawBoard();
     const alive = () => { if (me.stop) throw new DOMException('中止しました', 'AbortError') };
@@ -142,7 +143,7 @@
       const fill = (o, ks) => { const d = o.slice(); ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = S.cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const L = rnd() < .7 ? some(goodAt[k], allAt[k]) : allAt[k], id = any(L), c = BY.get(id); if (!c || d.includes(id) || c.cost > left) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
       const change = o => { const d = o.slice(), a = Math.floor(rnd() * 5), ks = rnd() < .5 ? [a] : [a, (a + 1 + Math.floor(rnd() * 4)) % 5]; ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = S.cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const id = any(rnd() < .7 ? good : everyone), c = BY.get(id); if (d.includes(id) || c.cost > left || (can && !can[k].has(id))) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
       const tabs = await DeckpickSearch.run({ games: dgOk, ai: new Map(found.map(r => [r.ids.join(), r.score])), ...memoOf(), env: JSON.stringify(S.theme.slice().sort()) + MyChars.mark(), key: d => d.map(id => weak.has(id) ? id + '*' + OWN[id] : isMyChar(id) ? id + '#' + MyChars.mark() : id).join(), seeds, ok, change, turn, fill, rnd, plan: PLAN, play: (J, full, tick) => { alive(); return team.play(J, full, tick) }, mine: d => d.map(id => weak.has(id) ? id + MINE : id), on: (n, p) => on(n > 1 ? p : AI + (1 - AI) * p, n) });
-      if (!tabs.length) throw new Error('+0.1に届くデッキがありませんでした'); const out = { tabs: tabs.map(t => ({ name: t.k < dgOk.length ? SPEED[t.k] : '変わらない', rows: t.rows })) };
+      if (!tabs.length) throw new Error('+0.1に届くデッキがありませんでした'); const out = { tabs: speeds(tabs, dgOk.length) };
       alive(); show(out); say('run-status', '');
     } catch (e) { if (e.name !== 'AbortError') console.error(e); say('run-status', me.quiet ? '' : e.name === 'AbortError' ? '中止しました' : e.message || String(e)); } finally { if (busy === me) { DeckpickCalcCancel(); busy = null } if (me.quiet) ranKey = ''; lockUI(); if (!el('results').querySelector('.tp-deck')) el('results').replaceChildren(TP.empty(NO_RESULT)) }
   }

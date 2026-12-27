@@ -66,8 +66,8 @@ function openDeckpick(){
   if(!chars.length)throw new Error('図鑑データがありません');
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('deckpick-news.js?v=20261223-nw1');
-  await loadScriptOnce('deckpick-board.js?v=20261226-ks1');
-  await loadScriptOnce('deckpick-ui.js?v=20261227-wk1');
+  await loadScriptOnce('deckpick-board.js?v=20261227-hs2');
+  await loadScriptOnce('deckpick-ui.js?v=20261227-hs2');
   window.initDeckpick();
   note.hidden=true;$('dp-app').hidden=false;
  })().catch(e=>{console.error(e);deckpickLoading=null;note.textContent='対戦のデッキ選びを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});

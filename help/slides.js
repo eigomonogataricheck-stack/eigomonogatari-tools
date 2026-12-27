@@ -1,5 +1,5 @@
 /* docs/help撮影/capture.mjs が作る。直接直さない */
-const HELP_SLIDES_VERSION = '202612270458';
+const HELP_SLIDES_VERSION = '202612272140';
 const HELP_SLIDES = {
  "calculator": [
   {
@@ -115,7 +115,7 @@ const HELP_SLIDES = {
    "img": "assets-2.webp",
    "w": 750,
    "h": 840,
-   "text": "①の角の数字で凸を選ぶ",
+   "text": "①で凸を選ぶ",
    "note": ""
   },
   {
@@ -199,13 +199,6 @@ const HELP_SLIDES = {
   },
   {
    "img": "deckpick-10.webp",
-   "w": 750,
-   "h": 840,
-   "text": "デッキのキャラを押し、①で一覧を切り替える",
-   "note": "このキャラを倒せるキャラ/倒されるキャラ"
-  },
-  {
-   "img": "deckpick-11.webp",
    "w": 750,
    "h": 840,
    "text": "①で、使うキャラの範囲を枠ごとに絞る",

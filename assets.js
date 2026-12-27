@@ -42,24 +42,22 @@ window.CharaAssets = (function () {
   const shown = (x) => show === 'all' || own.has(x.c.id) === (show === 'on');
   const toTop = () => requestAnimationFrame(() => window.scrollTo(0, Math.min(scrollY, Math.max(0, $('page-assets').offsetTop - 44))));
 
-  // 絵そのものがボタン(色つき = 持ってる、灰色 = 持ってない)。凸は絵の角の数字を押して選ぶ
+  // 絵そのものがボタン(色つき = 持ってる、灰色 = 持ってない)。凸は絵の下の欄で選ぶ
   function assetCard(c) {
     const id = c.id, n = maxOf(c), box = document.createElement('div'), pic = document.createElement('button');
     box.className = 'asset-card'; box.dataset.asset = id;
     pic.type = 'button'; pic.className = 'asset-pic'; pic.dataset.charIndex = chars.indexOf(c); pic.title = c.name || ''; pic.setAttribute('aria-label', `${c.name}を持っている`); pic.append(createCharIcon(c, { lazy: true, decorative: true }));
     pic.onclick = () => { set(id, own.has(id) ? null : undefined); sync(box) };
     box.append(pic);
-    if (n) {
-      const l = document.createElement('label'), num = document.createElement('b'), s = document.createElement('select'); l.className = 'asset-lb'; s.setAttribute('aria-label', `${c.name}の凸数`);
-      for (let k = n; k >= 0; k--) s.add(new Option(lbName(k, n), k));
-      s.onchange = () => { set(id, Number(s.value)); sync(box) }; l.append(num, s); box.append(l);
-    }
+    const s = document.createElement('select'); s.className = 'asset-lb'; s.setAttribute('aria-label', `${c.name}の凸数`);
+    for (let k = n; k >= 0; k--) s.add(new Option(lbName(k, n), k));
+    s.onchange = () => { set(id, Number(s.value)); sync(box) }; box.append(s);
     sync(box); return box;
   }
   function sync(box) {
-    const id = Number(box.dataset.asset), on = own.has(id), [pic, l] = box.children;
+    const id = Number(box.dataset.asset), on = own.has(id), [pic, s] = box.children, n = maxOf(byId.get(id));
     box.classList.toggle('is-on', on); pic.setAttribute('aria-pressed', String(on));
-    if (l) { const n = maxOf(byId.get(id)), k = on ? own.get(id) : n; l.hidden = !on; l.firstChild.textContent = k >= n ? '完' : k; l.classList.toggle('less', k < n); l.lastChild.value = k }
+    s.disabled = !on || !n; s.value = on ? own.get(id) : n; s.classList.toggle('less', on && own.get(id) < n);
   }
   function drawCount() {
     let less = 0; for (const [id, k] of own) if (k < maxOf(byId.get(id))) less++;
