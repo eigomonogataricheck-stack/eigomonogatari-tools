@@ -60,7 +60,7 @@
   }
   const loadCalc = () => dataP || (dataP = (async () => {
     const get = async f => { const r = await fetch('deckpick/calc/' + f + '?v=' + VER); if (!r.ok) throw new Error('計算の部品を読めません(' + r.status + ')'); return r.json() };
-    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261227-gen1', 'deckpick-search.js?v=20261226-lv1'].map(f => loadScriptOnce(f))]);
+    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261227-wk1', 'deckpick-search.js?v=20261227-dj1'].map(f => loadScriptOnce(f))]);
     const mine = chars.filter(x => isMyChar(x.id));   // 図鑑の「新キャラ」で足したキャラも、同じ表に入れて計算する
     if (mine.length) { for (const f of ['battle-models.js?v=20261121-ai8', 'battle-compat.js?v=20261121-ai8']) await loadScriptOnce(f); DeckpickCalc.extra = window.zukanToRoster({ characters: mine }); }
     ROSTER = c.concat(DeckpickCalc.extra); BYID = new Map(ROSTER.map(r => [r.id, r])); ENV = e;

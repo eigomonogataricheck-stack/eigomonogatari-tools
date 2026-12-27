@@ -11,8 +11,8 @@
   "use strict";
   const SLIP = 0.05, LINE = 0.1, SHOW = 5;   // SLIP = 整えた形の点がこれより下がらなければ、そちらを出す(測りのぶれより小さい)、LINE = 画面に出す下限(平均ランク点)
   const RANGES = [4, 8, 12, 16], REPS = [8, 3, 2, 1, 1];   // REPS = 1試合を何回戦わせるか(新しい4・次の4・次の4・次の4・それより前)。試合が少ない範囲ほど、くり返しでぶれを減らす
-  /* 探す量(レベルごとに変える)。games = 探すのに戦わせる試合の数、first = 最初に試す候補、show = 相性AIから受け取る候補の数、gen = 1回に試す候補、last = 範囲ごとに最新の操作AIへ回す数、check = 測り直しの試合の数(1デッキ。どのレベルも同じ = 画面の点のぶれをそろえる)、more = 届く物が無い時に足す回数 */
-  const PLAN = { games: 900, show: 200, first: 30, gen: 16, last: 5, check: 120, more: 2 };
+  /* 探す量(レベルごとに変える)。games = 探すのに戦わせる試合の数、first = 最初に試す候補、show = 相性AIから受け取る候補の数、gen = 1回に試す候補、ranges = 分けて見る範囲([] なら全試合だけを、どの試合も同じ回数で見る)、line = 答えに入れる下限、last = 範囲ごとに最新の操作AIへ回す数、check = 測り直しの試合の数(1デッキ。どのレベルも同じ = 画面の点のぶれをそろえる)、more = 届く物が無い時に足す回数 */
+  const PLAN = { games: 900, show: 200, first: 30, gen: 16, last: 5, check: 120, more: 2, ranges: RANGES, line: LINE };
   /* 枠ごとの、ふつうのスキルターン [最小, 最大]。1枠目は攻撃を受ける役なので決めない。実際の対戦のデッキ 約3,000個の95%前後がこの中 */
   const FLOW = [[0, 99], [1, 1], [2, 3], [3, 4], [4, 99]], fit = (k, t) => t >= FLOW[k][0] && t <= FLOW[k][1];
   const like = (a, b) => a.filter((i) => b.includes(i)).length >= 4;   // 4体以上同じ = 同じ種類
@@ -20,7 +20,7 @@
   async function run(o) {
     const P = { ...PLAN, ...o.plan }, G = o.games.slice().reverse().map((g) => { const k = hash(JSON.stringify([g.d.map((d, i) => (i === g.seat ? 0 : d)), g.seat, o.env || ""])); return { ...g, k: k.toString(36), seed: 1 + (k % 5e8) }; });
     const N = G.length, all = new Map(), rest = o.seeds.slice(), memo = o.memo || { d: {} }, key = o.key || ((d) => d.join()); let done = 0, base = 0, total = 1, round = 1;
-    const RANGE = [...RANGES.filter((k) => k < N), N], reps = (i, m) => Math.max(1, Math.round(REPS[Math.min(4, i >> 2)] * m));
+    const RANGE = [...P.ranges.filter((k) => k < N), N], reps = (i, m) => Math.max(1, Math.round((P.ranges.length ? REPS[Math.min(4, i >> 2)] : 1) * m));
     const ai = o.ai || new Map(), av = [...ai.values()], am = av.reduce((a, b) => a + b, 0) / (av.length || 1), low = av.length ? Math.min(...av) - am : 0, pri = (d) => 0.7 * (ai.has(d.join()) ? ai.get(d.join()) - am : low);   // 相性AIの点(見込みの土台)
     const add = (d) => { if (!d || !o.ok(d) || all.has(d.join())) return null; const k = key(d), x = { ids: d, m: memo.d[k] || (memo.d[k] = { L: {}, F: {}, C: {} }), r: null, f: null, c: null }; memo.d[k].t = Date.now(); all.set(d.join(), x); return x; };
     const lack = (x, S, m) => G.reduce((a, g, i) => a + Math.max(0, reps(i, m) - (x.m[S][g.k]?.[1] || 0)), 0);
@@ -86,10 +86,18 @@
     const { V } = views(), Q = [...new Set(RANGE.flatMap((_, q) => kinds([...V[q].keys()].filter((x) => lap === 1 || !x.c).sort((a, b) => V[q].get(b) - V[q].get(a)), P.last)))]; for (const x of Q) x.m.ids = x.ids;
     for (const y of await tidy(Q)) if (!Q.includes(y)) { y.m.ids = y.ids; Q.push(y); }
     total = done + Q.reduce((a, x) => a + lack(x, "C", per(P.check)), 0); await fight(Q, "C", per(P.check));
-    tabs = RANGE.map((k, q) => ({ k, rows: kinds([...all.values()].filter((x) => x.c && x.c[q] >= LINE && !(x.neat || []).some((y) => y.c && y.c[q] >= Math.max(LINE, x.c[q] - SLIP))).sort((a, b) => b.c[q] - a.c[q]), SHOW).map((x) => ({ ids: x.ids, mean: x.c[q] })) })).filter((t) => t.rows.length);
+    tabs = RANGE.map((k, q) => ({ k, rows: kinds([...all.values()].filter((x) => x.c && x.c[q] >= P.line && !(x.neat || []).some((y) => y.c && y.c[q] >= Math.max(P.line, x.c[q] - SLIP))).sort((a, b) => b.c[q] - a.c[q]), SHOW).map((x) => ({ ids: x.ids, mean: x.c[q] })) })).filter((t) => t.rows.length);
     if (tabs.length || lap > P.more) return tabs;   // +0.1に届く物が無ければ、同じ量を more 回まで足して探す(続きから。前の点は使い回す)
     total1 = used + P.games; base = done; total = done + P.games + fin;
     }
   }
-  root.DeckpickSearch = { run, PLAN, LINE, fit };
+  /* デッキの替え方。good = 候補に出たキャラ、everyone = 使えるキャラ全体、can = 枠ごとに使えるキャラ(無ければ null) */
+  function moves({ BY, cap, good, everyone, can, rnd }) {
+    const any = a => a[Math.floor(rnd() * a.length)];
+    const turn = id => BY.get(id).sk?.turn ?? 0, some = (a, b) => a.length ? a : b, slotOf = L => [0, 1, 2, 3, 4].map(k => { const c = L.filter(id => !can || can[k].has(id)); return some(c.filter(id => fit(k, turn(id))), c) }), goodAt = slotOf(good), allAt = slotOf(everyone);   // fill = 流れから外れた枠を、その枠に合うスキルターンのキャラに替える(整えるときだけ使う。ふだんの change にも使うと点が下がり気味だった)
+    const fill = (o, ks) => { const d = o.slice(); ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const L = rnd() < .7 ? some(goodAt[k], allAt[k]) : allAt[k], id = any(L), c = BY.get(id); if (!c || d.includes(id) || c.cost > left) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
+    const change = o => { const d = o.slice(), a = Math.floor(rnd() * 5), ks = rnd() < .5 ? [a] : [a, (a + 1 + Math.floor(rnd() * 4)) % 5]; ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const id = any(rnd() < .7 ? good : everyone), c = BY.get(id); if (d.includes(id) || c.cost > left || (can && !can[k].has(id))) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
+    return { turn, fill, change };
+  }
+  root.DeckpickSearch = { run, moves, PLAN, LINE, fit };
 })(typeof window !== "undefined" ? window : self);

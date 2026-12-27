@@ -1,5 +1,5 @@
 /* docs/help撮影/capture.mjs が作る。直接直さない */
-const HELP_SLIDES_VERSION = '202612270111';
+const HELP_SLIDES_VERSION = '202612270458';
 const HELP_SLIDES = {
  "calculator": [
   {
@@ -239,7 +239,7 @@ const HELP_SLIDES = {
    "w": 750,
    "h": 840,
    "text": "①自分のデッキを変えて、③で次の試合へ",
-   "note": "相手も前の試合を見て変えてきます。②を押すと、その人のデッキを決められます"
+   "note": "相手も前の試合を見て変えてきます。②などを押すと、キャラの情報が出ます"
   },
   {
    "img": "dojo-5.webp",

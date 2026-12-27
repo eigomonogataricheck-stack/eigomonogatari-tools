@@ -109,13 +109,16 @@ function buildSetup() {
   if (empty) throw new Error(`${empty.id} のキャラがいません`);
   return { rules: engineRules(), teams: { A: { players: players("A") }, B: { players: players("B") } } };
 }
+/* 操作AIの係も同じ試合をたどれるように、乱数の種を先に決めて、組んだ中身を持たせる */
+let battleNo = 0;
+function newBattle() { const s = buildSetup(); if (s.rules.seed == null) s.rules.seed = Math.floor(Math.random() * 4294967296); const b = new Battle(s); b.from = { key: ++battleNo, setup: s }; return b; }
 function startBattle() {
-  try { S.battle = new Battle(buildSetup()); } catch (e) { toast(String(e.message || e)); S.battle = null; return false; }
+  try { S.battle = newBattle(); } catch (e) { toast(String(e.message || e)); S.battle = null; return false; }
   S.inputs = []; S.openTurns = new Set(); resetDraft(); return true;
 }
 function replay(n) {
   const inputs = S.inputs.slice(0, n);
-  S.battle = new Battle(buildSetup()); S.inputs = [];
+  S.battle = newBattle(); S.inputs = [];
   for (const i of inputs) { S.battle.step(i); S.inputs.push(i); }
   resetDraft();
 }
@@ -133,8 +136,11 @@ function resetDraft() {
 const isMine = (pid) => !S.dojo || pid[0] === S.dojo.mine[0];   // 自分で操作できる人か
 function dojoPlan() {
   if (!S.dojo || !S.battle || S.battle.finished) return;
-  const blank = clone(S.draft); aiDraft(); S.plan = S.draft; S.draft = {};
-  for (const id in S.plan) S.draft[id] = { ...clone(blank[id]), ...(detailOn() && isMine(id) ? clone(S.plan[id]) : { target: S.plan[id].target }) };
+  const b = S.battle, draft = S.draft, blank = clone(draft), plan = S.plan = {}, mine = S.dojo.mine[0], full = detailOn();
+  const wait = b.wait = aiDraft(clone(draft)).then((P) => {   // 手は別の枠(battle-ai-worker.js)で決める。届く前に自分で押した分は、そのまま残す
+    Object.assign(plan, P);
+    for (const id in P) if (full && id[0] === mine) { if (JSON.stringify(draft[id]) === JSON.stringify(blank[id])) draft[id] = clone(P[id]); } else if (!draft[id].target) draft[id].target = P[id].target;
+  }).catch((e) => { console.error(e); toast("自動操作を決められませんでした"); }).then(() => { if (b.wait !== wait) return; b.wait = null; if (S.battle === b && !S.anim) render(); });
 }
 function dojoMerge() { for (const id in S.plan) if (!isMine(id)) S.draft[id] = clone(S.plan[id]); }
 /* 陣営内の順番(1〜5/未指定=null)→エンジン用の通し順。A1,B1,A2,B2…と交互。未指定は席順で最後。 */
@@ -153,6 +159,7 @@ function toEngineInput() {
 function runTurn() {
   if (S.anim) { skipAnim(); return Promise.resolve(); }
   if (!S.battle || S.battle.finished) return Promise.resolve();
+  const bw = S.battle; if (bw.wait) return bw.going || (bw.going = bw.wait.then(() => { bw.going = null; return S.battle === bw ? runTurn() : undefined; }));   // AI の手がまだなら、届いてから進める
   if (S.dojo) dojoMerge();
   const inp = toEngineInput(), fx = fxOn() && S.tab === "battle" && $("#board");
   const preHTML = fx ? renderBattle() : null, preAttrs = {};
@@ -168,23 +175,33 @@ function runTurn() {
 /* 自動で操作を決める(EigoBrain): その時点で見える情報だけから判断ルールで決める。見えない控え(自分以外の次のキャラ)は推測しない(noHidden)。先読みの試行計算はしない。
    回答は全員Excellent回答。相手の操作は相手の立場で同じルールを当てて予測する(2段: 相手もこちらの操作を予測して決めるとみなす)。
    スキル: 既定は学習した重みどおり。「必要な場面だけ」にすると、種類ごとの使う条件(brain.js skillNeeded)を満たさないスキルは温存する */
-function aiDraft() {
-  const b = S.battle; if (!b || b.finished || !window.EigoBrain) return;
+const aiJob = { w: null, no: 0, wait: new Map() };
+function aiWorker() {
+  if (aiJob.w || !HAS_AI) return aiJob.w;
+  const w = aiJob.w = new Worker("battle-ai-worker.js?v=20261225-w31t"), out = (e) => { for (const [, no] of aiJob.wait.values()) no(e); aiJob.wait.clear(); };   // 版は wasm/rsim_wasm と同じにする(同じファイルを使い回す)
+  w.onmessage = ({ data: r }) => { const x = aiJob.wait.get(r.id); if (!x) return; aiJob.wait.delete(r.id); if (r.err) x[1](new Error(r.err)); else x[0](r); };
+  w.onerror = (e) => { w.terminate(); if (aiJob.w === w) aiJob.w = null; out(new Error(e.message || "操作AIの係を起動できません")); };
+  return w;
+}
+const aiAsk = (b, opt) => new Promise((yes, no) => { const id = ++aiJob.no; aiJob.wait.set(id, [yes, no]); aiWorker().postMessage({ id, ...b.from, inputs: S.inputs, opt }); });
+/* draft(全員分の入力)に、両チームの手を書き込んで返す */
+async function aiDraft(draft = S.draft) {
+  const b = S.battle; if (!b || b.finished || !window.EigoBrain) return draft;
   const band = S.dojo ? S.auto.band : BANDS[capBand(Math.max(...["A", "B"].flatMap((t) => S.setup[t]).map((p) => p.deck.reduce((a, c) => a + (c?.cost || 0), 0))))][0], shibari = S.dojo ? S.auto.shibari : "全";
-  S.aiInfo = {};
-  if (EigoBrain.teire) EigoBrain.teire(true);   // 明らかに損な手(押し忘れ・倒せるのに別の相手を狙う)を替える決まりを足す
+  const opt = { band, shibari, level: 2, noHidden: true, policy: (S.aiSkill || "v7") === "v6" ? "v6" : undefined }, R = await aiAsk(b, opt); S.aiInfo = {};   // 相手予測は2段(相手も、こちらを予測して動くとみなす)
   for (const side of ["A", "B"]) {
-    const mode = S.aiSkill || "v7", d = EigoBrain.decide(b, side, { band, shibari, level: 2, noHidden: true, policy: mode === "v6" ? "v6" : undefined });   // 相手予測は2段(相手も、こちらを予測して動くとみなす)
+    const d = R[side];
     S.aiInfo[side] = { wrong: d.wrong || [], held: (d.held || []).map((h) => `${h.pid}(${EFF_NAME[h.t] || h.t})`), predUse: d.pred ? d.pred.skill_order : [], predTgt: d.pred ? d.pred.order.map((pid) => [pid, d.pred.players[pid].target]) : [] };
     const so = d.skill_order;
     for (const p of b.all_players.filter((q) => q.team === side)) {
-      const x = d.players[p.id], dr = S.draft[p.id];
+      const x = d.players[p.id], dr = draft[p.id];
       dr.mode = !x.correct ? "wrong" : x.answer_code === 1 ? "fast" : x.answer_code === 6 ? "late" : "normal"; dr.aiWrong = dr.mode !== "fast";
       const oi = d.order.indexOf(p.id); dr.rank = oi >= 0 ? oi + 1 : null;
       dr.target = x.target || ""; dr.priority = "normal"; dr.use = !!x.use_skill;
       dr.order = x.use_skill ? so.indexOf(p.id) + 1 : null;
     }
   }
+  return draft;
 }
 function stopAuto() { if (S.autorun) { S.autorun = false; render(); } }
 async function autoRun() {
@@ -192,7 +209,7 @@ async function autoRun() {
   if (!S.battle || S.battle.finished) return;
   S.autorun = true; const tk = (S.autoTk = {}), on = () => S.autorun && S.autoTk === tk; render();
   while (on() && S.battle && !S.battle.finished) {
-    await sleep(20); if (!on()) break; if (!S.dojo) aiDraft(); else for (const id in S.plan) if (isMine(id)) S.draft[id] = clone(S.plan[id]); render();
+    await sleep(20); if (!on()) break; if (!S.dojo) await aiDraft().catch((e) => { console.error(e); toast("自動操作を決められませんでした"); S.autorun = false; }); else await S.battle.wait; if (!on()) break; if (S.dojo) for (const id in S.plan) if (isMine(id)) S.draft[id] = clone(S.plan[id]); render();
     await sleep(fxOn() ? 350 : 30);
     if (!on()) break;
     await runTurn();
@@ -846,7 +863,7 @@ document.addEventListener("click", (ev) => {
   }
   else if (act === "run") { stopAuto(); runTurn(); return; }
   else if (act === "autorun") { autoRun(); return; }
-  else if (act === "aidraft") { toast("自動で決めています…"); setTimeout(() => { aiDraft(); render(); }, 30); return; }
+  else if (act === "aidraft") { toast("自動で決めています…"); aiDraft().then(render, (e) => { console.error(e); toast("自動操作を決められませんでした"); }); return; }
   else if (act === "skilltoggle") { if (ev.detail !== 0) return; toggleSkill(el.dataset.pid); }
   else if (act === "rank" || act === "srank") cycle(el.dataset.pid, act === "rank" ? "rank" : "order");
   else if (act === "detail") { try { localStorage.setItem("eigo2-detail", detailOn() ? "off" : "on"); } catch (e) {} resetDraft(); }
@@ -882,6 +899,7 @@ document.addEventListener("toggle", (ev) => { const d = ev.target; if (d.classLi
 load();
 render();
 imgRestore();
+aiWorker();
 window.battleRender = render;
 /* 練習場の1試合。start で画面の中身を練習場の試合に入れ替え、close で仮想対戦の中身に戻す(画面を離れる間は hide / show) */
 let keepS = null, dojoS = null;
