@@ -67,7 +67,7 @@ function openDeckpick(){
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('deckpick-news.js?v=20261223-nw1');
   await loadScriptOnce('deckpick-board.js?v=20261226-ks1');
-  await loadScriptOnce('deckpick-ui.js?v=20261226-ic2');
+  await loadScriptOnce('deckpick-ui.js?v=20261227-gen1');
   window.initDeckpick();
   note.hidden=true;$('dp-app').hidden=false;
  })().catch(e=>{console.error(e);deckpickLoading=null;note.textContent='対戦のデッキ選びを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
@@ -134,7 +134,7 @@ async function openDevPage(n){
  try{
   if(!document.getElementById('devCss')){const css=document.createElement('link');css.id='devCss';css.rel='stylesheet';css.href='dev-pages.css?v=20261226-ta1';document.head.append(css)}
   if(n==='sozai')await loadScriptOnce('dev-sozai.js?v=20261226-hs1');
-  await loadScriptOnce('dev-pages.js?v=20261226-ta3');
+  await loadScriptOnce('dev-pages.js?v=20261227-gen1');
   DevPages[n]();
  }catch(e){console.error(e);devPageDone[n]=false;$(n+'Mount').textContent='読み込めませんでした。通信を確かめて、ページを再読み込みしてください'}
 }

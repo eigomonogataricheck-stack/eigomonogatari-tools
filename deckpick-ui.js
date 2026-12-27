@@ -1,16 +1,16 @@
 /* 対戦のデッキ選び(#page-deckpick)の画面。動画 → 10デッキを読んで、足した時刻つきで1試合ずつ記録 → 「デッキ」を開くと計算して5デッキ。読み違いは後から直せる。条件はイベント設定の日程ごと、持っているキャラは assets.js。
- * 読み取り = deckpick-media.js(係 deckpick-read-worker.js)、計算 = deckpick-calc.js(相性AIが候補を出す)・deckpick-search.js(ふるって決める)・dojo-worker.js(仮想対戦)。どちらもこの端末の中だけで動き、外へは何も送らない。
+ * 読み取り = deckpick-media.js(係 deckpick-read-worker.js)、計算 = deckpick-calc.js(直接組むAIが候補を出す)・deckpick-search.js(ふるって決める)・dojo-worker.js(仮想対戦)。どちらもこの端末の中だけで動き、外へは何も送らない。
  * 推測・計算の頼み方は 03_仮想対戦/本体/web/deck_finder_pub(df_core.js・df_calc.js)と同じ。id・クラスは dp-、保存キーは eigoDeckpick… */
 (function () {
   'use strict';
-  const VER = '20261226-ic2', KEY = 'eigoDeckpickState';
+  const VER = '20261227-gen1', KEY = 'eigoDeckpickState';
   const SLOTS = ['top_1', 'top_2', 'top_3', 'top_4', 'top_5', 'bottom_1', 'bottom_2', 'bottom_3', 'bottom_4', 'bottom_5'], seatName = s => (s[0] === 't' ? '上' : '下') + s.slice(-1);
   const SHIBARI = [['全', null], ['火', ['火']], ['水', ['水']], ['風', ['風']], ['火水', ['火', '水']], ['水風', ['水', '風']], ['火風', ['火', '風']]], BANDS = [150, 220, 350, 500];   // BANDS = 使用率のデータを分けているコストの境
   const TYPES = ['none', 'atk_up', 'multi_attack', 'all_attack', 'shield', 'heal', 'revive', 'color_change', 'shorten', 'delay', 'cover', 'cover_leader'], ATTRS = ['火', '水', '風'];
-  /* scenes・cap = 相性AIが候補を出すときの探す量と秒数。top = 仮想対戦に回す候補の数(相性AIの点の上から。広げると、少ない試合での偶然の勝ちを拾って弱くなる)、per = 候補1つを軽い操作AIで戦わせる数、last・full = 試合の範囲(新しい4・8・16・全部)ごとに、最新の操作AIで比べるデッキの数と試合数 */
-  const LEVELS = { low: { name: '低', scenes: 1, plan: { top: 16, add: 16, last: 5, tries: 1 } }, mid: { name: '中', scenes: 4000, cap: 45, plan: {} }, high: { name: '高', scenes: 16000, plan: { light: 4, full: 1, check: 2, last: 7 } }, ultra: { name: '超高', scenes: 64000, plan: { light: 8, full: 2, check: 4, last: 8 } } };
-  const ORDER = ['low', 'mid', 'high', 'ultra'], DAY_MIN = 8, MAX_MATCH = 300, CALC_MATCH = 60;   // 記録は300試合まで、計算は新しい60試合まで
-  const el = id => document.getElementById('dp-' + id), LV_NL = 16, pyRound = x => { const f = Math.floor(x), d = x - f; return d < .5 ? f : d > .5 ? f + 1 : f % 2 === 0 ? f : f + 1 };
+  /* ask = 直接組むAIが候補を出す量(相性AIに聞く場面の数・それより長くは探さない秒数・受け取る候補の数)。PLAN = 仮想対戦で探す量(意味は deckpick-search.js の PLAN) */
+  const ASK = { scenes: 3000, sec: 15, n: 200 }, PLAN = { games: 300, first: 16, last: 4, check: 60 };
+  const DAY_MIN = 8, MAX_MATCH = 300, CALC_MATCH = 60;   // 記録は300試合まで、計算は新しい60試合まで
+  const el = id => document.getElementById('dp-' + id), pyRound = x => { const f = Math.floor(x), d = x - f; return d < .5 ? f : d > .5 ? f + 1 : f % 2 === 0 ? f : f + 1 };
   function h(tag, attrs, kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v) } for (const c of [].concat(kids == null ? [] : kids)) if (c != null) e.append(c); return e }
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d } catch { return d } };
   const TP = window.ToolParts, NO_RESULT = '', tile = (id, o) => TP.tile(CH.get(id), o);   // ゆる狩デッキと共通の部品
@@ -30,7 +30,7 @@
     const v = read(KEY, {}), self = SLOTS.includes(v.self) ? v.self : 'bottom_1', ids = l => (Array.isArray(l) ? l : []).filter(id => CH.has(id)), at = (i, l) => Math.min(l.length - 1, Math.max(0, Math.trunc(+i) || 0));
     // 前の形(条件と試合が1組だけ)は、最初のイベントの日程1にする
     const evs = Array.isArray(v.events) && v.events.length ? v.events : [{ name: 'イベント1', theme: v.theme, days: [{ id: 0, cap: v.cap, sh: v.sh, matches: v.matches }] }];
-    S = { v: 2, news: int(v.news, 0), gone: (Array.isArray(v.gone) ? v.gone : []).slice(-50), self, slotf: readSlotf(v.slotf), pool: v.pool === 'own' ? 'own' : 'all', level: LEVELS[v.level] ? v.level : 'mid', ev: at(v.ev, evs), events: evs.map(e => { e = e || {}; const days = (Array.isArray(e.days) && e.days.length ? e.days : [{}]).map(d => newDay({ ...d, matches: readMatches(d && d.matches, self), theme: d && d.theme ? ids(d.theme) : null })); return newEvent({ ...e, theme: ids(e.theme), days, day: at(e.day, days) }) }) };
+    S = { v: 2, news: int(v.news, 0), gone: (Array.isArray(v.gone) ? v.gone : []).slice(-50), self, slotf: readSlotf(v.slotf), pool: v.pool === 'own' ? 'own' : 'all', level: 'low', ev: at(v.ev, evs), events: evs.map(e => { e = e || {}; const days = (Array.isArray(e.days) && e.days.length ? e.days : [{}]).map(d => newDay({ ...d, matches: readMatches(d && d.matches, self), theme: d && d.theme ? ids(d.theme) : null })); return newEvent({ ...e, theme: ids(e.theme), days, day: at(e.day, days) }) }) };
     // 計算と画面は、いつも「今の日程」の条件・試合を S.cap などで読む(保存には入らない)
     for (const k of ['cap', 'sh', 'matches']) Object.defineProperty(S, k, { get: () => day()[k], set: x => { day()[k] = x } }); Object.defineProperty(S, 'theme', { get: () => day().theme || event().theme, set: x => { (day().theme ? day() : event()).theme = x } });
     syncOwn(); cur = Math.max(0, S.matches.length - 1);
@@ -60,8 +60,7 @@
   }
   const loadCalc = () => dataP || (dataP = (async () => {
     const get = async f => { const r = await fetch('deckpick/calc/' + f + '?v=' + VER); if (!r.ok) throw new Error('計算の部品を読めません(' + r.status + ')'); return r.json() };
-    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261226-my1', 'deckpick-search.js?v=20261226-ks2'].map(f => loadScriptOnce(f))]);
-    DeckpickCalc.getStore = () => ({ ver: 1, events: [{ name: 'サイト', theme: S.theme, days: [{ cap: S.cap, sh: S.sh, matches: [] }] }], cur: { ev: 0, day: 0 }, own: OWN, opts: { self: S.self, pool: S.pool } });
+    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261227-gen1', 'deckpick-search.js?v=20261226-lv1'].map(f => loadScriptOnce(f))]);
     const mine = chars.filter(x => isMyChar(x.id));   // 図鑑の「新キャラ」で足したキャラも、同じ表に入れて計算する
     if (mine.length) { for (const f of ['battle-models.js?v=20261121-ai8', 'battle-compat.js?v=20261121-ai8']) await loadScriptOnce(f); DeckpickCalc.extra = window.zukanToRoster({ characters: mine }); }
     ROSTER = c.concat(DeckpickCalc.extra); BYID = new Map(ROSTER.map(r => [r.id, r])); ENV = e;
@@ -94,13 +93,12 @@
   }
 
   /* ---------- 計算 ---------- */
-  const ended = () => { const E = event(); return !!E.src && E.end < DeckpickNews.today() }, lvKey = () => ended() || S.level === 'low' ? S.level : 'mid',   // 「高」「超高」は、公式の日程が終わったイベントだけ
-    calcing = () => !!busy && busy.kind === 'calc';
-  const keyOf = () => JSON.stringify([S.ev, event().day, S.cap, S.sh, S.theme, S.slotf, S.pool, S.level, S.pool === 'own' ? OWN : 0, S.matches.map(m => [m.self, m.decks])]);
+  const ended = () => { const E = event(); return !!E.src && E.end < DeckpickNews.today() }, calcing = () => !!busy && busy.kind === 'calc';
+  const keyOf = () => JSON.stringify([S.ev, event().day, S.cap, S.sh, S.theme, S.slotf, S.pool, S.pool === 'own' ? OWN : 0, S.matches.map(m => [m.self, m.decks])]);
   const quit = () => { if (calcing()) { busy.stop = busy.quiet = true; DeckpickCalcCancel() } };   // 条件や動画が変わったので、今の計算を捨てる
   const idle = async () => { quit(); while (calcing()) await sleep(50) };
   function stale() { if (keyOf() === ranKey) return; if (calcing()) quit(); else if (last) resetRes() }   // 「デッキ」を開いたとき、試合か条件が前の計算と違えば、前の結果を消す。計算は「デッキを探す」を押したときだけ始める
-  const sleep = ms => new Promise(r => setTimeout(r, ms)), post = async (p, b) => { const r = await DeckpickCalc.fetch(p, { method: 'POST', body: JSON.stringify(b) }); if (!r.ok) throw new Error(await r.text()); return r.json() };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
   /* 仮想対戦の係(dojo-worker.js)。play(試合の一覧, 最新の操作AIか, 1つ終わるごとに呼ぶ関数) → A側の点の一覧 */
   function crew(roster) {
     const n = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 4)), ws = []; let job = null, bad = null;
@@ -110,18 +108,18 @@
     return { play: (J, full, tick) => new Promise((yes, ng) => { if (bad) return ng(bad); job = { J, full, tick, yes, ng, out: [], next: 0, left: J.length }; ws.forEach(give) }), end: () => { ws.forEach(w => w.terminate()); if (job) job.ng(new DOMException('中止しました', 'AbortError')); job = null } };
   }
   /* 戦わせた試合ごとの点(次の計算で使い回す。今の日程の分だけ、新しい150デッキ)。作り直せる物なので、データ移行には入れない名前にする */
-  const MEMO = 'dpGameMemo', AIVER = 'w31fast/v5fix18';
+  const MEMO = 'dpGameMemo', AIVER = 'w31fast';
   function memoOf() {
     const id = JSON.stringify([S.ev, event().name || '', S.events.length, event().day, AIVER]); let m = null; try { m = JSON.parse(localStorage.getItem(MEMO)) } catch {} if (!m || m.id !== id || !m.d) m = { id, d: {} };
     const save = () => { const L = Object.entries(m.d).sort((a, b) => b[1].t - a[1].t).slice(0, 150); try { localStorage.setItem(MEMO, JSON.stringify({ id, d: Object.fromEntries(L) })) } catch { try { localStorage.removeItem(MEMO) } catch {} } }; return { memo: m, save };
   }
-  const SPEED = { 4: '超速い', 8: '速い', 12: 'ふつう', 16: '遅い' };   // 環境の変わる速さ = 新しい何試合を見るか
+  const SPEED = { 4: '超速い', 8: '速い', 12: 'ふつう', 16: '遅い' };   // 環境の変わる速さ = 新しい何試合を見るか(試合の数は画面に出さない)
   async function run() {
     if (busy) return; const me = busy = { kind: 'calc', stop: false }; ranKey = keyOf(); last = null; foldCond(false); lockUI(); el('results').replaceChildren(TP.empty('計算中')); drawBoard();
     const alive = () => { if (me.stop) throw new DOMException('中止しました', 'AbortError') };
     try {
       say('run-status', ''); if (window.DeckpickMedia) DeckpickMedia.cancel(); await loadCalc(); alive();
-      const games = gamesOf(), dg = dayGames(), all = S.pool === 'all', own = ROSTER.filter(r => all || OWN[r.id] >= 0), th = new Set(S.theme), L = LEVELS[lvKey()];
+      const games = gamesOf(), dg = dayGames(), all = S.pool === 'all', own = ROSTER.filter(r => all || OWN[r.id] >= 0), th = new Set(S.theme);
       if (!games.length) throw new Error('読み取れたキャラが少なく、計算できません');
       const usable = usableOf(), allow = sfAny() ? S.slotf.map(f => usable.filter(r => sfPass(r, f)).map(r => r.id)) : undefined, none = allow ? allow.findIndex(l => !l.length) : -1;
       if (none >= 0) throw new Error(`枠${none + 1}に合うキャラがいません`); if (usable.length < 5) throw new Error('条件に合うキャラが5体に足りません');
@@ -129,15 +127,13 @@
       const base = window.zukanToRoster({ characters: chars }), up = c => th.has(c.id) ? { ...c, hp: c.hp * 1.5, pw: c.pw * 1.5, lhp: c.lhp && c.lhp * 1.5, lpw: c.lpw && c.lpw * 1.5 } : c, BY = new Map(base.map(c => [c.id, up(c)])), weak = new Set();
       if (!all) for (const r of own) if (BY.has(r.id) && lbMax(r) && OWN[r.id] < lbMax(r)) { const hp = lbValue(r, 'hp', OWN[r.id]), pw = lbValue(r, 'pw', OWN[r.id]); weak.add(r.id); BY.set(r.id + MINE, { ...up({ ...BY.get(r.id), id: r.id, hp, pw, lhp: hp, lpw: pw }), id: r.id + MINE }) }
       const can = allow ? allow.map(l => new Set(l)) : null, use = new Set(usable.map(r => r.id)), ok = d => d.length === 5 && new Set(d).size === 5 && d.every((id, k) => use.has(id) && BY.has(id) && (!can || can[k].has(id))) && Dojo.cost(d, BY) <= S.cap && d.filter(id => BY.get(id).r === '伝').length <= 1;
-      const bar = el('run-bar'), on = (p, n = 1) => { const v = Math.max(n > nth ? 0 : bar.value, Math.min(.99, p)); nth = n; bar.value = v; say('run-pct', `${n > 1 ? n + '回目 ' : ''}${Math.floor(v * 100)}%`) }, AI = .3; let nth = 1; bar.value = 0; say('run-pct', '0%'); el('run-prog').hidden = false;
-      // 候補は相性AIが出す(凸の途中のキャラは今の凸の強さで見る)
-      const x = {}, ids = own.map(r => r.id); for (const r of own) if (weak.has(r.id)) x[r.id] = featOf(r, OWN[r.id], th.has(r.id));
-      /* 枠の指定が無いときは、枠ごとにスキルのターンの幅を決めて候補を出す(1枠目は自由、後ろの枠ほど遅いスキル)。同じ秒数で平均の点 +0.22(7条件×4回、12-26) */
+      const bar = el('run-bar'), on = (p, n = 1) => { const v = Math.max(n > nth ? 0 : bar.value, Math.min(.99, p)); nth = n; bar.value = v; say('run-pct', `${n > 1 ? `延長 ${n - 1}/${DeckpickSearch.PLAN.more} ` : ''}${Math.floor(v * 100)}%`) }, AI = .3; let nth = 1; bar.value = 0; say('run-pct', '0%'); el('run-prog').hidden = false;
+      // 候補は直接組むAIが出す(凸の途中のキャラは今の凸の強さで見る)
+      const mine = {}; for (const r of own) if (weak.has(r.id)) mine[r.id] = featOf(r, OWN[r.id], th.has(r.id));
+      /* 枠の指定が無いときは、枠ごとにスキルのターンの幅を決めて候補を出す(1枠目は自由、後ろの枠ほど遅いスキル)。同じ秒数で平均の点 +0.22(7条件×4回) */
       const BD = [[0, 99], [1, 2], [1, 3], [3, 5], [3, 8]], tl = allow || BD.map(([p, q]) => { const l = usable.filter(r => { const t = BY.get(r.id)?.sk?.turn ?? 0; return t >= p && t <= q }).map(r => r.id); return l.length ? l : usable.map(r => r.id) });
-      const { job } = await post('/propose', { ev: 0, day: 0, matches: games, own: ids, x, rule: [S.sh, S.cap, S.theme], allow: tl, limit: 600, games: LV_NL, scenes: Math.max(allow ? 1500 : 4000, L.scenes), wave: false, snap: [], level: lvKey(), cap: L.cap || 0 }), t0 = Date.now(); let d = null, st;
-      for (;;) { await sleep(300); alive(); st = await (await DeckpickCalc.fetch('/h10state')).json(); if (st.data) d = st.data; if (st.job !== job) throw new Error('計算が途中で入れ替わりました'); if (!st.running) break; const s = (Date.now() - t0) / 1000; on(AI * Math.max(L.scenes > 1 && d ? Math.min(.95, (d.n_scene || 0) / L.scenes) : 0, 1 - Math.exp(-s / (L.cap ? 20 : 8)))) }
-      if (!d || !d.res.length) throw new Error(st.err || 'デッキが見つかりませんでした'); alive(); on(AI);
-      const seeds = d.res.map(r => r.ids).filter(ok); if (!seeds.length) throw new Error('条件に合うデッキを組めませんでした');
+      const found = await DeckpickCalc.propose({ ...ASK, sh: S.sh, cap: S.cap, chars: ROSTER.map(r => ({ id: r.id, cost: r.cost, leg: r.r === '伝', x: featOf(r, lbMax(r), th.has(r.id)) })), mine, allow: tl, games }, p => on(AI * p));
+      alive(); on(AI); const seeds = found.map(r => r.ids).filter(ok); if (!seeds.length) throw new Error('条件に合うデッキを組めませんでした');
       const dm = dg.length ? dg : games, dgOk = dm.map(g => ({ seat: g.seat, d: g.d.map((d, k) => k === g.seat ? [] : d) })).filter(g => g.d.every((d, k) => k === g.seat || d.every(id => BY.has(id)))); if (!dgOk.length) throw new Error('読み取れたキャラが少なく、計算できません');
       team = crew([...BY.values()]);
       /* 候補を替える: 1〜2体を、ほかの候補のキャラ(7割)か使えるキャラ全体から、コストが収まってなるべく使い切る物に */
@@ -145,7 +141,7 @@
       const turn = id => BY.get(id).sk?.turn ?? 0, some = (a, b) => a.length ? a : b, slotOf = L => [0, 1, 2, 3, 4].map(k => { const c = L.filter(id => !can || can[k].has(id)); return some(c.filter(id => DeckpickSearch.fit(k, turn(id))), c) }), goodAt = slotOf(good), allAt = slotOf(everyone);   // fill = 流れから外れた枠を、その枠に合うスキルターンのキャラに替える(整えるときだけ使う。ふだんの change にも使うと点が下がり気味だった)
       const fill = (o, ks) => { const d = o.slice(); ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = S.cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const L = rnd() < .7 ? some(goodAt[k], allAt[k]) : allAt[k], id = any(L), c = BY.get(id); if (!c || d.includes(id) || c.cost > left) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
       const change = o => { const d = o.slice(), a = Math.floor(rnd() * 5), ks = rnd() < .5 ? [a] : [a, (a + 1 + Math.floor(rnd() * 4)) % 5]; ks.forEach(k => { d[k] = null }); for (const k of ks) { const left = S.cap - Dojo.cost(d, BY) - (d.filter(x => x == null).length - 1) * 20; let b = null; for (let t = 0; t < 12; t++) { const id = any(rnd() < .7 ? good : everyone), c = BY.get(id); if (d.includes(id) || c.cost > left || (can && !can[k].has(id))) continue; if (b == null || c.cost > BY.get(b).cost) b = id } if (b == null) return null; d[k] = b } return d };
-      const tabs = await DeckpickSearch.run({ games: dgOk, ...memoOf(), env: JSON.stringify(S.theme.slice().sort()) + MyChars.mark(), key: d => d.map(id => weak.has(id) ? id + '*' + OWN[id] : isMyChar(id) ? id + '#' + MyChars.mark() : id).join(), seeds, ok, change, turn, fill, rnd, plan: L.plan, play: (J, full, tick) => { alive(); return team.play(J, full, tick) }, mine: d => d.map(id => weak.has(id) ? id + MINE : id), on: (n, p) => on(n > 1 ? p : AI + (1 - AI) * p, n) });
+      const tabs = await DeckpickSearch.run({ games: dgOk, ai: new Map(found.map(r => [r.ids.join(), r.score])), ...memoOf(), env: JSON.stringify(S.theme.slice().sort()) + MyChars.mark(), key: d => d.map(id => weak.has(id) ? id + '*' + OWN[id] : isMyChar(id) ? id + '#' + MyChars.mark() : id).join(), seeds, ok, change, turn, fill, rnd, plan: PLAN, play: (J, full, tick) => { alive(); return team.play(J, full, tick) }, mine: d => d.map(id => weak.has(id) ? id + MINE : id), on: (n, p) => on(n > 1 ? p : AI + (1 - AI) * p, n) });
       if (!tabs.length) throw new Error('+0.1に届くデッキがありませんでした'); const out = { tabs: tabs.map(t => ({ name: t.k < dgOk.length ? SPEED[t.k] : '変わらない', rows: t.rows })) };
       alive(); show(out); say('run-status', '');
     } catch (e) { if (e.name !== 'AbortError') console.error(e); say('run-status', me.quiet ? '' : e.name === 'AbortError' ? '中止しました' : e.message || String(e)); } finally { if (busy === me) { DeckpickCalcCancel(); busy = null } if (me.quiet) ranKey = ''; lockUI(); if (!el('results').querySelector('.tp-deck')) el('results').replaceChildren(TP.empty(NO_RESULT)) }
@@ -153,10 +149,10 @@
   /* 答えが出たら条件の欄をたたみ、題の横に1行で出す。押すと開く */
   function foldCond(on) {
     const b = el('cond-line'); b.hidden = !last; el('cond-card').classList.toggle('dp-fold', on); b.setAttribute('aria-expanded', String(!on));
-    if (last) b.textContent = `${dayText(day())}・${LEVELS[lvKey()].name}${S.pool === 'own' ? '・キャラ資産だけ' : ''}${sfAny() ? '・範囲あり' : ''}`;
+    if (last) b.textContent = `${dayText(day())}${S.pool === 'own' ? '・キャラ資産だけ' : ''}${sfAny() ? '・範囲あり' : ''}`;
   }
   el('cond-line').addEventListener('click', () => foldCond(!el('cond-card').classList.contains('dp-fold')));
-  const DeckpickCalcCancel = () => { if (window.DeckpickCalc) DeckpickCalc.fetch('/cancel', { method: 'POST', body: '{}' }).catch(() => {}); if (team) team.end(); team = null; el('run-prog').hidden = true };
+  const DeckpickCalcCancel = () => { if (window.DeckpickCalc) DeckpickCalc.cancel(); if (team) team.end(); team = null; el('run-prog').hidden = true };
   function show(o) {
 last = o; last.tabs = o.tabs.map(t => ({ name: t.name, decks: t.rows.map(d => ({ ids: d.ids, pt: sgn(d.mean) })) })); drawBoard(); foldCond(true);
   }
@@ -247,9 +243,7 @@ last = o; last.tabs = o.tabs.map(t => ({ name: t.name, decks: t.rows.map(d => ({
   const sfDone = () => { save(); resetRes(); drawSf() };
 
   /* ---------- 条件 ---------- */
-  const sw = (id, list, get, setv) => { const box = el(id); box.replaceChildren(...list.map(([v, label, sub]) => h('button', { type: 'button', role: 'radio', 'data-v': v, onclick() { setv(v); save(); drawOpts() } }, [label, sub ? h('small', {}, sub) : null]))); box.dp = get };
   function drawOpts() {
-    for (const id of ['level']) { const b = el(id), v = b.dp(); for (const x of b.children) { const on = x.dataset.v === v; x.classList.toggle('active', on); x.setAttribute('aria-checked', String(on)); if (id === 'level') x.hidden = ORDER.indexOf(x.dataset.v) > 1 && !ended() } }
     drawMatches(); drawSf();
   }
   const shText = sh => sh === '全' ? '縛りなし' : sh + '縛り', dayText = d => `${shText(d.sh)}・コスト ${d.cap}`;
@@ -327,7 +321,7 @@ last = o; last.tabs = o.tabs.map(t => ({ name: t.name, decks: t.rows.map(d => ({
   window.initDeckpick = function () {
     CH = new Map(); for (const c of chars) if (!CH.has(c.id)) CH.set(c.id, c); loadState();
     el('self').append(...SLOTS.map((s, i) => h('option', { value: s }, `${i < 5 ? '上' : '下'}の${i % 5 + 1}番目`)));
-    CharaAssets.only(el('pool'), () => S.pool === 'own', on => { S.pool = on ? 'own' : 'all'; quit(); last = null; ranKey = ''; say('run-status', ''); el('results').replaceChildren(TP.empty(NO_RESULT)); save(); drawOpts() }); sw('level', ORDER.map(k => [k, LEVELS[k].name]), lvKey, v => { S.level = v });
+    CharaAssets.only(el('pool'), () => S.pool === 'own', on => { S.pool = on ? 'own' : 'all'; quit(); last = null; ranKey = ''; say('run-status', ''); el('results').replaceChildren(TP.empty(NO_RESULT)); save(); drawOpts() });
     bindEvent(); el('sf').addEventListener('toggle', () => { if (el('sf').open) loadCalc().then(drawSf).catch(() => {}) }); el('sf-clear').addEventListener('click', () => { S.slotf = readSlotf(); sfDone() }); el('self').addEventListener('change', e => { const m = match(); if (!m) return; m.self = S.self = e.target.value; save(); drawOpts() });   // S.self = 次に足す試合の最初の値(前に選んだ席)
     CharaAssets.onChange(() => { syncOwn() });
     for (const id of ['video', 'add']) el(id).addEventListener('click', () => { go('video'); el('video-file').click() }); for (const b of document.querySelectorAll('#dp-app [data-go-video]')) b.addEventListener('click', () => go('video')); el('video-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; readFile(f) });

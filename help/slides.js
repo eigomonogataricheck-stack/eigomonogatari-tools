@@ -1,5 +1,5 @@
 /* docs/help撮影/capture.mjs が作る。直接直さない */
-const HELP_SLIDES_VERSION = '202612251450';
+const HELP_SLIDES_VERSION = '202612270930';
 const HELP_SLIDES = {
  "calculator": [
   {

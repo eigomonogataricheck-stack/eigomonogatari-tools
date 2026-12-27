@@ -29,8 +29,8 @@ const HITO = () => [
     'そこで、条件の違う世界をたくさん作って学ばせます。初めての環境でも、デッキの良さを見積もれるようにするためです。') +
     '<h3>更新する方法</h3>' + flow([['世界を作る', '縛りとコスト上限を変える'], ['強いデッキを残す', '戦わせて作り替える'], ['操作AIどうしの試合', '結果を集める'], ['学び直す', '操作AIが強くなったら']]) + text(
     '世界は、実際にいるキャラだけで作ります。実際の試合は学習に入れず、確かめるために取っておきます。混ぜると、見抜いたのか、覚えていただけなのかが分からなくなるからです。')),
-  card('デッキを選ぶとき', flow([['実際の試合', '自分の席を空ける'], ['相性AI', '良さそうなデッキを探す'], ['操作AI', '仮想対戦で戦わせる'], ['おすすめのデッキ', 'もう一度戦わせて決める']]) + text(
-    '速い相性AIが広く探し、正確な操作AIが確かめます。たくさんの中から一番を選ぶと、運が良かっただけのデッキも残ります。だから、選んだ後にもう一度戦わせます。')),
+  card('デッキを選ぶとき', flow([['実際の試合', '自分の席を空ける'], ['直接組むAI', '相手を見て5体を組む'], ['相性AI', '良さそうな物を選ぶ'], ['操作AI', '仮想対戦で戦わせる'], ['おすすめのデッキ', 'もう一度戦わせて決める']]) + text(
+    '直接組むAIは、相性AIの点が高いデッキを組めるように練習したAIです。組んだデッキを速い相性AIが選び、正確な操作AIが確かめます。たくさんの中から一番を選ぶと、運が良かっただけのデッキも残ります。だから、選んだ後にもう一度戦わせます。')),
   card('うまくいかない作り方', table(['作り方', 'うまくいかない理由'], [
     ['人気のデッキを正解にする', '人気があることと、勝てることは別'],
     ['過去の試合から、次に勝つデッキを直接当てる', '正解がなく、残った結果も運に大きく左右される'],
@@ -44,7 +44,7 @@ async function ai() {
   const box = document.getElementById('aiMount');
   box.innerHTML = `<div class="char-mode-tabs dv-tabs"><button type="button" class="active" aria-pressed="true">人間向け</button><button type="button" aria-pressed="false">AI向け</button></div><div>${HITO()}</div><div hidden><div class="dv-bar"><button type="button" class="reset-btn">.md を保存</button><button type="button" class="primary">全文をコピー</button></div><pre class="dv-doc" tabindex="0"></pre></div>`;
   const tabs = [...box.firstChild.children], [, hito, bun] = box.children, pre = bun.querySelector('pre'), [keep, copy] = bun.querySelectorAll('button');
-  const load = async () => { if (aiDoc) return; pre.textContent = '読み込み中'; const r = await fetch('dev/taisen-ai.md.txt?v=20261226-ta3').catch(() => null); if (!r || !r.ok) { pre.textContent = '読み込めませんでした'; return; } pre.textContent = aiDoc = await r.text(); };
+  const load = async () => { if (aiDoc) return; pre.textContent = '読み込み中'; const r = await fetch('dev/taisen-ai.md.txt?v=20261227-gen1').catch(() => null); if (!r || !r.ok) { pre.textContent = '読み込めませんでした'; return; } pre.textContent = aiDoc = await r.text(); };
   tabs.forEach((b, i) => b.onclick = () => { tabs.forEach((x, j) => { x.classList.toggle('active', i === j); x.setAttribute('aria-pressed', i === j); }); hito.hidden = i === 1; bun.hidden = i === 0; if (i) load(); });
   keep.onclick = async () => { await load(); if (aiDoc) save(new Blob([aiDoc], { type: 'text/markdown' }), '対戦AIの仕組みと作り方.md'); };
   copy.onclick = async () => { await load(); if (!aiDoc) return; try { await navigator.clipboard.writeText(aiDoc); copy.textContent = 'コピーしました'; } catch { getSelection().selectAllChildren(pre); copy.textContent = document.execCommand('copy') ? 'コピーしました' : 'コピーできませんでした'; } setTimeout(() => { copy.textContent = '全文をコピー'; }, 2000); };
