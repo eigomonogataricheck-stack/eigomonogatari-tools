@@ -39,7 +39,7 @@ const num=v=>{const m=String(v??'').normalize('NFKC').replace(/,/g,'').trim().ma
 const tidy=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==null&&v!==undefined&&v!==''));
 
 /* ---------- 一覧と設定画面(絞り込みと同じ形) ---------- */
-let edit=null;const box=()=>$('myChars'),el=id=>$('mc-'+id);
+let edit=null;const last=(()=>{try{return Number(sessionStorage.getItem(BACK))||0}catch{return 0}})();const box=()=>$('myChars'),el=id=>$('mc-'+id);
 const chips=(name,values,pic,cls)=>`<div class="check-options${name==='Attr'?' attribute-options':''}">${values.map((v,i)=>`<label><input type="radio" name="mc${name}" value="${v}"><span class="icon-chip${cls}"><img src="${pic(v,i)}" alt="${v==='全'?'全属性':v}" ${cls?'height="22"':'width="34" height="34"'}></span></label>`).join('')}</div>`;
 const field=(id,label,o='')=>`<label>${label}<input type="text" id="mc-${id}" autocomplete="off" ${o}></label>`,number=(id,label)=>field(id,label,'inputmode="numeric"');
 const select=(id,label,values,names={})=>`<label>${label}<select id="mc-${id}"><option value="">なし</option>${values.map(v=>`<option value="${v}">${esc(names[v]||v)}</option>`).join('')}</select></label>`;
@@ -56,7 +56,7 @@ function open(c){
  edit=c?.id??null;const d=c?.details||{},e=d.skillEffects?.[0]||{},put={Name:c?.name,Cost:d.cost,Hp:d.hp,Pow:d.power,Lb:d.limitBreak,Lhp:d.limitHp,Lpow:d.limitPower,Skill:d.skill,Turn:d.skillTurn};
  for(const[k,v]of Object.entries(put))el(k).value=v??'';box().querySelectorAll('[name=mcAttr]').forEach(x=>x.checked=x.value===d.attribute);box().querySelectorAll('[name=mcRare]').forEach(x=>x.checked=x.value===d.rare);
  AUTO.forEach(k=>left(k,false));putEffect({effect:e.effect,value:show(e.effect,e.value),applier:e.applier,target:e.target,duration:e.duration});
- el('del').hidden=!c;el('form').hidden=false;tab('basic');draw();if(!c)el('Name').focus({preventScroll:true});
+ el('del').hidden=!c;el('form').hidden=false;tab('basic');draw();if(!c)el('Name').focus({preventScroll:true});api.onOpen?.(c);
 }
 /* 「自動入力」: 読み取れた欄だけ埋める。読み取れなかった欄は今の値のまま、枠の色で知らせる(さわると消える) */
 const AUTO=['Turn','Eff','Val','App','Tgt','Dur'];
@@ -80,15 +80,20 @@ function take(){
  const attr=x=>['火','水','風'].includes(x)?x:null;
  return{name:v('Name'),details:{...tidy(d),skillEffects:[tidy({effect,value,duration:num(v('Dur')),applier,target,applierAttribute:attr(applier),targetAttribute:attr(target),sourceText:d.skill,needsReview:false})]}};
 }
-function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{return showToast('保存できませんでした')}try{sessionStorage.setItem(BACK,'1')}catch{}location.reload()}
-function ok(){const r=take();if(Array.isArray(r)){tab(r[0]);if(r[1])el(r[1]).focus();return showToast(r[2])}const s=read(),i=s.list.findIndex(c=>c.id===edit);if(i>=0)s.list[i]={id:edit,...r};else s.list.push({id:s.next++,...r});save(s)}
+function save(s,id=1){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{return showToast('保存できませんでした')}try{sessionStorage.setItem(BACK,String(id))}catch{}location.reload()}
+function ok(){const r=take();if(Array.isArray(r)){tab(r[0]);if(r[1])el(r[1]).focus();return showToast(r[2])}const s=read(),i=s.list.findIndex(c=>c.id===edit);if(i>=0)s.list[i]={id:edit,...r};else s.list.push({id:s.next++,...r});save(s,i>=0?edit:s.next-1)}
 function remove(){const s=read(),c=s.list.find(x=>x.id===edit);if(!c||!confirm(`「${c.name}」を削除しますか？`))return;s.list=s.list.filter(x=>x!==c);save(s)}
-function render(on){
- const b=box();b.hidden=!on;if(!on)return;
- if(!b.firstChild){b.innerHTML=markup();b.querySelectorAll('[data-mtab]').forEach(x=>x.onclick=()=>tab(x.dataset.mtab));el('ok').onclick=ok;el('del').onclick=remove;el('close').onclick=()=>{el('form').hidden=true;draw()};el('auto').onclick=auto;for(const k of AUTO)for(const t of['input','change'])el(k).addEventListener(t,()=>left(k,false));b.querySelectorAll('select').forEach(x=>uiStyledSelect(x,'zk-custom-select'))}
+/* 開発者モードの「新キャラの評価」でも同じ箱を使う。開いたページへ箱ごと移す(app.js の showPage から) */
+function place(n){
+ const b=box(),host=$('nc-chars');if(n==='newchar'&&host){host.append(b);render(true,true)}else if(n==='zukan'&&b.parentNode===host){$('zkBox').after(b);render(zukanNav.mode==='mine')}
+}
+function render(on,here){
+ const b=box();if(!here&&b.parentNode===$('nc-chars'))return;b.hidden=!on;if(!on)return;
+ if(!b.firstChild){b.innerHTML=markup();b.querySelectorAll('[data-mtab]').forEach(x=>x.onclick=()=>tab(x.dataset.mtab));el('ok').onclick=ok;el('del').onclick=remove;el('close').onclick=()=>{el('form').hidden=true;draw();api.onClose?.()};el('auto').onclick=auto;for(const k of AUTO)for(const t of['input','change'])el(k).addEventListener(t,()=>left(k,false));b.querySelectorAll('select').forEach(x=>uiStyledSelect(x,'zk-custom-select'))}
  draw();
 }
 // 足した・消した直後の開き直しなら true(1回だけ)
 const back=()=>{try{const v=sessionStorage.getItem(BACK);sessionStorage.removeItem(BACK);return!!v}catch{return false}};
-return{list,mark,render,back,parse,any:()=>read().list.length>0};
+const api={list,mark,render,place,last,back,parse,any:()=>read().list.length>0};   // onOpen(キャラか null)・onClose は「新キャラの評価」のページが付ける
+return api;
 })();

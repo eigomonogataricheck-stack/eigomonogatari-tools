@@ -72,19 +72,24 @@ function openDeckpick(){
   note.hidden=true;$('dp-app').hidden=false;
  })().catch(e=>{console.error(e);deckpickLoading=null;note.textContent='対戦のデッキ選びを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
 }
-// 新キャラの評価も同じ(画面 newchar-ui.js。計算は newchar-worker.js の中)
+// 新キャラの評価も同じ(画面 newchar-ui.js。計算は newchar-fight.js)
 let newcharLoading=null;
 function openNewchar(){
  if(newcharLoading)return;
  const note=$('nc-loading');
  note.textContent='読み込んでいます…';
  newcharLoading=(async()=>{
-  const css=document.createElement('link');css.rel='stylesheet';css.href='newchar.css?v=20261225-it1';document.head.append(css);   // 開発者モードのときだけのページなので、開いたときに読む
+  const css=document.createElement('link');css.rel='stylesheet';css.href='newchar.css?v=20261227-at1';document.head.append(css);   // 開発者モードのときだけのページなので、開いたときに読む
   for(let i=0;i<100&&!(typeof chars!=='undefined'&&chars.length);i++)await new Promise(r=>setTimeout(r,100));
   if(!chars.length)throw new Error('図鑑データがありません');
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('battle-roster.js?v=20261121-ai8');
-  await loadScriptOnce('newchar-ui.js?v=20261224-nc4');
+  await loadScriptOnce('dojo-engine.js?v=20261225-kz3');
+  await loadScriptOnce('deckpick-calc.js?v=20261227-wk1');
+  await loadScriptOnce('deckpick-search.js?v=20261227-dj1');
+  await loadScriptOnce('dojo-kumu.js?v=20261226-tn1');
+  await loadScriptOnce('newchar-fight.js?v=20261227-rs4');
+  await loadScriptOnce('newchar-ui.js?v=20261227-rs4');
   window.initNewchar();
   note.hidden=true;$('nc-app').hidden=false;
  })().catch(e=>{console.error(e);newcharLoading=null;note.textContent='新キャラの評価を読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
