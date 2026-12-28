@@ -31,7 +31,7 @@
       const B = bank[p < 5 ? 0 : 1], own = await ask(games, plain, (v) => on && on(0.4 * v), sig), had = new Set(own.map((x) => x.ids.join())), found = [...own, ...[...B].filter(([k]) => !had.has(k)).map(([k, score]) => ({ ids: k.split(",").map(Number), score }))].sort((a, b) => b.score - a.score), seeds = found.map((x) => x.ids).filter(ok), good = [...new Set(seeds.flat())]; if (!seeds.length) return [];
       for (const x of own.slice(0, 20)) { B.delete(x.ids.join()); B.set(x.ids.join(), x.score); } for (const k of [...B.keys()].slice(0, -60)) B.delete(k);
       const m = memo[p]; m.d = Object.fromEntries(Object.entries(m.d).sort((a, b) => b[1].t - a[1].t).slice(0, 60));
-      const T = await DeckpickSearch.run({ games, seeds, ok, ai: new Map(found.map((x) => [x.ids.join(), x.score])), memo: m, rnd, plan: PLAN, ...DeckpickSearch.moves({ BY, cap, good, everyone: [...can].filter((id) => !(plain && quick.has(id))), can: null, rnd }), play: (J, full, tick) => play(J, tick, sig, full), on: (_, v) => on && on(0.4 + 0.6 * v), turn: null });   // turn: null = 見た目を整えるための試し(枠の流れ)はしない。強さは上がらず、戦わせる試合の半分以上がこれだった
+      const T = await DeckpickSearch.run({ games, seeds, ok, ai: new Map(found.map((x) => [x.ids.join(), x.score])), memo: m, rnd, plan: PLAN, ...DeckpickSearch.moves({ BY, cap, good, everyone: [...can].filter((id) => !(plain && quick.has(id))), can: null, rnd }), play: (J, _, tick) => play(J, tick, sig), on: (_, v) => on && on(0.4 + 0.6 * v), turn: null });   // turn: null = 見た目を整えるための試し(枠の流れ)はしない。強さは上がらず、戦わせる試合の半分以上がこれだった
       return T.length ? T[0].rows.map((x) => [x.ids, x.mean]) : [];
     }
     /* 強い順 [[デッキ, 良さ]…] から引いて、想像の n 試合にする */
