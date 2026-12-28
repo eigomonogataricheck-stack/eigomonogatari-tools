@@ -60,7 +60,7 @@
   }
   const loadCalc = () => dataP || (dataP = (async () => {
     const get = async f => { const r = await fetch('deckpick/calc/' + f + '?v=' + VER); if (!r.ok) throw new Error('計算の部品を読めません(' + r.status + ')'); return r.json() };
-    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261227-wk1', 'deckpick-search.js?v=20261227-dj1'].map(f => loadScriptOnce(f))]);
+    const [c, e] = await Promise.all([get('chars.json'), get('env_decks.json'), ...['battle-roster.js?v=20261121-ai8', 'dojo-engine.js?v=20261225-kz3', 'deckpick-calc.js?v=20261227-wk1', 'deckpick-search.js?v=20261228-op14'].map(f => loadScriptOnce(f))]);
     const mine = chars.filter(x => isMyChar(x.id));   // 図鑑の「新キャラ」で足したキャラも、同じ表に入れて計算する
     if (mine.length) { for (const f of ['battle-models.js?v=20261121-ai8', 'battle-compat.js?v=20261121-ai8']) await loadScriptOnce(f); DeckpickCalc.extra = window.zukanToRoster({ characters: mine }); }
     ROSTER = c.concat(DeckpickCalc.extra); BYID = new Map(ROSTER.map(r => [r.id, r])); ENV = e;
@@ -104,11 +104,11 @@
     const n = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 4)), ws = []; let job = null, bad = null;
     const give = w => { if (!job || !w.ok || w.at != null || job.next >= job.J.length) return; w.at = job.next; const k = job.full ? 1 : 4; w.k = Math.min(k, job.J.length - job.next); job.next += w.k; w.postMessage({ games: job.J.slice(w.at, w.at + w.k), full: job.full }) };
     const die = m => { bad = new Error(m); if (job) job.ng(bad) };
-    for (let i = 0; i < n; i++) { const w = new Worker('dojo-worker.js?v=20261226-hy2'); ws.push(w); w.onerror = () => die('計算の係を起動できません'); w.onmessage = ({ data: r }) => { if (r.err) return die(r.err); if (r.ready) { w.ok = true; return give(w) } const at = w.at, k = w.k; w.at = null; r.v.forEach((v, q) => { job.out[at + q] = v }); job.left -= k; job.tick(k); if (!job.left) { const j = job; job = null; j.yes(j.out) } else give(w) }; w.postMessage({ roster }) }
+    for (let i = 0; i < n; i++) { const w = new Worker('dojo-worker.js?v=20261228-op14'); ws.push(w); w.onerror = () => die('計算の係を起動できません'); w.onmessage = ({ data: r }) => { if (r.err) return die(r.err); if (r.ready) { w.ok = true; return give(w) } const at = w.at, k = w.k; w.at = null; r.v.forEach((v, q) => { job.out[at + q] = v }); job.left -= k; job.tick(k); if (!job.left) { const j = job; job = null; j.yes(j.out) } else give(w) }; w.postMessage({ roster }) }
     return { play: (J, full, tick) => new Promise((yes, ng) => { if (bad) return ng(bad); job = { J, full, tick, yes, ng, out: [], next: 0, left: J.length }; ws.forEach(give) }), end: () => { ws.forEach(w => w.terminate()); if (job) job.ng(new DOMException('中止しました', 'AbortError')); job = null } };
   }
   /* 戦わせた試合ごとの点(次の計算で使い回す。今の日程の分だけ、新しい150デッキ)。作り直せる物なので、データ移行には入れない名前にする */
-  const MEMO = 'dpGameMemo', AIVER = 'w31fast';
+  const MEMO = 'dpGameMemo', AIVER = 'op14';
   function memoOf() {
     const id = JSON.stringify([S.ev, event().name || '', S.events.length, event().day, AIVER]); let m = null; try { m = JSON.parse(localStorage.getItem(MEMO)) } catch {} if (!m || m.id !== id || !m.d) m = { id, d: {} };
     const save = () => { const L = Object.entries(m.d).sort((a, b) => b[1].t - a[1].t).slice(0, 150); try { localStorage.setItem(MEMO, JSON.stringify({ id, d: Object.fromEntries(L) })) } catch { try { localStorage.removeItem(MEMO) } catch {} } }; return { memo: m, save };

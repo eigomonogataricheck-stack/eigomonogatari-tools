@@ -178,7 +178,7 @@ function runTurn() {
 const aiJob = { w: null, no: 0, wait: new Map() };
 function aiWorker() {
   if (aiJob.w || !HAS_AI) return aiJob.w;
-  const w = aiJob.w = new Worker("battle-ai-worker.js?v=20261225-w31t"), out = (e) => { for (const [, no] of aiJob.wait.values()) no(e); aiJob.wait.clear(); };   // 版は wasm/rsim_wasm と同じにする(同じファイルを使い回す)
+  const w = aiJob.w = new Worker("battle-ai-worker.js?v=20261228-op14"), out = (e) => { for (const [, no] of aiJob.wait.values()) no(e); aiJob.wait.clear(); };   // 版は wasm/op14 と同じにする(同じファイルを使い回す)
   w.onmessage = ({ data: r }) => { const x = aiJob.wait.get(r.id); if (!x) return; aiJob.wait.delete(r.id); if (r.err) x[1](new Error(r.err)); else x[0](r); };
   w.onerror = (e) => { w.terminate(); if (aiJob.w === w) aiJob.w = null; out(new Error(e.message || "操作AIの係を起動できません")); };
   return w;

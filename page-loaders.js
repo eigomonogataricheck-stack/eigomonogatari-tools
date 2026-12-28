@@ -7,14 +7,13 @@ async function loadBattleWasm(ver){
  if(typeof WebAssembly!=='object')throw new Error('このブラウザは WebAssembly に対応していません');
  await loadScriptOnce('wasm/bridge.js?v='+ver);
  if(!window.EigoBattle||!window.EigoBrain){
-  const wm=await import('./wasm/rsim_wasm.js?v='+ver);
-  const res=await fetch(new URL('wasm/rsim_wasm_bg.wasm?v='+ver,location.href));
+  const wm=await import('./wasm/op14.js?v='+ver);
+  const res=await fetch(new URL('wasm/op14_bg.wasm?v='+ver,location.href));
   if(!res.ok)throw new Error('WASM取得失敗 HTTP '+res.status);
   await wm.default({module_or_path:res});
-  wm.warm_policy();
   const br=window.EigoWasmBridge.createBridge(wm);
   window.EigoBattle=br.EigoBattle;
-  window.EigoBrain=br.EigoBrain;window.EigoBrain.teire=wm.use_teire;
+  window.EigoBrain=br.EigoBrain;
  }
 }
 async function loadCompatWasm(ver){
@@ -67,7 +66,7 @@ function openDeckpick(){
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
   await loadScriptOnce('deckpick-news.js?v=20261223-nw1');
   await loadScriptOnce('deckpick-board.js?v=20261227-hs2');
-  await loadScriptOnce('deckpick-ui.js?v=20261227-hs2');
+  await loadScriptOnce('deckpick-ui.js?v=20261228-op14');
   window.initDeckpick();
   note.hidden=true;$('dp-app').hidden=false;
  })().catch(e=>{console.error(e);deckpickLoading=null;note.textContent='対戦のデッキ選びを読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
@@ -86,7 +85,7 @@ function openNewchar(){
   await loadScriptOnce('battle-roster.js?v=20261121-ai8');
   await loadScriptOnce('dojo-engine.js?v=20261225-kz3');
   await loadScriptOnce('deckpick-calc.js?v=20261227-wk1');
-  await loadScriptOnce('deckpick-search.js?v=20261227-dj1');
+  await loadScriptOnce('deckpick-search.js?v=20261228-op14');
   await loadScriptOnce('dojo-kumu.js?v=20261226-tn1');
   await loadScriptOnce('newchar-fight.js?v=20261227-rs4');
   await loadScriptOnce('newchar-ui.js?v=20261227-rs4');
@@ -104,15 +103,15 @@ function openDojo(){
   openBattle();await battleLoading;
   if(!window.battlePlay)throw new Error('仮想対戦を読み込めませんでした');
   await loadScriptOnce('tool-parts.js?v=20261223-tp5');
-  for(const f of ['deckpick-calc.js?v=20261227-wk1','deckpick-search.js?v=20261227-dj1','dojo-kumu.js?v=20261226-tn1','dojo-gen.js?v=20261227-wk1'])await loadScriptOnce(f);
+  for(const f of ['deckpick-calc.js?v=20261227-wk1','deckpick-search.js?v=20261228-op14','dojo-kumu.js?v=20261226-tn1','dojo-gen.js?v=20261228-op14'])await loadScriptOnce(f);
   await loadScriptOnce('dojo-engine.js?v=20261225-kz3');
-  await loadScriptOnce('dojo-ui.js?v=20261227-wk1');
+  await loadScriptOnce('dojo-ui.js?v=20261228-op14');
   note.hidden=true;$('dj-app').hidden=false;
   window.initDojo();
  })().catch(e=>{console.error(e);dojoLoading=null;note.hidden=false;$('dj-app').hidden=true;note.textContent='練習を読み込めませんでした。通信を確かめて、ページを再読み込みしてください'});
 }
 // 使う部品を先にまとめて取りに行く(実行の順番は openBattle のまま。1つずつ待たない分だけ早く開く)
-const BATTLE_FILES=[['script','battle-roster.js?v=20261121-ai8'],['script','wasm/bridge.js?v=20261225-w31t'],['module','wasm/rsim_wasm.js?v=20261225-w31t'],['fetch','wasm/rsim_wasm_bg.wasm?v=20261225-w31t'],['script','battle-ui.js?v=20261227-aw1'],['script','battle-fx.js?v=20261224-tg7'],['script','battle-fxdata.js?v=20261121-ai8']];
+const BATTLE_FILES=[['script','battle-roster.js?v=20261121-ai8'],['script','wasm/bridge.js?v=20261228-op14'],['module','wasm/op14.js?v=20261228-op14'],['fetch','wasm/op14_bg.wasm?v=20261228-op14'],['script','battle-ui.js?v=20261228-op14'],['script','battle-fx.js?v=20261224-tg7'],['script','battle-fxdata.js?v=20261121-ai8']];
 function fetchAhead(files){for(const [kind,url] of files){const l=document.createElement('link');if(kind==='module')l.rel='modulepreload';else{l.rel='preload';l.as=kind;if(kind==='fetch')l.crossOrigin='anonymous'}l.href=url;document.head.append(l)}}
 function openBattle(){
  if(battleLoading)return;
@@ -123,12 +122,12 @@ function openBattle(){
   for(let i=0;i<100&&!(typeof chars!=='undefined'&&chars.length);i++)await new Promise(r=>setTimeout(r,100));
   if(!chars.length)throw new Error('図鑑データがありません');
   phase='wasm';
-  await loadBattleWasm('20261225-w31t');
+  await loadBattleWasm('20261228-op14');
   phase='scripts';
   await loadScriptOnce('battle-roster.js?v=20261121-ai8');
   await loadScriptOnce('battle-fxdata.js?v=20261121-ai8');
    await loadScriptOnce('battle-fx.js?v=20261224-tg7');// 対戦の遊び方と同じ版にする(2回読み込まないため)
-  await loadScriptOnce('battle-ui.js?v=20261227-aw1');
+  await loadScriptOnce('battle-ui.js?v=20261228-op14');
   window.initBattle();
  })().catch(e=>{console.error(e);battleLoading=null;app.textContent=phase==='wasm'?'仮想対戦の WebAssembly エンジンを読み込めませんでした（'+(e&&e.message?e.message:String(e))+'）。通信環境や対応ブラウザを確認し、ページを再読み込みしてください。':'仮想対戦を読み込めませんでした。ページを再読み込みしてください'});
 }

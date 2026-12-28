@@ -3,7 +3,7 @@
    ほかの9人のデッキは、その場で dojo-gen.js が1人ずつの席に合わせて作る(一覧からは出さない)。計算は dojo-engine.js、試合の比べと採点は dojo-worker.js(試合中に裏で)。保存キーは eigoDojo。部品は tool-parts.js */
 window.initDojo = function () {
   'use strict';
-  const TP = window.ToolParts, h = TP.h, DJ = window.Dojo, el = (id) => document.getElementById('dj-' + id), VER = '20261227-dj1', KEY = 'eigoDojo';
+  const TP = window.ToolParts, h = TP.h, DJ = window.Dojo, el = (id) => document.getElementById('dj-' + id), VER = '20261228-op14', KEY = 'eigoDojo';
   const ROSTER = window.zukanToRoster({ characters: chars }), BY = new Map(ROSTER.map((r) => [r.id, r])), CH = new Map(chars.map((c) => [c.details?.id ?? c.id, c]));
   const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9], NG = 200, SAME = 0.2, LR = 60, LS = 30, KEEPS = window.DojoGen.LOOK;   // NG = 採点の試合数、LR・LS = 最初の環境を学ぶ回数と秒数の上限、KEEPS = 覚えておく試合の数(9人がデッキを選ぶときに見る、新しい試合の数)。変更の良し悪しは、平均ランク点の差が SAME より大きいときだけ言う
   const PIC = { 全: 7, 火: 1, 水: 2, 風: 3, 火水: 4, 水風: 5, 火風: 6 }, RANK = { 2: '完全勝利', 1: '勝利', 0: '引き分け', '-1': '敗北', '-2': '完全敗北' };
@@ -119,7 +119,7 @@ window.initDojo = function () {
      結果が悪いほど変える人が増えるだけなので(KEEP)、この順なら、ある人が変える時は先に作った人も必ず変えている。後から作り直す物は出ない */
   async function build(id) {
     if (!gen.g) { gen.ab = new AbortController(); gen.g = window.DojoGen.start({ ROSTER, BY, si: D.si, cap: D.cap, rnd: DJ.random(D.seed + 3), signal: gen.ab.signal,
-      play: (J, tick, sig) => fight('grow', J, { full: true, tick, sig }) }); }
+      play: (J, tick, sig, full) => fight('grow', J, { full, tick, sig }) }); }
     if (D.hist.length < KEEPS) { const best = await learn(id); if (id !== gen.id) return; D.pool = D.pool || best.slice(0, 20); D.hist = [...gen.g.fill(best, KEEPS - D.hist.length), ...D.hist]; save(); }
     while (id === gen.id && (playing || !D.cur)) {
       const L = playing ? { decks: playing.decks } : D.last, key = JSON.stringify(L && L.decks);
@@ -238,7 +238,7 @@ window.initDojo = function () {
       const done = { now: g(1), old: same ? null : g(2), diff: same ? null : +(v[1] - v[2]).toFixed(3), best: b < 0 ? null : top[b], bestAt: b < 0 ? null : g(at + b), mine: job.mine, was: old };
       job.out = done; if (D.job === job) { D.grade = done; save(); drawResult(); }
       fin();
-    });
+    }, { full: 2 });
     if (!ok) { job.out = { err: true }; if (D.job === job) { D.grade = job.out; save(); } fin(); }
   });
 
@@ -247,7 +247,7 @@ window.initDojo = function () {
   function tryMine() {
     const t = trial = { key: tryKey(), now: null }, rnd = DJ.random(D.seed + 91), games = [];
     for (let i = 0; i < NG; i++) { const avg = pick(D.pool, rnd), x = OTHERS.map(() => pick(D.pool, rnd)); for (const d of [avg, D.mine]) games.push([[d, ...x], i + 1]); }
-    const ok = put('try', games, (res) => { if (trial !== t) return; if (!res) t.err = true; else { const v = [0, 1].map((k) => { let s = 0; for (let i = 0; i < NG; i++) s += res[i * 2 + k]; return s / NG; }); t.now = DJ.grade(v[1], v[0]); } drawDeck(); });
+    const ok = put('try', games, (res) => { if (trial !== t) return; if (!res) t.err = true; else { const v = [0, 1].map((k) => { let s = 0; for (let i = 0; i < NG; i++) s += res[i * 2 + k]; return s / NG; }); t.now = DJ.grade(v[1], v[0]); } drawDeck(); }, { full: 2 });
     if (!ok) t.err = true; drawDeck();
   }
 

@@ -1,4 +1,4 @@
-/* Rust(rsim_wasm) を battle-engine.js / battle-brain.js と同じ使い方で見せる薄い橋。
+/* Rust(op14。前は rsim_wasm) を battle-engine.js / battle-brain.js と同じ使い方で見せる薄い橋。
  * - battle-ui.js を無改造で動かすため、EigoBattle = { Battle, DEFAULT_RULES, deepMerge } と
  *   EigoBrain = { decide, rankPoint, resultName } を提供する。
  * - 条件 #3: 状態同期は uid / seq をキーに既存オブジェクトの中身を書き換え(in-place)、
@@ -268,6 +268,8 @@ function createBridge(wasm) {
       const prioOff = !(opt && opt.prioTarget === true);
       return JSON.parse(b._handle.decide(side, level, prioOff));
     },
+    /* 操作-14: 1ターン分の両チームの手 [A, B](見えた敵の手を見て、1チーム5回まで変えた後の手) */
+    turn(b, op, level) { return JSON.parse(b._handle.turn(op, level ?? 2)); },
     rankPoint(b, side) {
       return b._handle.rank_point(side);
     },

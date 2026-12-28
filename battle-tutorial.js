@@ -108,13 +108,12 @@ async function ensureEngine(){
   ROSTER=window.zukanToRoster({characters:srcChars});
   BYID=new Map(ROSTER.map(c=>[c.id,c]));
   if(!window.EigoBattle){
-   if(typeof loadBattleWasm==='function')await loadBattleWasm('20261224-w31');
+   if(typeof loadBattleWasm==='function')await loadBattleWasm('20261228-op14');
    else{
-    await new Promise((ok,ng)=>{const s=document.createElement('script');s.src='wasm/bridge.js?v=20261224-w31';s.onload=ok;s.onerror=ng;document.head.append(s)});
-    const wm=await import('./wasm/rsim_wasm.js?v=20261224-w31');
-    const res=await fetch(new URL('wasm/rsim_wasm_bg.wasm?v=20261224-w31',location.href));
+    await new Promise((ok,ng)=>{const s=document.createElement('script');s.src='wasm/bridge.js?v=20261228-op14';s.onload=ok;s.onerror=ng;document.head.append(s)});
+    const wm=await import('./wasm/op14.js?v=20261228-op14');
+    const res=await fetch(new URL('wasm/op14_bg.wasm?v=20261228-op14',location.href));
     await wm.default({module_or_path:res});
-    wm.warm_policy();
     const br=window.EigoWasmBridge.createBridge(wm);
     window.EigoBattle=br.EigoBattle;window.EigoBrain=br.EigoBrain;
    }
