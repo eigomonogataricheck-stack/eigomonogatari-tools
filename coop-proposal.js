@@ -456,10 +456,11 @@ async function coopPlanExpand({nodes},{problem,owners}){
  let table=new Int32Array(rows*COOP_SLOTS),grid=new Int32Array(width).fill(-1);fixed.forEach((row,r)=>row.forEach((card,slot)=>table[r*COOP_SLOTS+slot]=card));if(full)grid.set(table);
  let clash=(row,slot,card)=>{for(let s=0,at=row*COOP_SLOTS;s<COOP_SLOTS;s++){let other=table[at+s];if(s!==slot&&other>=0&&(keys[other]===keys[card]||legend[other]&&legend[card]))return true}return false};
  if(fixed.some((row,r)=>row.some((card,slot)=>card>=0&&clash(r,slot,card))))return[];
- let empty=drops.map(list=>list.length===1&&list[0].every(card=>card<0)),choices=full&&empty.some(none=>!none),seen=null,cardExcluded=null,cardFilter=null,undo=[];
+ let empty=drops.map(list=>list.length===1&&list[0].every(card=>card<0)),choices=full&&empty.some(none=>!none),cardExcluded=null,cardFilter=null,undo=[],dropUndo=[],pickedDrop=new Int32Array(COOP_SLOTS).fill(-1);
+ let poolHas=choices?problem.pools.map(list=>{let a=new Uint8Array(problem.cards.length);for(let c of list)a[c]=1;return a}):null;
  let put=(row,slot,card)=>{if(cardExcluded&&cardExcluded[card]||cardFilter&&cardFilter[slot]&&!cardFilter[slot][card]||clash(row,slot,card))return false;let at=row*COOP_SLOTS+slot;undo.push(at);table[at]=card;grid[full?at:slot]=card;return true};
  let place=(row,slot,value)=>{
-  if(row===-2)return drops[slot][value].every((card,r)=>card<0||put(r,slot,card));
+  if(row===-2){let ok=drops[slot][value].every((card,r)=>card<0||put(r,slot,card));if(ok){dropUndo.push(slot,pickedDrop[slot]);pickedDrop[slot]=value}return ok}
   if(row>=0)return put(row,slot,value);
   for(let r=0;r<rows;r++)if(fixed[r][slot]<0&&!put(r,slot,value))return false;return true;
  };
@@ -467,16 +468,18 @@ async function coopPlanExpand({nodes},{problem,owners}){
  // 指定したドロップキャラの枠に最後まで出番がないときは、入れられる所に入れておく(戦いの結果は変わらない)
  let finish=()=>drops.every((list,slot)=>{
   if(empty[slot]||list.some(d=>d.every((card,r)=>card<0||table[r*COOP_SLOTS+slot]===card)))return true;
-  return list.some((_,i)=>{let mark=undo.length;if(place(-2,slot,i))return true;back(mark);return false});
+  return list.some((_,i)=>{let mark=undo.length,dmark=dropUndo.length;if(place(-2,slot,i))return true;back(mark,dmark);return false});
  });
- let back=mark=>{while(undo.length>mark){let at=undo.pop();table[at]=-1;grid[full?at:at%COOP_SLOTS]=-1}};
+ let back=(mark,dmark)=>{while(undo.length>mark){let at=undo.pop();table[at]=-1;grid[full?at:at%COOP_SLOTS]=-1}while(dropUndo.length>dmark){let prev=dropUndo.pop(),slot=dropUndo.pop();pickedDrop[slot]=prev}};
  // 辺を [前の状態, 行, 枠, 値, …] の平らな形にしておく(表示に使わない戦いの流れ文字列は保持しない)
- for(let turn=1;turn<=depth;turn++)for(let node of nodes[turn])node.from=node.from.map(([from,picks])=>[nodes[turn-1][from],...picks.filter(([row,slot])=>row!==-2||!empty[slot]).flat()]);
+ for(let turn=1;turn<depth;turn++)for(let node of nodes[turn])node.from=node.from.map(([from,picks])=>[nodes[turn-1][from],...picks.filter(([row,slot])=>row!==-2||!empty[slot]).flat()]);
+ let lastMarks=choices?last.from.map(x=>x[2]):null;
+ last.from=last.from.map(([from,picks])=>[nodes[depth-1][from],...picks.filter(([row,slot])=>row!==-2||!empty[slot]).flat()]);
  // 最後の層を、手前の状態ごとにまとめる。leaves = 最後に1体だけ入る候補、others = それ以外
  let groups=new Map();
- for(let edge of last.from){
-  let group=groups.get(edge[0]);if(!group)groups.set(edge[0],group={node:edge[0],leaves:[],byKey:new Map(),others:[],hits:0,legendHits:0,legends:0,row:0,slot:0});
-  if(choices||edge.length!==4||edge[1]===-2){group.others.push(edge);continue}
+ for(let idx=0;idx<last.from.length;idx++){
+  let edge=last.from[idx],group=groups.get(edge[0]);if(!group)groups.set(edge[0],group={node:edge[0],leaves:[],byKey:new Map(),others:[],hits:0,legendHits:0,legends:0,row:0,slot:0});
+  if(choices||edge.length!==4||edge[1]===-2){group.others.push(choices?{edge,marks:lastMarks[idx]}:edge);continue}
   let leaf={card:edge[3],miss:0,count:0};group.row=edge[1];group.slot=edge[2];group.leaves.push(leaf);group.byKey.set(keys[leaf.card],leaf);if(legend[leaf.card])group.legends++;
  }
  let blocked=[];
@@ -491,13 +494,13 @@ async function coopPlanExpand({nodes},{problem,owners}){
  let walk=(turn,list,visit)=>{
   if(turn===0){visit();return}
   for(let edge of list){
-   let mark=undo.length;
+   let mark=undo.length,dmark=dropUndo.length;
    if(placeAll(edge))walk(turn-1,edge[0].from,visit);
-   back(mark);
+   back(mark,dmark);
   }
  };
  let each=async(text,visit,onProgress=null,progressTotal=0)=>{
-  walked=0;seen=choices?new Set():null;
+  walked=0;
   for(let group of groups.values()){
    let size=group.leaves.length+group.others.length,starts=depth>1?group.node.from:[null];
    for(let edge of starts){
@@ -507,7 +510,26 @@ async function coopPlanExpand({nodes},{problem,owners}){
    }
   }
  };
- let fresh=()=>{if(!seen)return true;let key=grid.join();if(seen.has(key))return false;seen.add(key);return true};
+ // ドロップ配置の重複を Set なし(メモリ O(1))で除く: より小さい配置インデックスでも同じ grid が出る経路は飛ばす
+ let isCanonical=marks=>{
+  if(!choices)return true;
+  for(let slot=0;slot<COOP_SLOTS;slot++){
+   if(empty[slot])continue;
+   let cur=pickedDrop[slot];if(cur<=0)continue;
+   let list=drops[slot],pHas=poolHas[slot];
+   for(let j=0;j<cur;j++){
+    let cand=list[j],ok=true;
+    for(let r=0;r<rows;r++){
+     if(fixed[r][slot]>=0)continue;
+     let c=grid[r*COOP_SLOTS+slot],d=cand[r];
+     if(d>=0){if(c!==d){ok=false;break}}
+     else if(c>=0){if(slot>Number(marks[r*2])||!pHas[c]){ok=false;break}}
+    }
+    if(ok)return false;
+   }
+  }
+  return true;
+ };
  const noProvisional=Object.freeze(Array(COOP_SLOTS).fill(false));
  const itemFromCards=cards=>{
   let idRows=Array.from({length:width/COOP_SLOTS},(_,r)=>cards.slice(r*COOP_SLOTS,(r+1)*COOP_SLOTS).map(card=>card<0?'':problem.cards[card].key));
@@ -525,7 +547,7 @@ async function coopPlanExpand({nodes},{problem,owners}){
     for(let leaf of blocked)if(!stop||!legend[leaf.card]){leaf.miss++;n--}
     if(n>0)add(n);
    }
-   for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())add(1);back(mark)}
+   for(let entry of group.others){let edge=choices?entry.edge:entry,mark=undo.length,dmark=dropUndo.length;if(placeAll(edge)&&(!choices||finish())&&isCanonical(choices?entry.marks:null))add(1);back(mark,dmark)}
   },onProgress,0);
   for(let group of groups.values())for(let leaf of group.leaves){let c=group.hits-(legend[leaf.card]?group.legendHits:0)-leaf.miss;if(c>0)counts[group.slot][leaf.card]+=c}
   return{total,counts};
@@ -550,7 +572,7 @@ async function coopPlanExpand({nodes},{problem,owners}){
     let base=own(),stop=block(group),at=full?group.row*COOP_SLOTS+group.slot:group.slot;
     for(let leaf of group.leaves){if(stop&&legend[leaf.card]||blocked.includes(leaf))continue;if(!offer(base+leaf.count,at,leaf.card))break}
    }
-   for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())offer(own(),-1,0);back(mark)}
+   for(let entry of group.others){let edge=choices?entry.edge:entry,mark=undo.length,dmark=dropUndo.length;if(placeAll(edge)&&(!choices||finish())&&isCanonical(choices?entry.marks:null))offer(own(),-1,0);back(mark,dmark)}
   },onProgress,room);
   let found=[];
   for(let i=0;i<size;i++)found.push(itemFromCards([...decks.subarray(i*width,(i+1)*width)]));
@@ -600,7 +622,7 @@ async function coopPlanExpand({nodes},{problem,owners}){
       let stop=block(group),at=full?group.row*COOP_SLOTS+group.slot:group.slot,slotFlags=flags[group.slot];
       for(let leaf of group.leaves){if(stop&&legend[leaf.card]||blocked.includes(leaf))continue;if(slotFlags&&!slotFlags[leaf.card])continue;consider(at,leaf.card)}
      }
-     for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())consider(-1,0);back(mark)}
+     for(let entry of group.others){let edge=choices?entry.edge:entry,mark=undo.length,dmark=dropUndo.length;if(placeAll(edge)&&(!choices||finish())&&isCanonical(choices?entry.marks:null))consider(-1,0);back(mark,dmark)}
     },onProgress,6);
     if(!best)break;
     selected.push(itemFromCards(best.cards));
