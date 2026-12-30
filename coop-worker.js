@@ -1,5 +1,5 @@
 /* 協力のデッキ提案の計算(Worker)。判定は coop-plan.js */
-importScripts('coop-plan.js?v=20261223-pl1');
+importScripts('coop-plan.js?v=20261230-last1');
 let engine=null;
 self.onmessage=({data:m})=>{
  try{

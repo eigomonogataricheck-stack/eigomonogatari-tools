@@ -83,7 +83,8 @@ function coopRunBattle(setup,random,{worst=false,log=null,stats=null}={}){
  let attributeOf=a=>{let at=a.m.attribute;for(let x of having(a,'色変'))at=coopChangedAttribute(x.e,at);return at};
  let heal=(x,a)=>{if(a.hp>0&&covers(x,a))a.hp=Math.min(Math.max(a.hp,a.m.max),a.hp+a.m.max*x.value)};
  for(let li=0;li<setup.layers.length;li++){
-  let {layer,enemies}=setup.layers[li],foes=enemies.map(e=>({e,hp:e.max,left:e.count})),stat=stats?.[li],startTurn=total;
+  // 最終層は倒しきればクリアのため、同時攻撃にせず敵の攻撃は味方の攻撃後だけ
+  let {layer,enemies}=setup.layers[li],foes=enemies.map(e=>({e,hp:e.max,left:e.count})),stat=stats?.[li],startTurn=total,same=setup.same&&li<setup.layers.length-1;
   if(stat)stat.reached++;
   while(foes.some(f=>f.hp>0)){
    if(++total>COOP_BATTLE_TURNS||!front().length)return{clear:false,failed:layer,turns:total-1,fallen};
@@ -115,10 +116,10 @@ function coopRunBattle(setup,random,{worst=false,log=null,stats=null}={}){
     }
    };
    if(stat)for(let a of out){let key=a.m.row+':'+a.m.slot,s=stat.allies[key]||=({m:a.m,seen:new Set(),turns:0,aim:[0,0,0],damage:0,hurt:0,down:0});s.turns++;s.seen.add(stat.reached)}
-   if(setup.same)enemyTurn();
+   if(same)enemyTurn();
    // 答えた順に攻撃。同時攻撃のターンは、倒された味方も攻撃を終えている
    for(let a of coopShuffle(out,random)){
-    if(!setup.same&&a.hp<=0)continue;
+    if(!same&&a.hp<=0)continue;
     let at=attributeOf(a),hits=1,all=false,rises=[];
     for(let x of active){if(!covers(x,a))continue;if(x.kind==='連撃')hits+=Math.max(1,x.number)-1;else if(x.kind==='全体攻撃')all=true;else if(x.kind==='攻撃力アップ'&&Number.isFinite(x.value))rises.push(x)}
     let fit=f=>MATCH[at]?.[f.e.attribute]??1;
@@ -133,7 +134,7 @@ function coopRunBattle(setup,random,{worst=false,log=null,stats=null}={}){
      strike(f);
     }
    }
-   if(!setup.same)enemyTurn();
+   if(!same)enemyTurn();
    for(let a of out)if(ready(a)&&raises(a)&&out.some(b=>b.hp<=0&&a.m.effects.some(k=>k.kind==='蘇生'&&covers({...k,owner:a.m},b)))){
     fire(a);for(let k of a.m.effects)if(k.kind==='蘇生')for(let b of out)if(b.hp<=0&&covers({...k,owner:a.m},b)){b.hp=Math.max(1,Math.floor(b.m.max*k.value));if(note)note.down=note.down.filter(m=>m!==b.m)}
    }

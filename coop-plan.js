@@ -124,6 +124,8 @@ function coopPlanEngine(p){
    if(has(users[0],['攻撃力アップ','全体攻撃'],true)&&!users.some(a=>{let t=attackers[a.row];return t.all?foes.every((f,i)=>t.min[i]>=f.max):foes.reduce((n,f,i)=>n+Math.ceil(f.max/t.min[i]),0)<=t.hits}))return{cut:'filter'};
   }
   if(!killsAll(attackers,foes))return{cut:'kill',turn};
+  // 最終層は倒しきればクリアのため、敵の攻撃は考慮しない
+  if(turn+1===layers.length)return{state:'END',marks:out.map(a=>a.slot+'s').join('')};
 
   // 敵の攻撃。同時攻撃でなければ、先に倒しきっているので受けない
   let events=[];
@@ -163,7 +165,6 @@ function coopPlanEngine(p){
    }
   }
   let marks=out.map(a=>a.slot+(a.hi<=0?'d':'s')).join('');
-  if(turn+1===layers.length)return{state:'END',marks};
   let nextTeams=out.map(a=>a.hi<=0?[a.slot+1,-1,0,0,0,0]:[a.slot,a.at,(a.fired?a.card.turn:a.count)-1,a.uses,a.lo,a.hi]);
   let left=active.map(x=>[x.id,x.left-1,x.row,x.born]).filter(x=>x[1]>0).sort((a,b)=>a[3]-b[3]||a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
   // もう誰も使わない枠の選び方は忘れる(同じ状態をまとめるため)
