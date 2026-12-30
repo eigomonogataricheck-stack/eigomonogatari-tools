@@ -206,11 +206,11 @@ function coopProposalUsageData(items){let finalItems=(items||[]).filter(item=>!i
 function coopCharacterCost(c){return Number(c?.details?.cost??c?.cost??0)||0}
 function coopProposalDeckCost(item){if(Array.isArray(item?.fullDecks)&&item.fullDecks.length)return item.fullDecks.reduce((sum,ids)=>sum+ids.reduce((s,id)=>s+coopCharacterCost(typeof id==='object'?id:coopFindCharacter(id)),0),0);return coopProposalItemDeck(item).reduce((sum,c)=>sum+coopCharacterCost(c),0)}
 function coopProposalItemAllKey(item){if(Array.isArray(item?.fullDecks)&&item.fullDecks.length)return item.fullDecks.map(ids=>coopProposalDeckKey(ids)).join('/');return coopProposalDeckKey(item?.ids||coopProposalDeckIds(coopProposalItemDeck(item)))}
-function coopProposalSortByUsage(items){let a=(items||[]).slice(),d=coopProposalUsageData(a),n=Math.max(1,d.finalItems.length*(a[0]?.fullDecks?.length||1));for(let item of a){let decks=Array.isArray(item?.fullDecks)&&item.fullDecks.length?item.fullDecks.map(ids=>ids.map(id=>typeof id==='object'?id:coopFindCharacter(id))):[coopProposalItemDeck(item)];item.usageScore=decks.reduce((acc,deck)=>acc+deck.reduce((sum,c,slot)=>sum+(d.counts[slot].get(coopCharacterKey(c))?.count||0)/n,0),0);item.costScore=coopProposalDeckCost(item)}return a.sort((x,y)=>Number(y.usageScore||0)-Number(x.usageScore||0)||Number(y.costScore||0)-Number(x.costScore||0)||coopProposalItemAllKey(x).localeCompare(coopProposalItemAllKey(y),'ja',{numeric:true}))}
+function coopProposalSortByUsage(items){let a=(items||[]).slice(),d=coopProposalUsageSummary||coopProposalUsageData(a),n=Math.max(1,d.finalItems.length*(a[0]?.fullDecks?.length||1));for(let item of a){let decks=Array.isArray(item?.fullDecks)&&item.fullDecks.length?item.fullDecks.map(ids=>ids.map(id=>typeof id==='object'?id:coopFindCharacter(id))):[coopProposalItemDeck(item)];item.usageScore=decks.reduce((acc,deck)=>acc+deck.reduce((sum,c,slot)=>sum+(d.counts[slot].get(coopCharacterKey(c))?.count||0)/n,0),0);item.costScore=coopProposalDeckCost(item)}return a.sort((x,y)=>Number(y.usageScore||0)-Number(x.usageScore||0)||Number(y.costScore||0)-Number(x.costScore||0)||coopProposalItemAllKey(x).localeCompare(coopProposalItemAllKey(y),'ja',{numeric:true}))}
 function coopDisplayLimitValues(start,maximum){let max=Math.max(0,Math.floor(Number(maximum)||0)),values=[];if(!max)return values;for(let value=start;value<max;value*=10)values.push(value);if(!values.includes(max))values.push(max);return values}
 function coopSyncStyledSelect(select){uiStyledSelect(select)}function coopEnhanceSelects(root=document){if(root.matches?.('select'))coopSyncStyledSelect(root);root.querySelectorAll?.('select').forEach(coopSyncStyledSelect)}function coopObserveSelects(){let page=$('page-coop');if(!page||page.dataset.selectObserver==='1')return;page.dataset.selectObserver='1';coopEnhanceSelects(page);new MutationObserver(list=>list.forEach(m=>m.addedNodes.forEach(node=>{if(node.nodeType===1)coopEnhanceSelects(node)}))).observe(page,{subtree:true,childList:true})}function coopFillDisplayLimitSelect(select,start,maximum,current){let values=coopDisplayLimitValues(start,maximum);select.innerHTML=values.map(value=>`<option value="${value}">${value.toLocaleString()}${value===maximum&&!Number.isInteger(Math.log10(Math.max(1,value)))?'（上限）':''}</option>`).join('');let selected=values.includes(Number(current))?Number(current):values.find(value=>value>=Number(current))??values[values.length-1];select.value=String(selected);coopSyncStyledSelect(select);return selected}
 function coopProposalNonOverlappingDecks(items){
-  let source=items||[],usage=coopProposalUsageData(source).counts,topIds=usage.map(map=>new Set([...map.entries()].sort((a,b)=>b[1].count-a[1].count||coopCharacterCost(b[1].character)-coopCharacterCost(a[1].character)||Number(a[0])-Number(b[0])).slice(0,10).map(([id])=>String(id)))),candidates=[];
+  let source=items||[],usage=(coopProposalUsageSummary||coopProposalUsageData(source)).counts,topIds=usage.map(map=>new Set([...map.entries()].sort((a,b)=>b[1].count-a[1].count||coopCharacterCost(b[1].character)-coopCharacterCost(a[1].character)||Number(a[0])-Number(b[0])).slice(0,10).map(([id])=>String(id)))),candidates=[];
   for(let [index,item] of source.entries()){
     let ids=(item?.ids||coopProposalDeckIds(coopProposalItemDeck(item))).map(String);
     if(ids.length!==COOP_SLOTS||!ids.some(Boolean)||ids.some((id,slot)=>coopViewNeed(slot)&&id&&!topIds[slot].has(id)))continue;
@@ -267,7 +267,7 @@ async function coopLoadMoreFromGraph(limit){
 }
 async function coopReloadGraphWithExclusions(){
  if(!coopProposalGraph)return;
- let target=Math.max(coopProposalDisplayLimit,2000);
+ let target=Math.max(coopProposalDisplayLimit,200000);
  await coopLoadMoreFromGraph(target);
 }
 function coopRefreshProposals(){coopSaveExcluded();coopRenderExcluded();if(coopProposalGraph){coopReloadGraphWithExclusions();return}if(coopProposalAll.length)renderCoopProposalDecks(coopProposalAll)}
@@ -441,7 +441,7 @@ async function coopPlanSearch(problem,modeText){
  return{nodes,cuts};
 }
 // 通った選び方をデッキに戻す。件数が多いときは DAG グラフを保持し、表示件数や除外に合わせて上限なしで使用率順に取り出す
-const COOP_INLINE_EXPAND_MAX=50000;
+const COOP_INLINE_EXPAND_MAX=200000;
 async function coopPlanExpand({nodes},{problem,owners}){
  let depth=problem.layers.length,last=nodes[depth]?.[0];coopProposalUsageSummary=null;coopProposalGraph=null;if(!last)return[];
  let{fixed,full,drops,rows}=problem,width=full?rows*COOP_SLOTS:COOP_SLOTS,names=new Map(),keys=problem.cards.map(c=>{if(!names.has(c.key))names.set(c.key,names.size);return names.get(c.key)}),legend=owners.map(c=>!full&&coopProposalIsLegendary(c));
@@ -553,7 +553,7 @@ async function coopPlanExpand({nodes},{problem,owners}){
   let res=await extract(baseTotal,null,coopProposalPostProcessProgress);
   return res.items;
  }
- const initLimit=Math.min(baseTotal,Math.max(coopProposalDisplayLimit,2000));
+ const initLimit=Math.min(baseTotal,Math.max(coopProposalDisplayLimit,200000));
  let res=await extract(initLimit,null,coopProposalPostProcessProgress);
  coopProposalUsageSummary=coopMakeUsageSummary(baseTotal,baseCounts,owners);
  coopProposalGraph={total:baseTotal,filteredTotal:baseTotal,loadedLimit:res.items.length,extract,owners,problem};
