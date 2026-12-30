@@ -449,15 +449,15 @@ async function coopPlanSearch(problem,modeText){
  return{nodes,cuts};
 }
 // 通った選び方を上限なしで全件集計し、件数が多いときはメモリ不足を防ぐため DAG グラフを保持して必要な分だけ取り出す
-const COOP_INLINE_EXPAND_MAX=10000,COOP_DIVERSE_POOL_MAX=5000;
+const COOP_INLINE_EXPAND_MAX=10000;
 async function coopPlanExpand({nodes},{problem,owners}){
  let depth=problem.layers.length,last=nodes[depth]?.[0];coopProposalUsageSummary=null;coopProposalGraph=null;if(!last)return[];
  let{fixed,full,drops,rows}=problem,width=full?rows*COOP_SLOTS:COOP_SLOTS,names=new Map(),keys=problem.cards.map(c=>{if(!names.has(c.key))names.set(c.key,names.size);return names.get(c.key)}),legend=owners.map(c=>!full&&coopProposalIsLegendary(c));
  let table=new Int32Array(rows*COOP_SLOTS),grid=new Int32Array(width).fill(-1);fixed.forEach((row,r)=>row.forEach((card,slot)=>table[r*COOP_SLOTS+slot]=card));if(full)grid.set(table);
  let clash=(row,slot,card)=>{for(let s=0,at=row*COOP_SLOTS;s<COOP_SLOTS;s++){let other=table[at+s];if(s!==slot&&other>=0&&(keys[other]===keys[card]||legend[other]&&legend[card]))return true}return false};
  if(fixed.some((row,r)=>row.some((card,slot)=>card>=0&&clash(r,slot,card))))return[];
- let empty=drops.map(list=>list.length===1&&list[0].every(card=>card<0)),choices=full&&empty.some(none=>!none),seen=null,cardExcluded=null,undo=[];
- let put=(row,slot,card)=>{if(cardExcluded&&cardExcluded[card]||clash(row,slot,card))return false;let at=row*COOP_SLOTS+slot;undo.push(at);table[at]=card;grid[full?at:slot]=card;return true};
+ let empty=drops.map(list=>list.length===1&&list[0].every(card=>card<0)),choices=full&&empty.some(none=>!none),seen=null,cardExcluded=null,cardFilter=null,undo=[];
+ let put=(row,slot,card)=>{if(cardExcluded&&cardExcluded[card]||cardFilter&&cardFilter[slot]&&!cardFilter[slot][card]||clash(row,slot,card))return false;let at=row*COOP_SLOTS+slot;undo.push(at);table[at]=card;grid[full?at:slot]=card;return true};
  let place=(row,slot,value)=>{
   if(row===-2)return drops[slot][value].every((card,r)=>card<0||put(r,slot,card));
   if(row>=0)return put(row,slot,value);
@@ -509,8 +509,13 @@ async function coopPlanExpand({nodes},{problem,owners}){
  };
  let fresh=()=>{if(!seen)return true;let key=grid.join();if(seen.has(key))return false;seen.add(key);return true};
  const noProvisional=Object.freeze(Array(COOP_SLOTS).fill(false));
+ const itemFromCards=cards=>{
+  let idRows=Array.from({length:width/COOP_SLOTS},(_,r)=>cards.slice(r*COOP_SLOTS,(r+1)*COOP_SLOTS).map(card=>card<0?'':problem.cards[card].key));
+  return{ids:idRows[0],deck:cards.slice(0,COOP_SLOTS).map(card=>card<0?null:owners[card]),repeats:rows,overkillRate:0,provisionalSlots:noProvisional,...(full?{fullDecks:idRows}:{})};
+ };
  // 1回目: 全件の件数と枠別キャラ使用数だけを O(1) メモリで集計
  let countAll=async(excludedKeys,onProgress)=>{
+  cardFilter=null;
   cardExcluded=excludedKeys&&excludedKeys.size?problem.cards.map(c=>excludedKeys.has(c.key)):null;
   for(let group of groups.values()){group.hits=0;group.legendHits=0;for(let leaf of group.leaves)leaf.miss=0}
   let total=0,counts=Array.from({length:COOP_SLOTS},()=>new Float64Array(owners.length)),add=n=>{total+=n;for(let i=0;i<width;i++)if(grid[i]>=0)counts[i%COOP_SLOTS][grid[i]]+=n};
@@ -525,8 +530,9 @@ async function coopPlanExpand({nodes},{problem,owners}){
   for(let group of groups.values())for(let leaf of group.leaves){let c=group.hits-(legend[leaf.card]?group.legendHits:0)-leaf.miss;if(c>0)counts[group.slot][leaf.card]+=c}
   return{total,counts};
  };
- // 上位 room 件だけを取り出す(filterFlags を渡したときは、その枠の上位キャラだけで構成されたデッキを対象にする)
- let extractHeap=async(limit,excludedKeys,counts,filterFlags,label,onProgress)=>{
+ // 上位 room 件だけを取り出す
+ let extractTop=async(limit,excludedKeys,counts,onProgress)=>{
+  cardFilter=null;
   cardExcluded=excludedKeys&&excludedKeys.size?problem.cards.map(c=>excludedKeys.has(c.key)):null;
   let room=Math.max(0,Math.floor(Number(limit)||0));if(!room)return[];
   let size=0,score=new Float64Array(room),decks=new Int32Array(room*width),heap=new Int32Array(room);
@@ -537,25 +543,20 @@ async function coopPlanExpand({nodes},{problem,owners}){
    if(size===room){if(id===size-1&&heap[size-1]===id&&!offer.ready){offer.ready=true;for(let i=size>>1;i>=0;i--)sift(i)}else sift(0)}
    return true;
   };
-  let allowedGrid=()=>{if(!filterFlags)return true;for(let s=0;s<width;s++){let card=grid[s];if(card>=0&&filterFlags[s%COOP_SLOTS]&&!filterFlags[s%COOP_SLOTS][card])return false}return true};
   let own=()=>{let sum=0;for(let i=0;i<width;i++)if(grid[i]>=0)sum+=counts[i%COOP_SLOTS][grid[i]];return sum};
   for(let group of groups.values()){for(let leaf of group.leaves)leaf.count=counts[group.slot][leaf.card];group.leaves.sort((x,y)=>y.count-x.count||x.card-y.card)}
-  await each(label,group=>{
-   if(filterFlags&&!allowedGrid())return;
+  await each('一覧に出すデッキを抽出中',group=>{
    if(group.leaves.length){
-    let base=own(),stop=block(group),at=full?group.row*COOP_SLOTS+group.slot:group.slot,slotFlags=filterFlags?filterFlags[group.slot]:null;
-    for(let leaf of group.leaves){if(stop&&legend[leaf.card]||blocked.includes(leaf))continue;if(slotFlags&&!slotFlags[leaf.card])continue;if(!offer(base+leaf.count,at,leaf.card))break}
+    let base=own(),stop=block(group),at=full?group.row*COOP_SLOTS+group.slot:group.slot;
+    for(let leaf of group.leaves){if(stop&&legend[leaf.card]||blocked.includes(leaf))continue;if(!offer(base+leaf.count,at,leaf.card))break}
    }
-   for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh()&&allowedGrid())offer(own(),-1,0);back(mark)}
+   for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())offer(own(),-1,0);back(mark)}
   },onProgress,room);
   let found=[];
-  for(let i=0;i<size;i++){
-   let cards=[...decks.subarray(i*width,(i+1)*width)],idRows=Array.from({length:width/COOP_SLOTS},(_,r)=>cards.slice(r*COOP_SLOTS,(r+1)*COOP_SLOTS).map(card=>card<0?'':problem.cards[card].key));
-   found.push({ids:idRows[0],deck:cards.slice(0,COOP_SLOTS).map(card=>card<0?null:owners[card]),repeats:rows,overkillRate:0,provisionalSlots:noProvisional,...(full?{fullDecks:idRows}:{})});
-  }
+  for(let i=0;i<size;i++)found.push(itemFromCards([...decks.subarray(i*width,(i+1)*width)]));
   return found;
  };
- let extractTop=(limit,excludedKeys,counts,onProgress)=>extractHeap(limit,excludedKeys,counts,null,'一覧に出すデッキを抽出中',onProgress);
+ // 多キャラ優先: 各枠の上位10キャラだけを通す枝刈り付きで DAG を走査し、偏りなく最大6デッキを直接選ぶ(メモリ O(1))
  let extractDiverse=async(excludedKeys,counts,onProgress)=>{
   let flags=counts.map((list,slot)=>{
    if(!coopViewNeed(slot))return null;
@@ -566,9 +567,49 @@ async function coopPlanExpand({nodes},{problem,owners}){
    for(let i=0;i<problem.cards.length;i++)if(topKeys.has(problem.cards[i].key))arr[i]=1;
    return arr;
   });
-  let items=await extractHeap(COOP_DIVERSE_POOL_MAX,excludedKeys,counts,flags,'多キャラ優先の候補を抽出中',onProgress);
-  if(!items.length)items=await extractTop(100,excludedKeys,counts,onProgress);
-  return items;
+  let selected=[],usedKeys=new Set(),selectedDeckKeys=new Set();
+  let costs=owners.map(coopCharacterCost);
+  let deckKeyWith=(at,card)=>{let out='';for(let i=0;i<width;i++){let c=i===at?card:grid[i];out+=(i?'|':'')+(c<0?'':problem.cards[c].key)}return out};
+  let evalWith=(at,card)=>{
+   let gain=0,score=0,cost=0;
+   for(let i=0;i<width;i++){
+    let c=i===at?card:grid[i];if(c<0)continue;
+    let slot=i%COOP_SLOTS;
+    score+=counts[slot][c];cost+=costs[c];
+    if(coopViewNeed(slot)&&!usedKeys.has(problem.cards[c].key))gain++;
+   }
+   return{gain,score,cost};
+  };
+  let better=(cand,best)=>!best||cand.gain>best.gain||cand.gain===best.gain&&(cand.score>best.score||cand.score===best.score&&(cand.cost>best.cost||cand.cost===best.cost&&cand.key<best.key));
+  cardExcluded=excludedKeys&&excludedKeys.size?problem.cards.map(c=>excludedKeys.has(c.key)):null;
+  cardFilter=flags;
+  try{
+   for(let step=0;step<6;step++){
+    let best=null;
+    let consider=(at,card)=>{
+     let key=deckKeyWith(at,card);
+     if(selectedDeckKeys.has(key))return;
+     let{gain,score,cost}=evalWith(at,card);
+     if(better({gain,score,cost,key},best)){
+      let cards=Array.from(grid);if(at>=0)cards[at]=card;
+      best={gain,score,cost,key,cards};
+     }
+    };
+    await each(`多キャラ優先の候補を選定中 (${step+1}/6)`,group=>{
+     if(group.leaves.length){
+      let stop=block(group),at=full?group.row*COOP_SLOTS+group.slot:group.slot,slotFlags=flags[group.slot];
+      for(let leaf of group.leaves){if(stop&&legend[leaf.card]||blocked.includes(leaf))continue;if(slotFlags&&!slotFlags[leaf.card])continue;consider(at,leaf.card)}
+     }
+     for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())consider(-1,0);back(mark)}
+    },onProgress,6);
+    if(!best)break;
+    selected.push(itemFromCards(best.cards));
+    selectedDeckKeys.add(best.key);
+    for(let i=0;i<width;i++){let c=best.cards[i];if(c>=0&&coopViewNeed(i%COOP_SLOTS))usedKeys.add(problem.cards[c].key)}
+   }
+  }finally{cardFilter=null}
+  if(!selected.length)selected=await extractTop(100,excludedKeys,counts,onProgress);
+  return selected;
  };
  let first=await countAll(null,coopProposalPostProcessProgress);
  if(!first.total)return[];
