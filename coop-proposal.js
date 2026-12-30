@@ -7,7 +7,7 @@ function coopProposalRenderScaleHistory(){coopProposalEnsureScaleHistory();let b
 function coopProposalRecordHistory(coverage,phase,total,newCount){let entry={coverage:Array.from({length:COOP_SLOTS},(_,slot)=>Number(coverage?.[slot])||0),phase:String(phase||'候補探索'),total:Number(total)||0,newCount:Number(newCount)||0};coopProposalScaleHistory.push(entry);coopProposalRenderScaleHistory()}
 function coopProposalRecordWorkerHistory(slot,total,passed,times){coopProposalScaleHistory.push({type:'worker',slot,total:Number(total)||0,passed:Number(passed)||0,times:(times||[]).map(Number)});coopProposalRenderScaleHistory()}
 function coopProposalResultSection(){return $('coopProposalResults')}
-function coopProposalEnsureCalculationDialog(){let dialog=document.getElementById('coopProposalCalculationDialog');if(dialog)return dialog;dialog=document.createElement('div');dialog.id='coopProposalCalculationDialog';dialog.className='coop-stage-dialog';dialog.hidden=true;dialog.innerHTML='<div class="coop-stage-dialog-panel coop-calculation-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="coopCalculationDialogTitle"><h2 id="coopCalculationDialogTitle">計算中</h2><div id="coopCalculationDialogBody" class="coop-calculation-dialog-body"></div><div class="coop-calculation-dialog-actions"><button id="coopCalculationStop" class="danger" type="button">計算停止</button><button id="coopCalculationResume" type="button" hidden>再開</button><button id="coopCalculationReset" type="button" hidden>リセット</button><button id="coopCalculationClose" type="button" hidden>閉じる</button></div></div>';document.body.append(dialog);let stop=dialog.querySelector('#coopCalculationStop'),resume=dialog.querySelector('#coopCalculationResume'),reset=dialog.querySelector('#coopCalculationReset'),close=dialog.querySelector('#coopCalculationClose');stop.onclick=()=>{if(stop.disabled||coopProposalPaused)return;coopProposalPaused=true;stop.disabled=true;coopProposalShowCalculationDialog('stopped')};resume.onclick=()=>{if(!coopProposalPaused)return;coopProposalPaused=false;coopProposalShowCalculationDialog('running',{text:'停止位置から計算を再開しています'})};reset.onclick=()=>{coopProposalRunToken++;coopProposalCancelPendingDialogs();coopProposalCancelRequested=true;coopProposalPaused=false;coopTerminateProposalWorkerPool();coopProposalGraph=null;coopProposalGraphToken++;coopProposalUsageSummary=null;renderCoopProposalDecks([]);coopProposalAll=[];coopProposalDisplayed=[];coopProposalUsageSource=[];coopProposalLastProgressData={};coopOverallReset(false);coopProposalClockStartPerf=null;coopProposalScaleHistory=[];coopProposalRenderScaleHistory();let usage=$('coopProposalUsageResults');if(usage)usage.hidden=true;dialog.hidden=true;let button=$('coopPropose');if(button){button.disabled=false;button.textContent='デッキ提案';button.classList.remove('danger');button.setAttribute('aria-busy','false');delete button.dataset.running}let section=coopProposalResultSection();if(section)section.hidden=true};close.onclick=()=>{dialog.hidden=true;let section=coopProposalResultSection();if(section&&coopProposalAll.length)section.hidden=false};if(typeof bindOverlayBackdropClose==='function')bindOverlayBackdropClose(dialog,()=>{if(!close.hidden)close.click()});return dialog}
+function coopProposalEnsureCalculationDialog(){let dialog=document.getElementById('coopProposalCalculationDialog');if(dialog)return dialog;dialog=document.createElement('div');dialog.id='coopProposalCalculationDialog';dialog.className='coop-stage-dialog';dialog.hidden=true;dialog.innerHTML='<div class="coop-stage-dialog-panel coop-calculation-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="coopCalculationDialogTitle"><h2 id="coopCalculationDialogTitle">計算中</h2><div id="coopCalculationDialogBody" class="coop-calculation-dialog-body"></div><div class="coop-calculation-dialog-actions"><button id="coopCalculationStop" class="danger" type="button">計算停止</button><button id="coopCalculationResume" type="button" hidden>再開</button><button id="coopCalculationReset" type="button" hidden>リセット</button><button id="coopCalculationClose" type="button" hidden>閉じる</button></div></div>';document.body.append(dialog);let stop=dialog.querySelector('#coopCalculationStop'),resume=dialog.querySelector('#coopCalculationResume'),reset=dialog.querySelector('#coopCalculationReset'),close=dialog.querySelector('#coopCalculationClose');stop.onclick=()=>{if(stop.disabled||coopProposalPaused)return;coopProposalPaused=true;stop.disabled=true;coopProposalShowCalculationDialog('stopped')};resume.onclick=()=>{if(!coopProposalPaused)return;coopProposalPaused=false;coopProposalShowCalculationDialog('running',{text:'停止位置から計算を再開しています'})};reset.onclick=()=>{coopProposalRunToken++;coopProposalCancelPendingDialogs();coopProposalCancelRequested=true;coopProposalPaused=false;coopTerminateProposalWorkerPool();coopProposalUsageSummary=null;renderCoopProposalDecks([]);coopProposalAll=[];coopProposalDisplayed=[];coopProposalUsageSource=[];coopProposalLastProgressData={};coopOverallReset(false);coopProposalClockStartPerf=null;coopProposalScaleHistory=[];coopProposalRenderScaleHistory();let usage=$('coopProposalUsageResults');if(usage)usage.hidden=true;dialog.hidden=true;let button=$('coopPropose');if(button){button.disabled=false;button.textContent='デッキ提案';button.classList.remove('danger');button.setAttribute('aria-busy','false');delete button.dataset.running}let section=coopProposalResultSection();if(section)section.hidden=true};close.onclick=()=>{dialog.hidden=true;let section=coopProposalResultSection();if(section&&coopProposalAll.length)section.hidden=false};if(typeof bindOverlayBackdropClose==='function')bindOverlayBackdropClose(dialog,()=>{if(!close.hidden)close.click()});return dialog}
 let coopProposalLastProgressData={};
 let coopOverallProgress={percent:0,detail:false,base:0,span:90,slot:1};
 function coopOverallReset(detail=false){coopProposalLastProgressData={};coopOverallProgress={percent:0,detail,base:0,span:detail?20:90,slot:1}}
@@ -234,14 +234,14 @@ function coopProposalNonOverlappingDecks(items){
 }
 // 提案デッキと枠別使用数は、次に「デッキ提案」を押すまで端末に残す。除外キャラはずっと残り、次の計算でも使わない
 const coopExcluded=new Map(),COOP_EXCLUDED_KEY='eigoCoopExcluded';
-let coopViewSnapshot=null,coopViewHidden={decks:false,usage:false},coopViewWrite=Promise.resolve(),coopViewToken=0,coopProposalGraph=null,coopProposalGraphToken=0;
+let coopViewSnapshot=null,coopViewHidden={decks:false,usage:false},coopViewWrite=Promise.resolve(),coopViewToken=0;
 const coopViewNeed=slot=>coopViewSnapshot?coopViewSnapshot[slot]:coopProposalSlotNeedsCandidate(slot);
 function coopIsExcluded(c){return coopExcluded.has(coopCharacterKey(c))}
 function coopSaveExcluded(){try{localStorage.setItem(COOP_EXCLUDED_KEY,JSON.stringify([...coopExcluded.keys()]))}catch{}}
 function coopViewStore(mode,action){return new Promise((resolve,reject)=>{let open=indexedDB.open('eigoCoopProposalView',1);open.onupgradeneeded=()=>open.result.createObjectStore('view');open.onerror=()=>reject(open.error);open.onsuccess=()=>{let db=open.result,tx=db.transaction('view',mode),request=action(tx.objectStore('view'));tx.oncomplete=()=>{db.close();resolve(request.result)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error)}}})}
 function coopViewQueue(action){coopViewWrite=coopViewWrite.then(()=>coopViewStore('readwrite',action)).catch(e=>console.error(e));return coopViewWrite}
 // 計算を始めるとき・全リセットで、前の結果を捨てる
-function coopViewDiscard(){coopViewToken++;coopProposalGraph=null;coopProposalGraphToken++;coopViewSnapshot=null;coopProposalNote='';coopViewHidden={decks:false,usage:false};coopViewQueue(store=>store.delete('current'))}
+function coopViewDiscard(){coopViewToken++;coopViewSnapshot=null;coopProposalNote='';coopViewHidden={decks:false,usage:false};coopViewQueue(store=>store.delete('current'))}
 function coopViewSave(items,needs){coopViewToken++;coopViewSnapshot=needs.slice();let record={targetDecks:coopProposalTargetDecks,needs:needs.slice(),items:coopHistorySerializeProposals(items),usage:coopHistorySerializeUsage(),hidden:{...coopViewHidden},note:coopProposalNote};return coopViewQueue(store=>store.put(record,'current'))}
 function coopViewItems(saved){return saved.map(item=>({...item,ids:item.ids.map(String),deck:item.ids.map(id=>coopFindCharacter(id)||null)}))}
 function coopViewUsage(summary){return summary?.total>0?{finalItems:{length:summary.total},counts:Array.from({length:COOP_SLOTS},(_,slot)=>new Map((summary.slots[slot]||[]).map(v=>[String(v.id),{character:coopFindCharacter(v.id),count:v.count}]).filter(([,v])=>v.character)))}:null}
@@ -250,27 +250,7 @@ function coopViewApplyHidden(){if(coopViewHidden.decks&&$('coopProposalResults')
 function coopViewClose(part){coopViewHidden[part]=true;coopViewApplyHidden();let hidden={...coopViewHidden};coopViewQueue(store=>{let get=store.get('current');get.onsuccess=()=>{if(!get.result)return;if(hidden.decks&&hidden.usage)store.delete('current');else store.put({...get.result,hidden},'current')};return get})}
 function coopViewAddCloseButtons(){for(let[id,part]of[['coopProposalToggle','decks'],['coopProposalUsageToggle','usage']]){let toggle=$(id);if(!toggle)continue;let head=document.createElement('div'),button=document.createElement('button');head.className='coop-result-head';button.type='button';button.className='mini-reset coop-result-close';button.textContent='表示を消す';button.onclick=()=>coopViewClose(part);toggle.before(head);head.append(toggle,button)}}
 function coopNotExcluded(item){if(!coopExcluded.size)return true;if(Array.isArray(item?.fullDecks)&&item.fullDecks.length)return !item.fullDecks.some(ids=>ids.some(id=>coopExcluded.has(String(id))));return!(item?.ids||coopProposalDeckIds(coopProposalItemDeck(item))).some((id,slot)=>coopViewNeed(slot)&&coopExcluded.has(String(id)))}
-function coopMakeUsageSummary(total,counts,owners){
- return{finalItems:{length:total},counts:counts.map(list=>{let map=new Map();list.forEach((count,card)=>{if(!count)return;let key=coopCharacterKey(owners[card]),entry=map.get(key);if(entry)entry.count+=count;else map.set(key,{character:owners[card],count})});return map})};
-}
-async function coopLoadMoreFromGraph(limit){
- if(!coopProposalGraph)return;
- let graph=coopProposalGraph,token=++coopProposalGraphToken,excluded=coopExcluded.size?new Set(coopExcluded.keys()):null,count=$('coopProposalCount');
- if(count)count.textContent='抽出中…';
- await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
- if(token!==coopProposalGraphToken||coopProposalGraph!==graph)return;
- let res=await graph.extract(limit,excluded,null);
- if(token!==coopProposalGraphToken||coopProposalGraph!==graph)return;
- graph.filteredTotal=res.total;graph.loadedLimit=res.items.length;
- coopProposalUsageSummary=coopMakeUsageSummary(res.total,res.counts,graph.owners);
- renderCoopProposalDecks(res.items);
-}
-async function coopReloadGraphWithExclusions(){
- if(!coopProposalGraph)return;
- let target=Math.max(coopProposalDisplayLimit,200000);
- await coopLoadMoreFromGraph(target);
-}
-function coopRefreshProposals(){coopSaveExcluded();coopRenderExcluded();if(coopProposalGraph){coopReloadGraphWithExclusions();return}if(coopProposalAll.length)renderCoopProposalDecks(coopProposalAll)}
+function coopRefreshProposals(){coopSaveExcluded();coopRenderExcluded();if(coopProposalAll.length)renderCoopProposalDecks(coopProposalAll)}
 function coopRenderExcluded(){let section=$('coopProposalResults'),bar=$('coopExcluded');if(!section)return;if(!bar){bar=document.createElement('div');bar.id='coopExcluded';bar.className='coop-excluded coop-proposal-group';section.before(bar)}bar.replaceChildren();bar.hidden=!coopExcluded.size;if(bar.hidden)return;let label=document.createElement('span');label.textContent='除外中(次の提案でも使いません)';bar.append(label);for(let[key,c]of coopExcluded){let b=document.createElement('button');b.type='button';b.className='mini-reset coop-excluded-chip';b.setAttribute('aria-label',`${c.name||''}の除外を取り消す`);let x=document.createElement('b');x.textContent='×';b.append(createCharIcon(c,{decorative:true}),x);b.title=c.name||'';b.onclick=()=>{coopExcluded.delete(key);coopRefreshProposals()};bar.append(b)}let all=document.createElement('button');all.type='button';all.className='mini-reset';all.textContent='すべて戻す';all.onclick=()=>{coopExcluded.clear();coopRefreshProposals()};bar.append(all)}
 // 確認せずに除外する。取り消しは「除外中」から
 function coopExclude(key){let c=coopFindCharacter(key);if(!c||coopExcluded.has(String(key)))return;coopExcluded.set(String(key),c);coopRefreshProposals();if(typeof showToast==='function')showToast(`${c.name||'キャラ'}を除外しました(「除外中」から戻せます)`)}
@@ -278,8 +258,8 @@ function coopExclude(key){let c=coopFindCharacter(key);if(!c||coopExcluded.has(S
 (()=>{let armed=null,timer=0,x=0,y=0,fired=false,touch=false,scrolledAt=-1e9;const cellOf=e=>e.target.closest?.('#coopProposalGrid [data-exclude-key]'),stop=()=>{clearTimeout(timer);armed=null},fire=key=>{stop();fired=true;coopExclude(key)};document.addEventListener('pointerdown',e=>{fired=false;stop();touch=e.pointerType==='touch';let cell=cellOf(e);if(!cell||e.button||!e.isPrimary&&touch||touch&&performance.now()-scrolledAt<350)return;x=e.clientX;y=e.clientY;armed=cell.dataset.excludeKey;timer=setTimeout(()=>{if(armed)fire(armed)},600)},true);document.addEventListener('pointermove',e=>{if(armed&&Math.hypot(e.clientX-x,e.clientY-y)>8)stop()},true);for(const type of['pointerup','pointercancel'])document.addEventListener(type,stop,true);document.addEventListener('scroll',()=>{scrolledAt=performance.now();stop()},true);document.addEventListener('click',e=>{if(fired){fired=false;e.preventDefault();e.stopPropagation()}},true);document.addEventListener('contextmenu',e=>{let cell=cellOf(e);if(!cell)return;e.preventDefault();if(!touch)fire(cell.dataset.excludeKey);else if(armed)fire(armed)})})();
 // 一覧に持ちきれないときも、件数は全体の数を出す
 function coopProposalTotal(){return Math.max(coopProposalAll.length,coopProposalUsageSummary?.finalItems.length||0)}
-function coopProposalPoolTotal(pool){if(coopProposalGraph)return coopProposalGraph.filteredTotal.toLocaleString();let total=coopProposalTotal();return total>coopProposalAll.length?`${total.toLocaleString()}件のうち使用率の高い${pool.length.toLocaleString()}`:pool.length.toLocaleString()}
-function renderCoopProposalDecks(items){coopProposalAll=coopProposalSortByUsage((items||[]).filter(item=>{if(Array.isArray(item?.fullDecks)&&item.fullDecks.length>0)return true;let deck=coopProposalItemDeck(item);return deck.length===COOP_SLOTS&&(!!coopViewSnapshot||!coopProposalHasDuplicateInCompletedDeck(deck))}));coopProposalDisplayed=[];let pool=coopProposalAll.filter(coopNotExcluded),displayItems=coopProposalShowAllDecks||pool[0]?.fullDecks?pool:coopProposalNonOverlappingDecks(pool),section=$('coopProposalResults'),grid=$('coopProposalGrid'),body=$('coopProposalBody'),toggle=$('coopProposalToggle'),token=++coopProposalRenderToken;if(!section||!grid)return;grid.innerHTML='';section.hidden=!coopProposalAll.length||coopViewHidden.decks;if(body)body.hidden=!coopProposalAll.length;if(toggle){toggle.setAttribute('aria-expanded',String(!!coopProposalAll.length));let arrow=toggle.querySelector('.coop-proposal-arrow');if(arrow)arrow.textContent=coopProposalAll.length?'▼':'▶'}let controls=body?.querySelector('.coop-proposal-controls');if(controls){let btn=$('coopProposalShowAll'),wrap=$('coopProposalDisplayControl'),select=$('coopProposalDisplayLimit');if(!btn){btn=document.createElement('button');btn.id='coopProposalShowAll';btn.type='button';btn.className='toggle-btn';controls.prepend(btn);btn.onclick=()=>{coopProposalShowAllDecks=!coopProposalShowAllDecks;if(coopProposalShowAllDecks&&coopProposalGraph&&coopProposalDisplayLimit>coopProposalAll.length&&coopProposalAll.length<coopProposalGraph.filteredTotal){coopLoadMoreFromGraph(coopProposalDisplayLimit);return}renderCoopProposalDecks(coopProposalAll)}}btn.setAttribute('aria-pressed',String(coopProposalShowAllDecks));btn.innerHTML=`<span>全デッキ表示</span><b>${coopProposalShowAllDecks?'ON':'OFF'}</b>`;if(!wrap){wrap=document.createElement('label');wrap.id='coopProposalDisplayControl';wrap.className='coop-count-control';wrap.innerHTML='<span>表示件数</span><select id="coopProposalDisplayLimit"></select>';controls.insertBefore(wrap,$('coopRecordProposal')||null);select=wrap.querySelector('select');select.onchange=e=>{let nextLimit=Number(e.target.value)||10;coopProposalDisplayLimit=nextLimit;if(coopProposalGraph&&nextLimit>coopProposalAll.length&&coopProposalAll.length<coopProposalGraph.filteredTotal){coopLoadMoreFromGraph(nextLimit);return}renderCoopProposalDecks(coopProposalAll)}}let maxSelect=coopProposalGraph&&(coopProposalShowAllDecks||pool[0]?.fullDecks)?coopProposalGraph.filteredTotal:displayItems.length;if(maxSelect)coopProposalDisplayLimit=coopFillDisplayLimitSelect(select,10,maxSelect,coopProposalDisplayLimit)}let note=$('coopProposalNote');if(!note&&controls){note=document.createElement('p');note.id='coopProposalNote';note.className='coop-proposal-note';grid.before(note)}if(note){note.textContent=coopProposalNote;note.hidden=!coopProposalNote}if($('coopRecordProposal'))$('coopRecordProposal').hidden=!coopProposalAll.length;let shown=displayItems.slice(0,coopProposalDisplayLimit),count=$('coopProposalCount');coopProposalDisplayed=shown.slice();coopRenderProposalUsage(coopProposalAll);let i=0;function draw(){if(token!==coopProposalRenderToken)return;let f=document.createDocumentFragment(),end=Math.min(shown.length,i+200);for(;i<end;i++)f.append(coopProposalCard(shown[i],i));grid.append(f);if(count)count.textContent=coopProposalShowAllDecks||pool[0]?.fullDecks?`${i.toLocaleString()} / ${shown.length.toLocaleString()}件表示・全${coopProposalPoolTotal(pool)}件`:`多キャラ優先 ${i.toLocaleString()} / ${shown.length.toLocaleString()}件表示・全${coopProposalPoolTotal(pool)}件`;if(i<shown.length)requestAnimationFrame(draw);else if(!i&&coopExcluded.size){let empty=document.createElement('p');empty.className='coop-detail-empty';empty.textContent='除外すると表示できるデッキがありません';grid.append(empty)}}requestAnimationFrame(draw)}
+function coopProposalPoolTotal(pool){let total=coopProposalTotal();return total>coopProposalAll.length?`${total.toLocaleString()}件のうち使用率の高い${pool.length.toLocaleString()}`:pool.length.toLocaleString()}
+function renderCoopProposalDecks(items){coopProposalAll=coopProposalSortByUsage((items||[]).filter(item=>{if(Array.isArray(item?.fullDecks)&&item.fullDecks.length>0)return true;let deck=coopProposalItemDeck(item);return deck.length===COOP_SLOTS&&(!!coopViewSnapshot||!coopProposalHasDuplicateInCompletedDeck(deck))}));coopProposalDisplayed=[];let pool=coopProposalAll.filter(coopNotExcluded),displayItems=coopProposalShowAllDecks||pool[0]?.fullDecks?pool:coopProposalNonOverlappingDecks(pool),section=$('coopProposalResults'),grid=$('coopProposalGrid'),body=$('coopProposalBody'),toggle=$('coopProposalToggle'),token=++coopProposalRenderToken;if(!section||!grid)return;grid.innerHTML='';section.hidden=!coopProposalAll.length||coopViewHidden.decks;if(body)body.hidden=!coopProposalAll.length;if(toggle){toggle.setAttribute('aria-expanded',String(!!coopProposalAll.length));let arrow=toggle.querySelector('.coop-proposal-arrow');if(arrow)arrow.textContent=coopProposalAll.length?'▼':'▶'}let controls=body?.querySelector('.coop-proposal-controls');if(controls){let btn=$('coopProposalShowAll'),wrap=$('coopProposalDisplayControl'),select=$('coopProposalDisplayLimit');if(!btn){btn=document.createElement('button');btn.id='coopProposalShowAll';btn.type='button';btn.className='toggle-btn';controls.prepend(btn);btn.onclick=()=>{coopProposalShowAllDecks=!coopProposalShowAllDecks;renderCoopProposalDecks(coopProposalAll)}}btn.setAttribute('aria-pressed',String(coopProposalShowAllDecks));btn.innerHTML=`<span>全デッキ表示</span><b>${coopProposalShowAllDecks?'ON':'OFF'}</b>`;if(!wrap){wrap=document.createElement('label');wrap.id='coopProposalDisplayControl';wrap.className='coop-count-control';wrap.innerHTML='<span>表示件数</span><select id="coopProposalDisplayLimit"></select>';controls.insertBefore(wrap,$('coopRecordProposal')||null);select=wrap.querySelector('select');select.onchange=e=>{coopProposalDisplayLimit=Number(e.target.value)||10;renderCoopProposalDecks(coopProposalAll)}}if(displayItems.length)coopProposalDisplayLimit=coopFillDisplayLimitSelect(select,10,displayItems.length,coopProposalDisplayLimit)}let note=$('coopProposalNote');if(!note&&controls){note=document.createElement('p');note.id='coopProposalNote';note.className='coop-proposal-note';grid.before(note)}if(note){note.textContent=coopProposalNote;note.hidden=!coopProposalNote}if($('coopRecordProposal'))$('coopRecordProposal').hidden=!coopProposalAll.length;let shown=displayItems.slice(0,coopProposalDisplayLimit),count=$('coopProposalCount');coopProposalDisplayed=shown.slice();coopRenderProposalUsage(coopProposalAll);let i=0;function draw(){if(token!==coopProposalRenderToken)return;let f=document.createDocumentFragment(),end=Math.min(shown.length,i+200);for(;i<end;i++)f.append(coopProposalCard(shown[i],i));grid.append(f);if(count)count.textContent=coopProposalShowAllDecks||pool[0]?.fullDecks?`${i.toLocaleString()} / ${shown.length.toLocaleString()}件表示・全${coopProposalPoolTotal(pool)}件`:`多キャラ優先 ${i.toLocaleString()} / ${shown.length.toLocaleString()}件表示・全${coopProposalPoolTotal(pool)}件`;if(i<shown.length)requestAnimationFrame(draw);else if(!i&&coopExcluded.size){let empty=document.createElement('p');empty.className='coop-detail-empty';empty.textContent='除外すると表示できるデッキがありません';grid.append(empty)}}requestAnimationFrame(draw)}
 
 function coopProposalHistoryLoad(){try{let value=JSON.parse(localStorage.getItem(COOP_HISTORY_KEY)||'[]');return Array.isArray(value)?value:[]}catch{return[]}}
 function coopHistorySerializeProposals(items){return (items||[]).map(item=>({ids:(item.ids||coopProposalDeckIds(coopProposalItemDeck(item))).slice(),fullDecks:Array.isArray(item.fullDecks)?item.fullDecks.map(row=>row.map(String)):undefined,repeats:item.repeats,overkillRate:item.overkillRate,provisionalSlots:(item.provisionalSlots||[]).slice(),flow:item.flow}))}
@@ -440,17 +420,16 @@ async function coopPlanSearch(problem,modeText){
  coopTerminateProposalWorkerPool();
  return{nodes,cuts};
 }
-// 通った選び方をデッキに戻す。件数が多いときは DAG グラフを保持し、表示件数や除外に合わせて上限なしで使用率順に取り出す
-const COOP_INLINE_EXPAND_MAX=200000;
+// 通った選び方を上限なしで全件デッキに戻す
 async function coopPlanExpand({nodes},{problem,owners}){
- let depth=problem.layers.length,last=nodes[depth]?.[0];coopProposalUsageSummary=null;coopProposalGraph=null;if(!last)return[];
+ let depth=problem.layers.length,last=nodes[depth]?.[0];coopProposalUsageSummary=null;if(!last)return[];
  let{fixed,full,drops,rows}=problem,width=full?rows*COOP_SLOTS:COOP_SLOTS,names=new Map(),keys=problem.cards.map(c=>{if(!names.has(c.key))names.set(c.key,names.size);return names.get(c.key)}),legend=owners.map(c=>!full&&coopProposalIsLegendary(c));
  let table=new Int32Array(rows*COOP_SLOTS),grid=new Int32Array(width).fill(-1);fixed.forEach((row,r)=>row.forEach((card,slot)=>table[r*COOP_SLOTS+slot]=card));if(full)grid.set(table);
  let clash=(row,slot,card)=>{for(let s=0,at=row*COOP_SLOTS;s<COOP_SLOTS;s++){let other=table[at+s];if(s!==slot&&other>=0&&(keys[other]===keys[card]||legend[other]&&legend[card]))return true}return false};
  if(fixed.some((row,r)=>row.some((card,slot)=>card>=0&&clash(r,slot,card))))return[];
- let empty=drops.map(list=>list.length===1&&list[0].every(card=>card<0)),choices=full&&empty.some(none=>!none),seen=null,cardExcluded=null;
+ let empty=drops.map(list=>list.length===1&&list[0].every(card=>card<0)),choices=full&&empty.some(none=>!none),seen=null;
  let trail=[null],trailIds=new Map(),undo=[],markIds=new Map(),markList=[];
- let put=(row,slot,card)=>{if(cardExcluded&&cardExcluded[card]||clash(row,slot,card))return false;let at=row*COOP_SLOTS+slot;undo.push(at);table[at]=card;grid[full?at:slot]=card;return true};
+ let put=(row,slot,card)=>{if(clash(row,slot,card))return false;let at=row*COOP_SLOTS+slot;undo.push(at);table[at]=card;grid[full?at:slot]=card;return true};
  let place=(row,slot,value)=>{
   if(row===-2)return drops[slot][value].every((card,r)=>card<0||put(r,slot,card));
   if(row>=0)return put(row,slot,value);
@@ -473,11 +452,10 @@ async function coopPlanExpand({nodes},{problem,owners}){
   let leaf={card:edge[4],mark:edge[1],miss:0,count:0};group.row=edge[2];group.slot=edge[3];group.leaves.push(leaf);group.byKey.set(keys[leaf.card],leaf);if(legend[leaf.card])group.legends++;
  }
  let blocked=[];
- // 手前までの選び方と重なる候補(または除外された候補)を blocked に入れ、伝説をもう入れられないかを返す
+ // 手前までの選び方と重なる候補を blocked に入れ、伝説をもう入れられないかを返す
  let block=group=>{
   let stop=false;blocked.length=0;
   for(let r=group.row<0?0:group.row,end=group.row<0?rows:group.row+1;r<end;r++){if(fixed[r][group.slot]>=0)continue;for(let s=0;s<COOP_SLOTS;s++){let card=table[r*COOP_SLOTS+s];if(s===group.slot||card<0)continue;if(legend[card])stop=true;let leaf=group.byKey.get(keys[card]);if(leaf&&!blocked.includes(leaf))blocked.push(leaf)}}
-  if(cardExcluded)for(let leaf of group.leaves)if(cardExcluded[leaf.card]&&!blocked.includes(leaf))blocked.push(leaf);
   return stop;
  };
  let walked=0,clock=performance.now();
@@ -489,75 +467,51 @@ async function coopPlanExpand({nodes},{problem,owners}){
    back(mark);
   }
  };
- let each=async(text,visit,onProgress=null,progressTotal=0)=>{
+ let each=async(text,visit,progressTotal=0)=>{
   walked=0;seen=choices?new Set():null;
   for(let group of groups.values()){
    let size=group.leaves.length+group.others.length,starts=depth>1?group.node.from:[null];
    for(let edge of starts){
     if(edge)walk(depth-1,[edge],0,flow=>visit(group,flow));else visit(group,0);
     walked+=(edge?edge[0].ways:1)*size;
-    if(performance.now()-clock>100){if(onProgress)await onProgress(`${text} ${walked.toLocaleString()} / ${last.ways.toLocaleString()}`,last.ways,progressTotal);else await new Promise(r=>setTimeout(r,0));if(coopProposalCancelRequested&&onProgress)throw new Error('計算を停止しました');clock=performance.now()}
+    if(performance.now()-clock>100){await coopProposalPostProcessProgress(`${text} ${walked.toLocaleString()} / ${last.ways.toLocaleString()}`,last.ways,progressTotal);if(coopProposalCancelRequested)throw new Error('計算を停止しました');clock=performance.now()}
    }
   }
  };
  let fresh=()=>{if(!seen)return true;let key=grid.join();if(seen.has(key))return false;seen.add(key);return true};
- let countAll=async(excludedKeys,onProgress)=>{
-  cardExcluded=excludedKeys&&excludedKeys.size?problem.cards.map(c=>excludedKeys.has(c.key)):null;
-  for(let group of groups.values()){group.hits=0;group.legendHits=0;for(let leaf of group.leaves)leaf.miss=0}
-  let total=0,counts=Array.from({length:COOP_SLOTS},()=>new Float64Array(owners.length)),add=n=>{total+=n;for(let i=0;i<width;i++)if(grid[i]>=0)counts[i%COOP_SLOTS][grid[i]]+=n};
-  await each('提案デッキを集計中',group=>{
-   if(group.leaves.length){
-    let stop=block(group),n=group.leaves.length-(stop?group.legends:0);group.hits++;if(stop)group.legendHits++;
-    for(let leaf of blocked)if(!stop||!legend[leaf.card]){leaf.miss++;n--}
-    if(n)add(n);
-   }
-   for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())add(1);back(mark)}
-  },onProgress,0);
-  for(let group of groups.values())for(let leaf of group.leaves){let c=group.hits-(legend[leaf.card]?group.legendHits:0)-leaf.miss;if(c>0)counts[group.slot][leaf.card]+=c}
-  return{total,counts};
- };
- let baseTotal=0,baseCounts=null;
- let extract=async(limit,excludedKeys=null,onProgress=null)=>{
-  let hasEx=!!(excludedKeys&&excludedKeys.size),total,counts;
-  if(!hasEx&&baseCounts){total=baseTotal;counts=baseCounts;cardExcluded=null}
-  else{let c=await countAll(hasEx?excludedKeys:null,onProgress);total=c.total;counts=c.counts}
-  let room=Math.min(total,Math.max(0,Math.floor(Number(limit)||0)));if(!room)return{items:[],total,counts};
-  let size=0,score=new Float64Array(room),decks=new Int32Array(room*width),flows=new Int32Array(room),ends=new Int32Array(room),heap=new Int32Array(room);
-  let sift=at=>{let item=heap[at];for(;;){let child=at*2+1;if(child>=size)break;if(child+1<size&&score[heap[child+1]]<score[heap[child]])child++;if(score[heap[child]]>=score[item])break;heap[at]=heap[child];at=child}heap[at]=item};
-  let offer=(value,flow,mark,at,card)=>{
-   let id;if(size<room){id=size;heap[size++]=id}else{if(value<=score[heap[0]])return false;id=heap[0]}
-   score[id]=value;flows[id]=flow;ends[id]=mark;for(let i=0;i<width;i++)decks[id*width+i]=grid[i];if(at>=0)decks[id*width+at]=card;
-   if(size===room){if(id===size-1&&heap[size-1]===id&&!offer.ready){offer.ready=true;for(let i=size>>1;i>=0;i--)sift(i)}else sift(0)}
-   return true;
-  };
-  let own=()=>{let sum=0;for(let i=0;i<width;i++)if(grid[i]>=0)sum+=counts[i%COOP_SLOTS][grid[i]];return sum};
-  for(let group of groups.values()){for(let leaf of group.leaves)leaf.count=counts[group.slot][leaf.card];group.leaves.sort((x,y)=>y.count-x.count||x.card-y.card)}
-  await each('一覧に出すデッキを選択中',(group,flow)=>{
-   if(group.leaves.length){
-    let base=own(),stop=block(group),at=full?group.row*COOP_SLOTS+group.slot:group.slot;
-    for(let leaf of group.leaves){if(stop&&legend[leaf.card]||blocked.includes(leaf))continue;if(!offer(base+leaf.count,flow,leaf.mark,at,leaf.card))break}
-   }
-   for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())offer(own(),flow,edge[1],-1,0);back(mark)}
-  },onProgress,total);
-  let found=[],ways=new Map(),flowOf=(id,mark)=>{let key=id*65536+mark;if(!ways.has(key)){let list=[];for(let at=id;at;at=trail[at][0])list.push(trail[at][1]);ways.set(key,[...list,markList[mark]])}return ways.get(key)};
-  for(let i=0;i<size;i++){
-   let cards=[...decks.subarray(i*width,(i+1)*width)],idRows=Array.from({length:width/COOP_SLOTS},(_,r)=>cards.slice(r*COOP_SLOTS,(r+1)*COOP_SLOTS).map(card=>card<0?'':problem.cards[card].key));
-   found.push({ids:idRows[0],deck:cards.slice(0,COOP_SLOTS).map(card=>card<0?null:owners[card]),repeats:rows,overkillRate:0,provisionalSlots:Array(COOP_SLOTS).fill(false),flow:flowOf(flows[i],ends[i]),...(full?{fullDecks:idRows}:{})});
+ // 1回目: 全件の数を数える
+ let total=0;
+ await each('提案デッキを集計中',group=>{
+  if(group.leaves.length){
+   let stop=block(group),n=group.leaves.length-(stop?group.legends:0);
+   for(let leaf of blocked)if(!stop||!legend[leaf.card])n--;
+   if(n>0)total+=n;
   }
-  return{items:found,total,counts};
+  for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())total++;back(mark)}
+ },0);
+ if(!total)return[];
+ // 2回目: 圧縮せず全件をそのまま取り出す
+ let size=0,decks=new Int32Array(total*width),flows=new Int32Array(total),ends=new Int32Array(total);
+ let push=(flow,mark,at,card)=>{
+  let id=size++;
+  flows[id]=flow;ends[id]=mark;
+  for(let i=0;i<width;i++)decks[id*width+i]=grid[i];
+  if(at>=0)decks[id*width+at]=card;
  };
- let first=await countAll(null,coopProposalPostProcessProgress);
- baseTotal=first.total;baseCounts=first.counts;
- if(!baseTotal)return[];
- if(baseTotal<=COOP_INLINE_EXPAND_MAX){
-  let res=await extract(baseTotal,null,coopProposalPostProcessProgress);
-  return res.items;
+ await each('一覧に出すデッキを展開中',(group,flow)=>{
+  if(group.leaves.length){
+   let stop=block(group),at=full?group.row*COOP_SLOTS+group.slot:group.slot;
+   for(let leaf of group.leaves){if(stop&&legend[leaf.card]||blocked.includes(leaf))continue;push(flow,leaf.mark,at,leaf.card)}
+  }
+  for(let edge of group.others){let mark=undo.length;if(placeAll(edge)&&(!choices||finish())&&fresh())push(flow,edge[1],-1,0);back(mark)}
+ },total);
+ let found=[],ways=new Map(),noProvisional=Object.freeze(Array(COOP_SLOTS).fill(false));
+ let flowOf=(id,mark)=>{let key=id*65536+mark;if(!ways.has(key)){let list=[];for(let at=id;at;at=trail[at][0])list.push(trail[at][1]);ways.set(key,[...list,markList[mark]])}return ways.get(key)};
+ for(let i=0;i<size;i++){
+  let cards=[...decks.subarray(i*width,(i+1)*width)],idRows=Array.from({length:width/COOP_SLOTS},(_,r)=>cards.slice(r*COOP_SLOTS,(r+1)*COOP_SLOTS).map(card=>card<0?'':problem.cards[card].key));
+  found.push({ids:idRows[0],deck:cards.slice(0,COOP_SLOTS).map(card=>card<0?null:owners[card]),repeats:rows,overkillRate:0,provisionalSlots:noProvisional,flow:flowOf(flows[i],ends[i]),...(full?{fullDecks:idRows}:{})});
  }
- const initLimit=Math.min(baseTotal,Math.max(coopProposalDisplayLimit,200000));
- let res=await extract(initLimit,null,coopProposalPostProcessProgress);
- coopProposalUsageSummary=coopMakeUsageSummary(baseTotal,baseCounts,owners);
- coopProposalGraph={total:baseTotal,filteredTotal:baseTotal,loadedLimit:res.items.length,extract,owners,problem};
- return res.items;
+ return found;
 }
 function coopPlanNote(cuts,found){
  let random=cuts.reduce((n,c)=>n+c.random,0),text=random?`味方が倒されるか残るかが乱数で変わるため外した組み合わせ ${random.toLocaleString()}件`:'';
